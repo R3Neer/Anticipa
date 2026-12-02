@@ -1,0 +1,1506 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANTICIPA · Tu plan, paso a paso</title>
+<style>
+:root {
+  color-scheme: light;
+  font: 100%/1.5 Arial, sans-serif;
+  --ink: #202d2a;
+  --sub: #46534e;
+  --canvas: #f5f5f0;
+  --app-top: #ffffff;
+  --surface: #ffffff;
+  --surface-soft: #f5f5f0;
+  --text-button: #ffffff;
+  --accent: #315b4b;
+  --accent-hover: #315b4b;
+  --selected: #dfe9e3;
+  --keyline: #315b4b;
+  --border: #315b4b;
+  --focus: #315b4b;
+  --warning-bg: #f9efda;
+  --warning-ink: #594319;
+  --success-bg: #ffffff;
+  --success-ink: #315b4b;
+  --visual-bg: #dfe9e3;
+  --visual-ink: #315b4b;
+  --radius: .85rem;
+  --small-radius: .55rem;
+  --shadow4: 0 .19rem 0 #315b4b22, .25rem .33rem 0 #315b4b;
+  --shadow16: .3rem .55rem 0 #315b4b22, .53rem .75rem 0 #315b4b;
+  --tile-shadow: .12rem .16rem 0 #315b4b;
+  --button-shadow: 0 .13rem 0 #315b4b;
+  --account-bg: #ffffff;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(145deg,var(--app-top),var(--canvas) 37%);
+  background-color: var(--canvas);
+  color: var(--ink);
+}
+h1, h2, h3, p, figure, dl { margin-block: 0; }
+button, summary, label { -webkit-tap-highlight-color: transparent; }
+button, input { font: inherit; }
+button, a, summary { touch-action: manipulation; }
+a { color: inherit; }
+:focus-visible { outline: .1875rem solid var(--focus); outline-offset: .1875rem; }
+::selection { background: var(--accent); color: var(--text-button); }
+.skip {
+  position: absolute;
+  top: .3rem;
+  left: 1rem;
+  z-index: 4;
+  padding: .6rem;
+  color: var(--ink);
+  background: var(--surface);
+  transform: translateY(calc(-100% - 1rem));
+}
+.skip:focus { transform: none; }
+.frame { width: min(100% - 2rem, 77rem); margin-inline: auto; }
+.top {
+  background: var(--surface);
+  border-block-end: 1px solid var(--border);
+}
+.top > .frame {
+  min-height: 4.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  padding-block: .5rem;
+}
+.brand {
+  display: flex;
+  gap: .65rem;
+  align-items: center;
+  font-size: 1.2rem;
+  font-weight: 750;
+  letter-spacing: -.025em;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  min-width: 2rem;
+  height: 2rem;
+  border-radius: .5rem;
+  background: var(--accent);
+  color: var(--text-button);
+  font-weight: 850;
+}
+.account { position: relative; min-width: 0; }
+.account-toggle { gap: .5rem; }
+.avatar {
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--selected);
+  color: var(--ink);
+  font-size: .85rem;
+  font-weight: 800;
+}
+.account-card {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + .6rem);
+  right: 0;
+  width: min(18rem, calc(100vw - 2.5rem));
+  padding: 1.1rem;
+  background: var(--account-bg);
+  border: 1px solid var(--keyline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow16);
+}
+.account-card p { margin-block: .35rem; }
+.preview-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem 1rem;
+  margin-block: .8rem .95rem;
+}
+.role-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  gap: .3rem;
+}
+
+.source-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin: 0;
+  min-height: 2.75rem;
+  border: 1px solid var(--keyline);
+  border-radius: var(--small-radius);
+  color: var(--ink);
+  background: var(--surface);
+  padding: .35rem .65rem;
+  cursor: pointer;
+}
+.role-switch [aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: inset 0 -3px var(--keyline);
+}
+input[type="radio"] {
+  margin: 0;
+  flex: 0 0 auto;
+  width: 1.06rem;
+  height: 1.06rem;
+  accent-color: var(--focus);
+}
+.source-option:has(input:focus-visible) {
+  outline: .1875rem solid var(--focus);
+  outline-offset: .1875rem;
+}
+.role-switch .action { background: var(--surface-soft); }
+main { margin-block-end: 2rem; }
+.screen-head {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: .55rem 1rem;
+  margin-bottom: 1rem;
+}
+.screen-head h1 {
+  font-size: clamp(1.75rem, 4.8vw, 2.75rem);
+  line-height: 1.16;
+  letter-spacing: -.035em;
+}
+.screen-head p { color: var(--sub); margin-top: .2rem; }
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) minmax(0,1fr);
+  gap: .9rem;
+  align-items: start;
+}
+.panel, .rail {
+  min-width: 0;
+  padding: clamp(.85rem, 2.4vw, 1.4rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow4);
+}
+.rail h2 { font-size: 1.2rem; }
+.rail p { margin-block: .5rem; }
+.collection, .phase-list {
+  display: grid;
+  gap: .65rem;
+  padding: 0;
+  margin: .75rem 0 0;
+  list-style: none;
+}
+.collection li, .source-options > *, .main-actions > * { min-width: 0; }
+.collection .entry {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.55rem minmax(0,1fr);
+  gap: .3rem .58rem;
+  align-items: center;
+  text-align: left;
+  line-height: 1.35;
+}
+.entry .entry-text { min-width: 0; }
+.entry strong, .entry small { display: block; }
+.entry small { color: var(--sub); margin-top: .18rem; }
+.entry[aria-pressed="true"] { background: var(--selected); border: 2px solid var(--keyline); }
+.date-mark { font-weight: 750; text-align: center; }
+.event-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-block: .55rem;
+}
+.event-filter .action { flex: 1 1 5.5rem; }
+.event-filter [aria-pressed="true"] {
+  background: var(--selected);
+  box-shadow: inset 0 -3px var(--keyline);
+  font-weight: 700;
+}
+.action, .entry, summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: .48rem .77rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.25;
+  text-align: center;
+  font-weight: 600;
+  border: 1px solid var(--keyline);
+  border-radius: var(--small-radius);
+  box-shadow: var(--button-shadow);
+  cursor: pointer;
+}
+.action:not(:disabled):not([aria-disabled="true"]):hover, .entry:hover, summary:hover { background: var(--selected); }
+.action.primary {
+  background: var(--accent);
+  color: var(--text-button);
+  border-color: var(--keyline);
+}
+.action.primary:not(:disabled):not([aria-disabled="true"]):hover { background: var(--accent-hover); color: var(--text-button); }
+.action:disabled, .action[aria-disabled="true"] { background: var(--surface-soft); color: var(--sub); cursor: default; box-shadow: none; }
+.actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.actions + p { margin-top: .65rem; }
+.event-title { font-size: clamp(1.15rem,2.5vw,1.5rem); line-height: 1.25; margin-bottom: .85rem; }
+.activity {
+  display: grid;
+  grid-template-columns: minmax(9.5rem, 13.75rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem clamp(.9rem,2vw,1.6rem);
+}
+.art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5/4;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  justify-self: start;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--visual-bg);
+  box-shadow: var(--tile-shadow);
+}
+.activity h3 {
+  line-height: 1.17;
+  font-size: clamp(1.35rem,2.95vw,2.2rem);
+  letter-spacing: -.025em;
+  margin-bottom: .6rem;
+}
+.facts {
+  display: grid;
+  gap: .4rem;
+  padding-block: .1rem;
+  margin-bottom: .8rem;
+  line-height: 1.4;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(4.8rem, max-content) minmax(0,1fr);
+  gap: .22rem .55rem;
+}
+.facts dt { font-weight: 700; }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.main-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .55rem;
+  border-top: 1px solid var(--border);
+  padding-top: .85rem;
+  margin-top: 1rem;
+}
+.status {
+  margin-top: .55rem;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+.status:empty { margin-top: 0; }
+.status, .review-state { max-width: 62ch; }
+.phase-list li {
+  padding: .55rem;
+  border-radius: var(--small-radius);
+  border: 1px solid var(--border);
+}
+.phase-list li[aria-current] {
+  background: var(--selected);
+  border-color: var(--keyline);
+  font-weight: 700;
+}
+.phase-list small { display: block; color: var(--sub); }
+.notice {
+  padding: .8rem .9rem;
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+  border-inline-start: .27rem solid currentColor;
+  border-radius: var(--small-radius);
+  margin-block: .75rem;
+}
+.notice[data-state="resuelto"], .notice[data-state="confirmado"] {
+  background: var(--success-bg);
+  color: var(--success-ink);
+}
+.review-state { margin-top: .14rem; }
+.source-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: .65rem;
+  margin-top: .55rem;
+}
+.source-field { margin: 0; padding: 0; border: 0; min-width: 0; }
+.source-field legend { font-weight: 700; }
+.source-option {
+  align-items: flex-start;
+  gap: .5rem;
+  padding: .75rem;
+  box-shadow: var(--tile-shadow);
+}
+.source-option:has(input:checked) {
+  background: var(--selected);
+  box-shadow: inset 0 0 0 2px var(--keyline);
+}
+.source-option input { margin-top: .22rem; }
+.source-option small, .source-option strong { display: block; }
+.time { font-size: 1.45rem; line-height: 1.2; font-weight: 750; }
+.review-panel .actions { margin-top: .8rem; }
+.help-note { color: var(--sub); margin-top: .6rem; }
+details > summary { width: fit-content; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "+"; margin-right: .42rem; }
+details[open] > summary::before { content: "−"; }
+.help-body {
+  border: 1px solid var(--keyline);
+  border-radius: var(--small-radius);
+  background: var(--surface-soft);
+  padding: .75rem;
+  margin-top: .5rem;
+}
+.help-body p + p { margin-top: .45rem; }
+.visually-hidden {
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.top {
+  border-bottom: 2px solid var(--ink);
+  box-shadow: 0 .16rem 0 #315b4b;
+}
+.brand { letter-spacing: .055em; text-transform: uppercase; }
+.brand-mark { box-shadow: var(--button-shadow); border: 1px solid var(--ink); }
+.panel, .rail {
+  border: 2px solid var(--ink);
+  border-radius: .34rem .34rem .65rem .34rem;
+}
+.rail { background: #dfe9e3; }
+.screen-head h1,
+.activity h3 {
+  font-weight: 800;
+}
+.art {
+  border: 2px solid var(--ink);
+  box-shadow: .18rem .26rem 0 #315b4b, .35rem .44rem 0 var(--ink);
+}
+.art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(#315b4b 1px, transparent 1.1px);
+  background-size: 6px 6px;
+  opacity: .27;
+}
+.art::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: .45rem;
+  border-top: 1px solid var(--ink);
+  background: repeating-linear-gradient(175deg,#315b4b 0 2px,#dfe9e3 3px 7px,#315b4b 8px 14px);
+}
+.main-actions { border-top-style: dashed; }
+.primary:not(:disabled):active { box-shadow: none; }
+@media (max-width: 49rem) {
+  .workspace { grid-template-columns: minmax(0,1fr); }
+  .collection { grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+}
+@media (max-width: 39rem) {
+  .activity, .source-options { grid-template-columns: minmax(0,1fr); }
+  .art { width: min(100%,13rem); }
+  .preview-tools { align-items: start; }
+}
+@media (max-width: 23rem) {
+  .frame { width: calc(100% - 1.3rem); }
+  .facts > div { grid-template-columns: minmax(0,1fr); }
+  
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+  .entry[aria-pressed="true"], .event-filter [aria-pressed="true"], .role-switch [aria-pressed="true"], .phase-list [aria-current] { border: 2px solid Highlight; }
+}
+
+.museum-icon {
+  display: grid;
+  grid-template-rows: 2.25rem .52rem 2.85rem .55rem;
+  width: 65%;
+  max-width: 8.3rem;
+  color: var(--visual-ink);
+}
+.icon-roof { background: currentColor; clip-path: polygon(50% 0,100% 86%,100% 100%,0 100%,0 86%); }
+.icon-frieze { margin: .13rem .3rem 0; background: currentColor; }
+.icon-columns { display: flex; justify-content: space-around; padding: .24rem .4rem .1rem; }
+.icon-columns i { width: 11%; background: currentColor; }
+.icon-platform { background: currentColor; clip-path: polygon(5% 0,95% 0,100% 100%,0 100%); }
+.museum-icon { filter: drop-shadow(.24rem .28rem 0 var(--ink)); }
+.icon-columns i { box-shadow: inset .13rem 0 #ffffff; }
+.panel, .rail { box-shadow: var(--shadow4); }
+.top, .account-card { border-right-width: 2px; }
+
+.art[data-art="exterior"] .museum-icon {
+  grid-template-rows: 3.1rem 2.25rem .6rem;
+  max-width: 6rem;
+}
+.art[data-art="exterior"] .icon-roof {
+  clip-path: polygon(50% 0,97% 75%,82% 75%,100% 100%,0 100%,18% 75%,3% 75%);
+}
+.art[data-art="exterior"] .icon-frieze { display: none; }
+.art[data-art="exterior"] .icon-columns i { width: 19%; }
+.art[data-art="exterior"] .icon-columns i:not(:first-child) { display: none; }
+.panel { position: relative; }
+.panel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: .7rem;
+  height: .7rem;
+  background-color: #dfe9e3;
+  clip-path: polygon(0 0,100% 0,100% 100%);
+  pointer-events: none;
+}
+
+/* La ventana de trabajo ocupa el escritorio. El contenido largo tiene su zona de desplazamiento. */
+.frame { width: calc(100% - clamp(1.25rem, 3vw, 3rem)); max-width: none; }
+.preview-tools { margin-block: .45rem; }
+.screen-head { margin-bottom: .55rem; }
+.screen-head h1 { font-size: clamp(1.75rem, 3vw, 2.25rem); }
+.screen-head p { margin-top: .12rem; }
+.workspace { grid-template-columns: minmax(13rem, clamp(15rem, 26vw, 26rem)) minmax(0, 1fr); align-items: stretch; }
+.rail { background: var(--surface-soft); }
+.event-filter [aria-pressed="true"]::before { content: "✓"; }
+.event-panel, .review-panel, .help-screen { display: flex; flex-direction: column; }
+.event-panel > .event-title, .review-panel > .phase-list { flex: none; }
+.guided-body, .review-body, .help-workspace { min-inline-size: 0; }
+.guided-body { padding-inline: .45rem; }
+.guided-body:focus-visible, .review-body:focus-visible, .help-workspace:focus-visible { outline-offset: -.2rem; }
+.event-panel .main-actions, .review-panel .main-actions { flex: none; margin-top: .5rem; padding-top: .5rem; }
+.event-panel .main-actions { display: grid; grid-template-columns: max-content 1fr max-content; align-items: center; gap: .5rem; }
+#progress-label { text-align: center; }
+.timeline { width: min(100%, 55rem); margin: .45rem auto .25rem; }
+.sky-arc { position: relative; height: clamp(5rem, 13dvh, 10rem); margin-inline: 1rem; }
+.arc-shape, .arc-fill {
+  position: absolute; inset: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  border: 3px solid var(--keyline); border-bottom: 0;
+}
+.arc-fill { border-color: var(--focus); border-width: 5px; clip-path: inset(0 calc(100% - var(--arc-position, 25%)) 0 0); }
+#arc-stations { list-style: none; margin: 0; padding: 0; }
+#arc-stations li, .arc-marker { position: absolute; top: var(--arc-y); left: var(--arc-x); transform: translate(-50%, -50%); }
+#arc-stations li { width: .68rem; height: .68rem; border-radius: 50%; border: 2px solid var(--keyline); background: var(--surface); }
+#arc-stations li[data-completed] { border-color: var(--focus); background: var(--focus); }
+.arc-marker {
+  display: grid; place-items: center; width: 2.05rem; height: 2.05rem; border-radius: 50%;
+  border: 2px solid var(--focus); background: var(--surface); color: var(--ink);
+  font-size: 1.43rem; font-weight: 750; line-height: 1;
+}
+.timeline-caption { text-align: center; margin-top: -.78rem; position: relative; }
+.timeline-caption p { margin: 0; }
+.timeline-caption strong { font-size: 1.1rem; }
+.timeline-caption .day-cue { margin-left: .65rem; }
+.activity { display: flex; flex-direction: column; align-items: center; gap: .38rem; padding: .25rem .18rem .2rem; }
+.activity h3 { margin-bottom: .25rem; text-align: center; font-size: clamp(1.25rem, 2.3vw, 1.7rem); }
+.activity .art { width: clamp(7rem, 14vw, 12rem); min-height: 5.35rem; height: clamp(5.35rem, 12dvh, 8.7rem); align-self: auto; margin: 0 auto; }
+.activity .museum-icon { width: min(66%, 7rem); transform: scale(.76); }
+.activity .facts { width: min(100%, 31rem); margin: .15rem auto; }
+.activity .facts div { grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr); }
+.step-copy { width: min(100%, 35rem); }
+.step-support { justify-content: center; gap: .6rem; margin-top: .35rem; }
+.step-support .action { flex: 0 0 auto; min-width: min(9rem, 100%); }
+.other-art { font-size: 2.8rem; font-weight: 750; display: none; }
+.activity .art[data-art="symbol"] .museum-icon { display: none; }
+.activity .art[data-art="symbol"] .other-art { display: block; color: var(--visual-ink); }
+.status:empty { display: none; }
+.diary-face { display: grid; place-items: center; font-size: 3rem; width: 5.5rem; height: 5.5rem; margin: .6rem auto; }
+#diary-view { width: min(100%, 44rem); margin-inline: auto; padding: clamp(.75rem, 2vw, 1.5rem); }
+#diary-view h3 { text-align: center; font-size: clamp(1.35rem, 2.5vw, 1.8rem); }
+.diary-field { border: 0; padding: 0; margin: 1rem auto; min-inline-size: 0; }
+.diary-field legend { font-weight: 650; }
+.diary-options { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.diary-options label { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--keyline); border-radius: var(--small-radius); min-height: 44px; padding: .4rem .6rem; cursor: pointer; }
+.diary-options label:has(:checked) { outline: 2px solid var(--keyline); background: var(--selected); }
+textarea { width: 100%; margin-block: .35rem; padding: .55rem; border: 1px solid var(--keyline); border-radius: var(--small-radius); background: var(--surface); color: var(--ink); font: inherit; }
+.diary-summary { margin-top: 1rem; overflow-wrap: anywhere; }
+.help-screen { width: 100%; }
+.help-head { display: flex; flex-wrap: wrap; gap: .65rem; justify-content: space-between; align-items: center; padding-bottom: .7rem; border-bottom: 1px solid var(--border); }
+.help-head h1 { font-size: clamp(1.35rem, 3vw, 2.2rem); line-height: 1.18; }
+.help-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; padding: .8rem .35rem .3rem; }
+.help-workspace[data-answer] { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); }
+.help-questions, .help-response { min-width: 0; }
+.help-questions h2, .help-response h2 { font-size: clamp(1.2rem, 2.6vw, 1.6rem); }
+.topic-grid { list-style: none; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .65rem; padding: 0; margin: .8rem 0; }
+[data-answer] .topic-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.topic-grid .entry { width: 100%; min-height: clamp(5rem, 14dvh, 9.5rem); padding: .55rem; display: flex; flex-direction: column; gap: .45rem; justify-content: center; align-items: center; }
+.topic-grid .entry[aria-pressed="true"] { box-shadow: inset 0 -3px var(--keyline); }
+.topic-icon { color: var(--visual-ink); background: var(--visual-bg); display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: var(--small-radius); font-size: 1.25rem; }
+.help-actions { justify-content: center; }
+.ask-form { margin-top: .7rem; }
+.help-response { padding: clamp(.75rem, 2vw, 1.4rem); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-soft); }
+.help-response .answer { font-size: clamp(1.13rem, 2vw, 1.5rem); font-weight: 650; margin: .55rem 0 .75rem; overflow-wrap: anywhere; }
+.answer-source { padding: .6rem .7rem; margin-top: .75rem; border-left: 3px solid var(--focus); background: var(--surface); }
+.answer-source h3 { font-size: 1rem; }
+.answer-source p { color: var(--ink); }
+.review-panel .phase-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 0; gap: .45rem; }
+.review-panel .phase-list li { min-width: 0; position: relative; }
+.review-panel .phase-list li:not(:last-child)::after { content: "›"; position: absolute; right: .35rem; color: var(--sub); font-weight: 900; }
+.review-body { padding: .75rem .35rem 0; }
+.review-body h2 { font-size: clamp(1.22rem, 2.4vw, 1.6rem); }
+.module-list { list-style: none; display: grid; gap: .55rem; margin: .75rem 0 0; padding: 0; }
+.module-list li { border: 1px solid var(--border); padding: .6rem .7rem; border-radius: var(--small-radius); }
+.module-list li[aria-current] { background: var(--selected); border: 2px solid var(--keyline); font-weight: 700; }
+.module-list small { display: block; font-weight: 400; color: var(--sub); }
+@media (min-width: 58rem) and (min-height: 34rem) {
+  body { height: 100dvh; display: grid; grid-template-rows: auto auto minmax(0,1fr); }
+  main.frame { min-height: 0; margin-block: 0 .65rem; }
+  main > section { height: 100%; display: flex; flex-direction: column; }
+  main > section > .workspace, .help-screen { flex: 1; min-height: 0; }
+  .workspace > .rail { min-height: 0; overflow: auto; }
+  .workspace > .panel { min-height: 0; padding: clamp(.75rem,1.65vw,1.3rem); }
+  .guided-body, .review-body, .help-workspace { flex: 1; min-height: 0; overflow-y: auto; }
+}
+@media (max-width: 54rem) {
+  .workspace { grid-template-columns: minmax(0,1fr); }
+  .topic-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 40rem) {
+  .help-workspace[data-answer] { grid-template-columns: minmax(0,1fr); }
+  [data-answer] .help-response { grid-row: 1; }
+  .topic-grid, [data-answer] .topic-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .event-panel .main-actions { grid-template-columns: 1fr 1fr; }
+  .event-panel #progress-label { grid-row: 1; grid-column: 1/-1; }
+}
+@media (max-width: 24rem) {
+  .review-panel .phase-list li { padding-inline: .24rem; }
+  .review-panel .phase-list li:not(:last-child)::after { display: none; }
+  .activity .facts div { grid-template-columns: minmax(4.8rem, .7fr) minmax(0, 1fr); }
+}
+
+
+.step-support { width: 100%; }
+.event-filter [aria-pressed="true"]::before { content: "✓"; margin-inline-end: .26rem; }
+.review-panel .phase-list li:not(:last-child)::after { top: 50%; transform: translateY(-50%); }
+@media (min-width: 54.01rem) {
+  .help-workspace:not([data-answer]) .topic-grid:not(:has(li:nth-child(7))) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (min-width: 58rem) and (max-height: 51rem) {
+  .event-panel > .event-title { margin-bottom: .32rem; }
+  .sky-arc { height: clamp(3.7rem, 8.6dvh, 4.5rem); }
+  .timeline { margin-top: .25rem; }
+  .activity .art { width: 10.4rem; height: 4.75rem; min-height: 4.75rem; aspect-ratio: auto; }
+  .activity .museum-icon { grid-template-rows: 1.42rem .32rem 1.55rem .4rem; transform: none; width: 4.9rem; }
+  .activity .facts { gap: .2rem; }
+  .step-support { margin-top: .13rem; }
+}
+.answer-source blockquote { margin: .26rem 0 0; }
+.answer-source mark { background: var(--selected); color: var(--ink); padding: .06em .16em; }
+
+.arc-marker[data-night="false"] { background: var(--selected); }
+.arc-marker[data-night="false"] { background: var(--selected); }
+
+input:not([type=radio]):not([type=checkbox]), select {font:inherit;max-width:100%;width:100%;padding:.55rem;border:1px solid var(--keyline);border-radius:var(--small-radius);background:var(--surface);color:var(--ink)}
+#module-panel{overflow:auto} #module-content label{display:block;font-weight:650;margin-top:.7rem} #module-content fieldset{margin:.8rem 0;border:1px solid var(--border)} #module-content .actions{margin-top:1rem} .module-list .action{width:100%;justify-content:start} .module-list li{padding:0;border:0} .module-list [aria-pressed=true], #formats [aria-pressed=true]{background:var(--selected);box-shadow:inset 0 -3px var(--focus)} .adapt{margin-top:1rem;display:grid;gap:.55rem} .adapt h3{font-size:1rem} #adapted{overflow-wrap:anywhere} .visual-answer{display:flex;align-items:center;gap:.8rem;padding:.7rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)} .visual-answer span{font-size:2rem} .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.5rem 1rem} .record{padding:1rem;border:1px solid var(--border);border-radius:var(--radius);margin:.7rem 0} .record p{margin:.4rem 0} #missing-box{width:100%} #module-status{margin-top:.7rem} .screen-head p{max-width:70ch} @media(max-width:40rem){.top .frame{flex-wrap:wrap}} 
+
+.preview-tools { justify-content: flex-end; }
+.action.primary:not(:disabled):not([aria-disabled="true"]):hover { background: var(--selected); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.action.primary:focus-visible { box-shadow: 0 0 0 2px var(--surface); }
+::selection { background: var(--accent); color: var(--text-button); }
+
+/* Identidad visual neutra: papel, tinta y verde salvia. */
+:root{font: 100%/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--border:#a2afa8;--keyline:#52665b;--shadow4:0 3px 0 #c6d0c9,0 8px 18px #202d2a0a;--shadow16:0 5px 0 #a2afa8,0 12px 30px #202d2a22;--button-shadow:0 2px 0 #52665b;--tile-shadow:0 3px 0 #b5c5bb}
+body{background:var(--canvas);height:auto;display:block} .frame{width:min(calc(100% - 2rem),85rem)} .top{border-bottom:1px solid var(--border);box-shadow:none}.top>.frame{min-height:4.7rem}.brand{font-size:1.55rem;letter-spacing:-.05em}.brand-mark{border-radius:.7rem;width:2.6rem;height:2.6rem}.preview-tools{justify-content:space-between;margin-block:1rem 1.4rem}.preview-tools:before{content:'Prototipo interactivo · Datos de ejemplo';font-size:.875rem;color:var(--sub)}.role-switch{gap:.5rem}.screen-head{margin-bottom:1.2rem}.screen-head h1{font-size:clamp(1.8rem,4vw,2.7rem)}.workspace{gap:1.25rem;grid-template-columns:minmax(15rem, 19rem) minmax(0,1fr);align-items:start}.panel,.rail{border:1px solid var(--keyline);border-radius:var(--radius);padding:clamp(1rem,2.6vw,1.8rem);box-shadow:var(--shadow4)}.rail{background:#fff}.event-panel{min-height:36rem}.guided-body,.review-body,.help-workspace,#module-panel{overflow:visible;min-height:0}.guided-body{flex:1}.event-panel .main-actions{margin-top:1.4rem;padding-top:1rem}.activity{gap:1rem}.activity .art{width:min(100%,13rem);height:9rem;min-height:9rem;border:1px solid var(--border);box-shadow:var(--tile-shadow)}.activity h3{font-size:clamp(1.45rem,3vw,2rem)}.activity .facts{gap:.6rem;font-size:1.05rem}.timeline{margin:1rem auto}.sky-arc{height:clamp(4rem,9vw,7.5rem);max-width:29rem;margin:auto}.timeline-caption{margin-top:.7rem}.action,.entry,summary{min-height:48px;padding:.65rem .9rem}.action.primary{border-color:var(--accent);box-shadow:0 3px 0 #203b31}.action.primary:not(:disabled):hover{background:#24483b;color:#fff}.action:active,.entry:active{transform:translateY(1px)}.entry[aria-pressed=true]{border:2px solid var(--accent)}.notice{border:1px solid #a48b56;border-left:4px solid #806423}.notice[data-state=resuelto],.notice[data-state=confirmado]{background:var(--selected);border-color:var(--accent);color:var(--ink)}.module-list{gap:.7rem}.module-list .action{text-align:left}.module-list [aria-pressed=true]{font-weight:750}.phase-list{margin-bottom:1.25rem}.topic-grid .entry{min-height:7rem}.topic-icon{width:3rem;height:3rem;font-size:1.4rem}.help-response{background:#fff}.answer-source{background:var(--surface-soft)}.answer-source summary{background:#fff}.record{background:var(--surface-soft)}#module-content form{max-width:55rem}#module-content input:not([type=radio]):not([type=checkbox]),#module-content select,textarea{min-height:48px}.diary-options label{min-height:48px}.visual-answer svg{width:112px;max-width:35%;height:auto;flex:none}dialog{border:1px solid var(--keyline);border-radius:var(--radius);background:var(--surface);color:var(--ink);box-shadow:var(--shadow16);width:min(90vw,36rem);max-height:85vh;padding:1.5rem}dialog::backdrop{background:#202d2a88}#plan-list{display:grid;gap:.6rem;margin:1rem 0}#plan-list button{justify-content:start;text-align:left}main.frame{margin-bottom:2rem}main>section{height:auto}.other-art{font-size:3rem} #module-status:not(:empty){padding:.7rem;background:var(--selected);border-radius:.5rem} .help-head{gap:1rem} @media(max-width:54rem){.workspace{grid-template-columns:1fr}.event-panel{min-height:0}.preview-tools:before{display:block;width:100%}.frame{width:calc(100% - 1.5rem)}}@media(max-width:32rem){.role-switch{width:100%}.role-switch .action{flex:1}.activity .facts div{grid-template-columns:1fr}.activity .facts dt{margin-top:.3rem}.help-workspace[data-answer]{grid-template-columns:1fr}.topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.event-panel .main-actions{grid-template-columns:1fr 1fr}.event-panel #progress-label{grid-column:1/-1;grid-row:1}} 
+
+.arasaac-picto{display:block;width:100%;height:100%;object-fit:contain;background:white;border-radius:.35rem}.picto-slot{display:inline-grid;place-items:center;flex:none;width:64px;height:64px;background:white;border-radius:.4rem;padding:4px}.activity .art[data-art="arasaac"] .museum-icon,.activity .art[data-art="arasaac"] .other-art{display:none!important}.activity .art[data-art="arasaac"]{background:white;padding:8px}.topic-icon{width:64px;height:64px;background:white}.visual-answer .picto-slot{width:112px;height:112px;max-width:35%}.diary-options .picto-slot{width:48px;height:48px}.diary-options label{flex-wrap:wrap}.credits{padding:1rem 0 1.5rem;color:var(--sub);font-size:.875rem;border-top:1px solid var(--border)}.credits a{text-decoration:underline}.picto-fallback{font-size:.72rem;text-align:center;line-height:1.2;color:var(--sub)}
+
+/* ARASAAC: reserve a definite image box, independent of intrinsic PNG dimensions. */
+.activity .art[data-art="arasaac"] { display:flex; align-items:center; justify-content:center; width:min(100%, 14rem); height:clamp(9rem, 26vw, 13rem); min-height:9rem; aspect-ratio:auto; padding:10px; }
+.activity .art[data-art="arasaac"]::before,.activity .art[data-art="arasaac"]::after { display:none; }
+.picto-slot,.topic-icon,.diary-face { position:relative; display:flex; align-items:center; justify-content:center; min-width:0; min-height:0; flex-shrink:0; }
+.activity .art[data-art="arasaac"] > .picto-slot { flex:1 1 0; min-width:0; min-height:0; max-width:100%; max-height:100%; padding:0; }
+.arasaac-picto { position:absolute; inset:0; width:100%; height:100%; min-width:0; min-height:0; max-width:100%; max-height:100%; padding:4px; object-fit:contain; object-position:center; box-sizing:border-box; border-radius:0; }
+.topic-grid .entry { min-width:0; height:auto; overflow-wrap:anywhere; }
+.topic-icon { max-width:100%; }
+.visual-answer { min-width:0; overflow-wrap:anywhere; }
+.visual-answer .picto-slot { flex:0 0 min(112px, 35%); width:min(112px, 35%); height:auto; aspect-ratio:1; }
+.diary-face { background:white; border-radius:.4rem; }
+
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="frame">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">A</span> Anticipa</div>
+    <div class="account" id="account">
+      <button class="action account-toggle" id="account-toggle" type="button" aria-expanded="false" aria-controls="account-card">
+        <span class="avatar" aria-hidden="true">C</span> Mi cuenta
+      </button>
+      <section class="account-card" id="account-card" aria-labelledby="account-name" hidden>
+        <h2 id="account-name">Carlos</h2>
+        <p id="account-role">Persona con DI</p>
+        <p>Cuenta de demostración.</p>
+        <p id="account-profile" hidden>Laura acompaña a Carlos.</p>
+        <button class="action" id="account-close" type="button">Cerrar</button>
+      </section>
+    </div>
+  </div>
+</header>
+
+<div class="frame preview-tools">
+  <div class="role-switch" role="group" aria-label="Pantalla de demostración">
+    <button class="action" type="button" data-screen="persona" aria-controls="persona" aria-pressed="true">Tus eventos</button>
+    <button class="action" type="button" data-screen="tutor" aria-controls="tutor" aria-pressed="false">Mediador</button>
+  </div>
+</div>
+
+<main class="frame" id="main" tabindex="-1">
+  <section id="persona" aria-labelledby="person-title">
+    <header class="screen-head" id="person-head">
+      <div>
+        <h1 id="person-title" tabindex="-1">Tus eventos</h1>
+        <p>Hola, Carlos. Elige un evento para ver sus pasos.</p>
+      </div>
+    </header>
+    <div class="workspace" id="event-workspace">
+      <aside class="rail" aria-labelledby="events-heading">
+        <h2 id="events-heading" tabindex="-1">Mis eventos</h2>
+        <div class="event-filter" role="group" aria-label="Mostrar eventos">
+          <button class="action" type="button" data-filter="pendientes" aria-pressed="true">Pendientes</button>
+          <button class="action" type="button" data-filter="pasados" aria-pressed="false">Pasados</button>
+        </div>
+        <ul class="collection" role="list" id="events">
+          <li><button class="entry" type="button" data-event="prado" aria-pressed="true"><span class="date-mark" aria-hidden="true">04</span><span class="entry-text"><strong>Excursión al Museo del Prado</strong><small>Viernes 4 de diciembre · Seleccionado</small></span></button></li>
+          <li><button class="entry" type="button" data-event="parque" aria-pressed="false"><span class="date-mark" aria-hidden="true">07</span><span class="entry-text"><strong>Paseo por el parque</strong><small>Lunes 7 de diciembre</small></span></button></li>
+        </ul>
+      </aside>
+
+      <section class="panel event-panel" aria-labelledby="event-title">
+        <h2 class="event-title" id="event-title">Excursión al Museo del Prado</h2>
+        <div class="guided-body" id="guided-body" tabindex="0" role="region" aria-label="Contenido de la actividad">
+          <section id="step-view" aria-labelledby="step-heading"><div class="notice" id="change-banner" hidden><strong>Hay un cambio en tu plan</strong><p id="change-copy"></p><button class="action" id="ack-change">Lo he entendido</button></div>
+            <div class="timeline" id="timeline">
+              <div class="sky-arc" aria-hidden="true">
+                <div class="arc-shape"></div><div class="arc-fill"></div><ol id="arc-stations"></ol>
+                <span class="arc-marker" id="arc-marker">☀</span>
+              </div>
+              <div class="timeline-caption">
+                <p id="arc-date">Viernes 4 de diciembre</p>
+                <p><strong id="arc-time">10:15</strong><span class="day-cue" id="day-cue">Por la mañana</span></p>
+              </div>
+            </div>
+            <div class="activity">
+              <figure class="art" aria-hidden="true">
+                <div class="museum-icon"><span class="icon-roof"></span><span class="icon-frieze"></span><span class="icon-columns"><i></i><i></i><i></i><i></i></span><span class="icon-platform"></span></div>
+                <span class="other-art" id="other-art"></span>
+              </figure>
+              <div class="step-copy">
+                <h3 id="step-heading">Entramos en el museo</h3>
+                <dl class="facts">
+                  <div><dt>Cuándo</dt><dd id="step-when">Viernes 4 de diciembre a las 10:15.</dd></div>
+                  <div><dt>Dónde</dt><dd id="step-where">Por la Puerta de Velázquez.</dd></div>
+                  <div><dt>Con quién</dt><dd id="step-who">Con Laura y tu grupo.</dd></div>
+                </dl>
+              </div>
+              <div class="actions step-support"><button class="action" id="overview" type="button">Ver todo el plan</button>
+                <button class="action" id="listen" type="button">Escuchar este paso</button>
+                <button class="action" id="help-open" type="button">Ayuda</button>
+              </div>
+              <p class="status" id="audio-status" role="status"></p>
+            </div>
+          </section>
+          <section id="diary-view" aria-labelledby="diary-title" hidden>
+            <h3 id="diary-title" tabindex="-1">¿Cómo te ha ido?</h3>
+            <div id="diary-rating">
+              <div class="diary-face" id="diary-face" aria-hidden="true">☺</div>
+              <fieldset class="diary-field"><legend>Elige cómo te ha ido</legend>
+                <div class="diary-options">
+                  <label><input type="radio" name="rating" value="Muy mal"> Muy mal</label>
+                  <label><input type="radio" name="rating" value="Mal"> Mal</label>
+                  <label><input type="radio" name="rating" value="Bien"> Bien</label>
+                  <label><input type="radio" name="rating" value="Muy bien"> Muy bien</label>
+                </div>
+              </fieldset>
+            </div>
+            <fieldset class="diary-field" id="diary-feelings" hidden>
+              <legend>Puedes elegir varias emociones.</legend>
+              <div class="diary-options">
+                <label><input type="checkbox" name="feeling" value="Alegría"> Alegría</label>
+                <label><input type="checkbox" name="feeling" value="Nervios"> Nervios</label>
+                <label><input type="checkbox" name="feeling" value="Sorpresa"> Sorpresa</label>
+              </div>
+            </fieldset>
+            <div id="diary-notes" hidden>
+              <label for="diary-text">¿Qué te habría gustado saber antes?</label>
+              <textarea id="diary-text" rows="4"></textarea>
+              <p>La nota queda en tu diario de esta demostración.</p>
+            </div>
+            <dl class="facts diary-summary" id="diary-summary" hidden>
+              <div><dt>Valoración</dt><dd id="summary-rating"></dd></div>
+              <div><dt>Emociones</dt><dd id="summary-feelings"></dd></div>
+              <div><dt>Nota</dt><dd id="summary-note"></dd></div>
+            </dl>
+            <p class="status" id="diary-status" role="status"></p>
+          </section>
+        </div>
+        <footer class="main-actions" aria-label="Recorrido del evento">
+          <button class="action" id="prev" type="button"><span aria-hidden="true">←&nbsp;</span> Anterior</button>
+          <p id="progress-label"><strong>Paso <span id="step-number">1</span> de <span id="step-total">5</span></strong></p>
+          <button class="action primary" id="next" type="button">Siguiente <span aria-hidden="true">&nbsp;→</span></button>
+        </footer>
+        <p class="visually-hidden" id="step-status" role="status"></p>
+      </section>
+    </div>
+
+    <section class="panel help-screen" id="help-screen" aria-labelledby="help-title" hidden>
+      <header class="help-head">
+        <h1 id="help-title" tabindex="-1">Ayuda sobre este paso</h1>
+        <div class="actions"><button class="action" type="button" id="help-list">Tus eventos</button><button class="action" type="button" id="help-back">Volver al paso</button></div>
+      </header>
+      <div class="help-workspace" id="help-workspace" tabindex="0" role="region" aria-label="Temas y respuesta">
+        <section class="help-questions" aria-labelledby="help-questions-title">
+          <h2 id="help-questions-title">Elige una pregunta</h2>
+          <ul class="topic-grid" id="help-topics" role="list"></ul>
+          <div class="actions help-actions">
+            <button class="action" type="button" id="more-topics" hidden>Más preguntas</button>
+            <button class="action" type="button" id="other-topic" aria-expanded="false" aria-controls="ask-form">Otro tema</button>
+          </div>
+          <form class="ask-form" id="ask-form" hidden>
+            <label for="free-question">Escribe tu pregunta</label>
+            <textarea id="free-question" rows="2" required></textarea>
+            <button class="action" type="submit">Consultar pregunta</button>
+          </form>
+        </section>
+        <section class="help-response" id="help-response" aria-labelledby="answer-heading" hidden>
+          <h2 id="answer-heading" tabindex="-1"></h2>
+          <p class="answer" id="answer-content"></p>
+          <div class="actions">
+            <button class="action" id="answer-text" type="button">Texto</button>
+            <button class="action" id="answer-audio" type="button">Audio</button>
+          </div>
+          <p class="status" id="answer-status" role="status"></p>
+          <div class="adapt"><h3>¿Cómo quieres la respuesta?</h3><div class="actions" id="formats"><button class="action" data-format="facil">Lectura fácil</button><button class="action" data-format="visual">Pictogramas</button><button class="action" data-format="steps">Paso a paso</button><button class="action" data-format="image">Imagen</button></div><div id="adapted" aria-live="polite"></div><button class="action" id="words">Explicar palabras</button><p id="word-info" hidden></p></div><div class="answer-source"><h3>Fuente y fiabilidad</h3><p id="reliability"></p><details><summary>Ver información original</summary><p id="original-source"></p></details><p id="answer-source"></p><blockquote id="answer-quote" hidden><mark id="answer-excerpt"></mark></blockquote></div>
+        </section>
+      </div>
+    </section>
+  </section>
+  <section id="tutor" aria-labelledby="tutor-title" hidden>
+    <header class="screen-head">
+      <div>
+        <h1 id="tutor-title" tabindex="-1">Revisión</h1>
+        <p>Organiza eventos y acompaña a Carlos.</p>
+      </div>
+    </header>
+    <div class="workspace">
+      <aside class="rail" aria-labelledby="phases-heading">
+        <h2 id="phases-heading">Espacio del mediador</h2>
+        <ul class="module-list" aria-label="Secciones del tutor">
+          <li><button class="action" data-module="create">Nuevo evento</button></li><li><button class="action" data-module="review" aria-pressed="true">Revisión</button></li><li><button class="action" data-module="answers">Respuestas</button></li><li><button class="action" data-module="profile">Perfil de Carlos</button></li><li><button class="action" data-module="changes">Cambios de planes</button></li><li><button class="action" data-module="experience">Experiencias</button></li>
+        </ul>
+      </aside>
+      <section class="panel review-panel" id="review-panel" aria-labelledby="review-heading">
+        <ol class="phase-list" aria-label="Fases de Nuevo evento">
+          <li>Datos <small>Completado</small></li>
+          <li>Material <small>Completado</small></li>
+          <li aria-current="step">Revisión <small>Paso actual</small></li>
+        </ol>
+        <div class="review-body" tabindex="0" role="region" aria-label="Fuentes y resolución">
+        <h2 id="review-heading">Hora de llegada al centro</h2>
+        <div class="notice" id="review-notice" data-state="pendiente" role="status">
+          <p><strong id="review-state">Pendiente · 1 incoherencia</strong></p>
+          <p class="review-state" id="review-explainer">La circular y el correo de transporte indican horas distintas.</p>
+        </div>
+        <fieldset class="source-field" id="source-field">
+          <legend>¿Qué hora quieres conservar?</legend>
+          <div class="source-options">
+            <label class="source-option">
+              <input type="radio" name="source" value="circular">
+              <span>
+                <span class="time">14:00</span>
+                <strong>Circular de la excursión</strong>
+                <small>«El grupo llega al centro a las 14:00».</small>
+              </span>
+            </label>
+            <label class="source-option">
+              <input type="radio" name="source" value="correo">
+              <span>
+                <span class="time">14:30</span>
+                <strong>Correo de transporte</strong>
+                <small>«El grupo llega al centro a las 14:30».</small>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+        <div class="actions">
+          <div class="notice" id="missing-box"><strong>Falta información: aseos</strong><p>Los materiales no indican dónde hay un baño.</p><label for="bathroom">Completar información</label><input id="bathroom" placeholder="Ej.: junto a la entrada"><button class="action" id="save-bath" type="button">Guardar dato</button></div><button class="action" id="apply-source" type="button" disabled>Aplicar selección</button>
+          <button class="action" id="reset-review" type="button" hidden>Reabrir revisión</button>
+        </div>
+        </div>
+        <footer class="main-actions">
+          <p class="help-note" id="confirm-explainer">Resuelve la diferencia y completa el dato que falta.</p>
+          <button class="action primary" id="confirm" type="button" aria-describedby="confirm-explainer" disabled>Confirmar evento</button>
+        </footer>
+      </section>
+      <section class="panel" id="module-panel" hidden aria-labelledby="module-title"><h2 id="module-title" tabindex="-1"></h2><div id="module-content"></div><p role="status" id="module-status"></p></section>
+    </div>
+  </section>
+<dialog id="plan-dialog" aria-labelledby="plan-title"><h2 id="plan-title">Todo el plan</h2><p>Elige una actividad para verla.</p><div id="plan-list"></div><button class="action" id="plan-close">Cerrar</button></dialog></main>
+
+<script>
+
+const byId = (id) => document.getElementById(id);
+
+const museum = {
+  id: "prado", name: "Excursión al Museo del Prado", date: "Viernes 4 de diciembre", day: "04", kind: "pendientes", art: "museo",
+  firstStep: 0, steps: [
+    {
+      title: "Nos encontramos en el centro", when: "Viernes 4 de diciembre a las 09:00.",
+      where: "En la entrada del centro.", who: "Con Laura y tu grupo.", dayCue: "Por la mañana",
+      question: "¿Dónde espero?", answer: "Espera a Laura en la entrada del centro."
+    },
+    {
+      title: "Entramos en el museo", when: "Viernes 4 de diciembre a las 10:15.",
+      where: "Por la Puerta de Velázquez.", who: "Con Laura y tu grupo.", dayCue: "Por la mañana",
+      question: "¿Por dónde entramos?", answer: "Entramos por la Puerta de Velázquez."
+    },
+    {
+      title: "Vemos los cuadros", when: "Viernes 4 de diciembre a las 11:00.",
+      where: "En las salas del museo.", who: "Con Laura y tu grupo.", dayCue: "Por la mañana",
+      question: "¿Qué vamos a ver?", answer: "Vamos a ver cuadros con Laura."
+    },
+    {
+      title: "Comemos juntos", when: "Viernes 4 de diciembre a las 13:00.",
+      where: "En la zona de descanso.", who: "Con Laura y tu grupo.", dayCue: "Al mediodía",
+      question: "¿Dónde comemos?", answer: "Comemos en la zona de descanso."
+    },
+    {
+      title: "Llegamos al centro", when: "Viernes 4 de diciembre por la tarde.",
+      where: "En la entrada del centro.", who: "Con Laura y tu grupo.", dayCue: "Por la tarde",
+      question: "¿Cómo volvemos?", answer: "Volvemos al centro en el autobús."
+    }
+  ]
+};
+
+const park = {
+  id: "parque", name: "Paseo por el parque", date: "Lunes 7 de diciembre", day: "07", kind: "pendientes", art: "exterior",
+  firstStep: 0, steps: [
+    {
+      title: "Entramos en el parque", when: "Lunes 7 de diciembre a las 11:00.",
+      where: "Por la entrada principal.", who: "Con Laura y tu grupo.", dayCue: "Por la mañana",
+      question: "¿Qué llevo?", answer: "Lleva una botella de agua."
+    },
+    {
+      title: "Vemos las luces del parque", when: "Lunes 7 de diciembre a las 20:15.",
+      where: "Por el camino del estanque.", who: "Con Laura y tu grupo.", dayCue: "Por la mañana",
+      question: "¿Qué vamos a ver?", answer: "Vamos a ver las luces con Laura."
+    }
+  ]
+};
+
+const library = {
+  id: "biblioteca", name: "Visita a la biblioteca", date: "Martes 24 de noviembre", day: "24", kind: "pasados", art: "museo",
+  firstStep: 0, steps: [
+    {
+      title: "Visitamos la biblioteca", when: "Martes 24 de noviembre a las 10:00.",
+      where: "En la biblioteca del barrio.", who: "Con Laura y tu grupo.", dayCue: "Por la mañana",
+      question: "¿Qué hicimos?", answer: "Vimos libros y nos enseñaron la biblioteca."
+    }
+  ]
+};
+
+const events = [museum, park, library];
+let eventFilter = "pendientes";
+let selectedEvent = museum;
+let stepIndex = museum.firstStep;
+
+
+const account = byId("account");
+const accountToggle = byId("account-toggle");
+const accountCard = byId("account-card");
+
+function setAccount(open, restoreFocus = false) {
+  accountCard.hidden = !open;
+  accountToggle.setAttribute("aria-expanded", String(open));
+  if (restoreFocus) accountToggle.focus();
+}
+
+accountToggle.addEventListener("click", () => setAccount(accountCard.hidden));
+byId("account-close").addEventListener("click", () => setAccount(false, true));
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (!accountCard.hidden) {
+    event.preventDefault();
+    setAccount(false, true);
+  } else if (!byId("persona").hidden && !byId("help-screen").hidden) {
+    event.preventDefault();
+    closeHelp();
+  }
+});
+document.addEventListener("click", (event) => {
+  if (!accountCard.hidden && !account.contains(event.target)) setAccount(false);
+});
+
+const screenButtons = Array.from(document.querySelectorAll("[data-screen]"));
+for (const button of screenButtons) {
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-pressed") === "true") {
+      if (button.dataset.screen === "persona" && !byId("help-screen").hidden) {
+        closeHelp(false);
+        byId("person-title").focus();
+      }
+      return;
+    }
+    for (const peer of screenButtons) {
+      const active = peer === button;
+      byId(peer.dataset.screen).hidden = !active;
+      peer.setAttribute("aria-pressed", String(active));
+    }
+    byId("account-role").textContent = button.dataset.screen === "persona" ? "Persona con DI" : "Mediadora";
+    byId("account-profile").hidden = button.dataset.screen === "persona";
+    byId("account-name").textContent = button.dataset.screen === "persona" ? "Carlos" : "Laura";
+    document.querySelector(".avatar").textContent = button.dataset.screen === "persona" ? "C" : "L";
+    setAccount(false);
+    closeHelp(false);
+    stopSpeech();
+    byId(button.dataset.screen === "persona" ? "person-title" : "tutor-title").focus();
+  });
+}
+
+const filterButtons = Array.from(document.querySelectorAll("[data-filter]"));
+const list = byId("events");
+
+function createEventButton(event) {
+  const nativeButton = document.createElement("button");
+  nativeButton.type = "button";
+  nativeButton.className = "entry";
+  nativeButton.dataset.event = event.id;
+
+  const dateMark = document.createElement("span");
+  dateMark.className = "date-mark";
+  dateMark.setAttribute("aria-hidden", "true");
+  dateMark.textContent = event.day;
+
+  const label = document.createElement("span");
+  label.className = "entry-text";
+  const title = document.createElement("strong");
+  title.textContent = event.name;
+  const date = document.createElement("small");
+  label.append(title, date);
+  nativeButton.append(dateMark, label);
+
+  const item = document.createElement("li");
+  item.append(nativeButton);
+  return item;
+}
+
+function updateListSelection() {
+  for (const button of list.querySelectorAll("[data-event]")) {
+    const event = events.find((candidate) => candidate.id === button.dataset.event);
+    const active = event === selectedEvent;
+    button.setAttribute("aria-pressed", String(active));
+    button.querySelector("small").textContent = event.date + (active ? " · Seleccionado" : "");
+  }
+}
+
+
+const positionsByEvent = new Map(events.map(event => [event.id, event.firstStep]));
+const eventByFilter = { pendientes: museum, pasados: library };
+let diaryIndex = 0;
+let publishedReturnTime = "";
+const topicsByStep = new Map();
+const diaryTitles = ["¿Cómo te ha ido?", "¿Cómo te has sentido?", "Tu diario", "Revisa tu diario"];
+const diarySections = ["diary-rating", "diary-feelings", "diary-notes", "diary-summary"];
+const previousButton = byId("prev");
+const nextButton = byId("next");
+
+function selectEvent(event, announce) {
+  selectedEvent = event;
+  eventByFilter[event.kind] = event;
+  stepIndex = positionsByEvent.get(event.id);
+  updateListSelection();
+  renderStep(announce);
+}
+
+for (const button of filterButtons) {
+  button.addEventListener("click", () => {
+    if (eventFilter === button.dataset.filter) return;
+    eventFilter = button.dataset.filter;
+    for (const peer of filterButtons) peer.setAttribute("aria-pressed", String(peer === button));
+    const visible = events.filter(event => event.kind === eventFilter);
+    list.replaceChildren(...visible.map(createEventButton));
+    selectEvent(eventByFilter[eventFilter], true);
+  });
+}
+list.addEventListener("click", event => {
+  const entry = event.target.closest("[data-event]");
+  if (!entry || selectedEvent.id === entry.dataset.event) return;
+  selectEvent(events.find(candidate => candidate.id === entry.dataset.event), true);
+});
+
+function stepDetails() {
+  const step = selectedEvent.steps[stepIndex];
+  const isReturn = selectedEvent === museum && stepIndex === museum.steps.length - 1;
+  const time = isReturn ? publishedReturnTime : step.when.match(/\d{2}:\d{2}/)?.[0] || "11:00";
+  const hour = time ? Number(time.slice(0, 2)) : NaN;
+  const night = hour < 7 || hour >= 20;
+  return { ...step, time, when: time ? selectedEvent.date + " a las " + time + "." : "Hora por confirmar.", night,
+    dayCue: !time ? "Por confirmar" : night ? "Por la noche" : hour < 12 ? "Por la mañana" : hour < 14 ? "Al mediodía" : "Por la tarde" };
+}
+
+function renderArc(step, count) {
+  const arcPoints = Array.from({ length: count }, (unused, index) => {
+    const angle = count > 1 ? Math.PI * index / (count - 1) : Math.PI / 2;
+    return [50 - Math.cos(angle) * 50, 100 - Math.sin(angle) * 100];
+  });
+  const setPoint = (element, [x,y]) => {
+    element.style.setProperty("--arc-x", x + "%");
+    element.style.setProperty("--arc-y", y + "%");
+  };
+  const stops = arcPoints.map((point,index) => {
+    const marker = document.createElement("li");
+    setPoint(marker, point);
+    if (index < stepIndex) marker.dataset.completed = "";
+    return marker;
+  });
+  byId("arc-stations").replaceChildren(...stops);
+  const marker = byId("arc-marker");
+  marker.textContent = step.night ? "☾" : "☀";
+  marker.dataset.night = String(step.night);
+  setPoint(marker, arcPoints[stepIndex]);
+  byId("timeline").style.setProperty("--arc-position", arcPoints[stepIndex][0] + "%");
+  byId("arc-date").textContent = selectedEvent.date;
+  byId("arc-time").textContent = step.time || "Sin hora confirmada";
+  byId("day-cue").textContent = step.dayCue;
+}
+
+function updateProgress(index, total, title, announce) {
+  byId("progress-label").querySelector("strong").firstChild.textContent = selectedEvent.kind === "pasados" ? "Diario · Paso " : "Paso ";
+  byId("step-number").textContent = index + 1;
+  byId("step-total").textContent = total;
+  if (announce) byId("step-status").textContent = "Paso " + (index + 1) + " de " + total + ". " + title + ".";
+}
+
+function renderDiary(announce) {
+  const rating = document.querySelector('input[name="rating"]:checked')?.value;
+  const feelings = [...document.querySelectorAll('input[name="feeling"]:checked')].map(el => el.value);
+  const note = byId("diary-text").value.trim();
+  byId("diary-title").textContent = diaryTitles[diaryIndex];
+  byId("diary-face").textContent = rating?.includes("mal") || rating === "Mal" ? "☹" : "☺";
+  diarySections.forEach((id, index) => { byId(id).hidden = index !== diaryIndex; });
+  byId("summary-rating").textContent = rating || "Sin valoración";
+  byId("summary-feelings").textContent = feelings.join(", ") || "Sin emociones anotadas";
+  byId("summary-note").textContent = note || "Sin nota";
+  previousButton.setAttribute("aria-disabled", String(diaryIndex === 0));
+  nextButton.setAttribute("aria-disabled", "false");
+  nextButton.firstChild.textContent = diaryIndex === diarySections.length - 1 ? "Guardar diario " : "Siguiente ";
+  updateProgress(diaryIndex, diarySections.length, diaryTitles[diaryIndex], announce);
+}
+
+function renderStep(announce = false) {
+  stopSpeech();
+  const past = selectedEvent.kind === "pasados";
+  byId("event-title").textContent = selectedEvent.name;
+  byId("step-view").hidden = past;
+  byId("diary-view").hidden = !past;
+  byId("guided-body").scrollTop = 0;
+  if (past) {
+    renderDiary(announce);
+    return;
+  }
+  const step = stepDetails();
+  const count = selectedEvent.steps.length;
+  renderArc(step, count);
+  byId("step-heading").textContent = step.title;
+  byId("step-when").textContent = step.when;
+  byId("step-where").textContent = step.where;
+  byId("step-who").textContent = step.who;
+  const museumArt = selectedEvent === museum && (stepIndex === 1 || stepIndex === 2);
+  document.querySelector(".art").dataset.art = museumArt ? "museo" : "symbol";
+  byId("other-art").textContent = selectedEvent === park ? "♧" : stepIndex === 3 ? "▣" : "↔";
+  previousButton.setAttribute("aria-disabled", String(stepIndex === 0));
+  nextButton.setAttribute("aria-disabled", String(stepIndex + 1 === count));
+  nextButton.firstChild.textContent = "Siguiente ";
+  updateProgress(stepIndex, count, step.title, announce);
+}
+
+for (const input of document.querySelectorAll('input[name="rating"]')) input.addEventListener("change", () => renderDiary(false));
+function moveStep(offset) {
+  if (selectedEvent.kind === "pasados") {
+    if (offset > 0 && diaryIndex === diarySections.length - 1) {
+      byId("diary-status").textContent = "Diario guardado en esta demostración.";
+      return;
+    }
+    const updated = diaryIndex + offset;
+    if (updated < 0) return;
+    diaryIndex = updated;
+    byId("diary-status").textContent = "";
+    renderStep(true);
+    return;
+  }
+  const updated = stepIndex + offset;
+  if (updated < 0 || updated >= selectedEvent.steps.length) return;
+  stepIndex = updated;
+  positionsByEvent.set(selectedEvent.id, updated);
+  renderStep(true);
+}
+previousButton.addEventListener("click", () => moveStep(-1));
+nextButton.addEventListener("click", () => moveStep(1));
+
+const listen = byId("listen");
+const answerAudio = byId("answer-audio");
+let currentSpeech = null;
+let speechWatchdog = null;
+
+function stopSpeech(status = "") {
+  const running = currentSpeech;
+  currentSpeech = null;
+  window.clearTimeout(speechWatchdog);
+  if (running && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  listen.textContent = "Escuchar este paso";
+  answerAudio.textContent = "Audio";
+  byId("audio-status").textContent = running?.status === byId("audio-status") ? status : "";
+  byId("answer-status").textContent = running?.status === byId("answer-status") ? status : "";
+}
+
+function speak(text, button, status) {
+  if (currentSpeech?.button === button) {
+    stopSpeech("Lectura detenida.");
+    return;
+  }
+  stopSpeech();
+  const fallback = "No hay voz disponible. Puedes leer el texto en la pantalla.";
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+    status.textContent = fallback;
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "es-ES";
+  utterance.rate = .85;
+  currentSpeech = { utterance, button, status };
+  button.textContent = "Detener lectura";
+  status.textContent = "Preparando lectura.";
+  utterance.onstart = () => {
+    if (currentSpeech?.utterance !== utterance) return;
+    window.clearTimeout(speechWatchdog);
+    status.textContent = "Leyendo.";
+  };
+  utterance.onend = () => { if (currentSpeech?.utterance === utterance) stopSpeech("Lectura terminada."); };
+  utterance.onerror = () => { if (currentSpeech?.utterance === utterance) stopSpeech(fallback); };
+  speechWatchdog = window.setTimeout(() => {
+    if (currentSpeech?.utterance === utterance) stopSpeech(fallback);
+  }, 3500);
+  try { window.speechSynthesis.speak(utterance); }
+  catch { stopSpeech(fallback); }
+}
+listen.addEventListener("click", () => {
+  const step = stepDetails();
+  speak([step.title + ".", step.when, step.where, step.who].join(" "), listen, byId("audio-status"));
+});
+
+let activeTopic = null;
+let showAllTopics = false;
+let historyOnly = false;
+const helpScreen = byId("help-screen");
+const topicGrid = byId("help-topics");
+const helpResponse = byId("help-response");
+const askForm = byId("ask-form");
+const topicKey = () => selectedEvent.id + ":" + stepIndex;
+const seenTopics = () => topicsByStep.get(topicKey()) || [];
+function availableTopics() {
+  const step = stepDetails();
+  const about = { id: "step", icon: "?", title: step.question, answer: step.answer, source: "Ficha de ejemplo de la actividad." };
+  return [
+    about,
+    { id: "time", icon: "◷", title: "¿A qué hora es?", answer: step.time ? "Este paso es a las " + step.time + "." : "Todavía no sabemos la hora.", source: selectedEvent === museum && stepIndex === 4 && confirmedSource ? "Hora confirmada por el tutor según " + confirmedSource.name + "." : "Horario de la ficha de ejemplo." },
+    { id: "person", icon: "♟", title: "¿Con quién voy?", answer: step.who, source: "Apartado «Acompañantes» de la ficha de ejemplo." },
+    { id: "place", icon: "⌖", title: "¿Dónde es?", answer: step.where, source: "Apartado «Lugar» de la ficha de ejemplo." },
+    { id: "what", icon: "▣", title: "¿Qué vamos a hacer?", answer: step.title + ".", source: "Descripción del paso de la ficha de ejemplo." },
+    { id: "next", icon: "→", title: "¿Qué pasa después?", answer: selectedEvent.steps[stepIndex + 1] ? selectedEvent.steps[stepIndex + 1].title + "." : "Este es el último paso.", source: "Secuencia de pasos del evento de ejemplo." },
+    {id:"bath",icon:"WC",title:"¿Dónde hay un baño?",answer:selectedEvent === museum && bathroomInfo ? bathroomInfo : "Todavía no sabemos dónde hay un baño. Pregunta a tu acompañante.",source:selectedEvent === museum && bathroomInfo ? "Dato añadido por Laura" : "Sin información confirmada"},
+    {id:"bring",icon:"▣",title:"¿Qué tengo que llevar?",answer:selectedEvent === museum ? "Lleva agua y comida." : "Pregunta a tu acompañante qué debes llevar.",source:selectedEvent === museum ? "Circular de ejemplo, apartado material" : "Sin información confirmada"}
+  ];
+}
+
+function showAnswer(topic) {
+  stopSpeech();
+  activeTopic = topic;
+  showAllTopics = false;
+  const past = seenTopics();
+  if (!past.some(item => item.title === topic.title)) topicsByStep.set(topicKey(), [...past, topic]);
+  byId("answer-heading").textContent = topic.title;
+  byId("answer-content").textContent = topic.answer;
+  byId("answer-source").textContent = topic.source;
+  byId("answer-quote").hidden = topic.id === "own";
+  byId("answer-excerpt").textContent = topic.id === "own" ? "" : "«" + topic.answer + "»";
+  helpResponse.hidden = false;
+  byId("help-workspace").setAttribute("data-answer", "");
+  renderTopics();
+  byId("answer-heading").focus();
+}
+
+function renderTopics() {
+  const topics = historyOnly ? seenTopics() : availableTopics();
+  const compact = !showAllTopics && !historyOnly;
+  const visible = compact ? topics.slice(0, 4) : topics;
+  if (compact && activeTopic && activeTopic.id !== "own" && !visible.some(topic => topic.id === activeTopic.id)) visible[3] = activeTopic;
+  byId("help-questions-title").textContent = historyOnly ? "Preguntas que ya hiciste" : "Elige una pregunta";
+  const items = visible.map(topic => {
+    const li = document.createElement("li");
+    const button = document.createElement("button");
+    button.className = "entry";
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(activeTopic?.title === topic.title));
+    const icon = document.createElement("span");
+    icon.className = "topic-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = topic.icon;
+    const label = document.createElement("strong");
+    label.textContent = topic.title;
+    button.append(icon, label);
+    button.addEventListener("click", () => showAnswer(topic));
+    li.append(button);
+    return li;
+  });
+  if (!activeTopic && seenTopics().length && !historyOnly) {
+    const li = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "entry";
+    button.textContent = "Preguntas que ya hice";
+    button.addEventListener("click", () => {
+      historyOnly = true;
+      renderTopics();
+      topicGrid.querySelector("button")?.focus();
+    });
+    li.append(button);
+    items.push(li);
+  }
+  topicGrid.replaceChildren(...items);
+  const more = byId("more-topics");
+  more.hidden = false;
+  more.textContent = historyOnly || showAllTopics ? "Volver a las preguntas" : "Más preguntas";
+}
+
+function openHelp() {
+  stopSpeech();
+  activeTopic = null;
+  historyOnly = false;
+  showAllTopics = false;
+  byId("event-workspace").hidden = true;
+  byId("person-head").hidden = true;
+  helpResponse.hidden = true;
+  byId("help-workspace").removeAttribute("data-answer");
+  askForm.hidden = true;
+  byId("other-topic").setAttribute("aria-expanded", "false");
+  byId("free-question").value = "";
+  helpScreen.hidden = false;
+  byId("help-title").textContent = "Ayuda sobre el paso " + (stepIndex + 1);
+  renderTopics();
+  byId("help-title").focus();
+}
+function closeHelp(restoreFocus = true) {
+  if (helpScreen.hidden) return;
+  stopSpeech();
+  helpScreen.hidden = true;
+  byId("event-workspace").hidden = false;
+  byId("person-head").hidden = false;
+  if (restoreFocus) byId("help-open").focus();
+}
+byId("help-open").addEventListener("click", openHelp);
+byId("help-back").addEventListener("click", () => closeHelp());
+byId("help-list").addEventListener("click", () => {
+  closeHelp(false);
+  byId("events-heading").focus();
+});
+byId("more-topics").addEventListener("click", () => {
+  if (showAllTopics || historyOnly) {
+    stopSpeech();
+    historyOnly = false;
+    showAllTopics = false;
+    activeTopic = null;
+    helpResponse.hidden = true;
+    byId("help-workspace").removeAttribute("data-answer");
+  } else {
+    showAllTopics = true;
+  }
+  renderTopics();
+  topicGrid.querySelector("button")?.focus();
+});
+byId("other-topic").addEventListener("click", () => {
+  askForm.hidden = !askForm.hidden;
+  byId("other-topic").setAttribute("aria-expanded", String(!askForm.hidden));
+  if (!askForm.hidden) byId("free-question").focus();
+});
+askForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const title = byId("free-question").value.trim();
+  if (!title) return;
+  askForm.hidden = true;
+  byId("other-topic").setAttribute("aria-expanded", "false");
+  const match = availableTopics().find(t => normalize(t.title) === normalize(title));
+  if(match){showAnswer(match);return;}
+  showAnswer({ id: "own", icon: "?", title, answer: "Todavía no tengo información para responder a esa pregunta.", source: "La ficha de ejemplo no contiene una respuesta para esta pregunta." });
+});
+byId("answer-text").addEventListener("click", () => {
+  stopSpeech();
+  byId("answer-content").setAttribute("tabindex", "-1");
+  if (!byId("answer-content").hidden) byId("answer-content").focus();
+});
+answerAudio.addEventListener("click", () => {
+  if (activeTopic) speak(activeTopic.answer, answerAudio, byId("answer-status"));
+});
+let bathroomInfo = "";
+let reviewState = "pendiente";
+let confirmedSource = null;
+const sourceField = byId("source-field");
+const apply = byId("apply-source");
+const confirm = byId("confirm");
+const reopen = byId("reset-review");
+const stateTitle = byId("review-state");
+const stateText = byId("review-explainer");
+const confirmExplainer = byId("confirm-explainer");
+const sources = {
+  circular: { time: "14:00", name: "la circular de la excursión" },
+  correo: { time: "14:30", name: "el correo de transporte" }
+};
+
+function renderReview() {
+  const checked = sourceField.querySelector("input:checked");
+  const selected = checked && sources[checked.value];
+  const pending = reviewState === "pendiente";
+  byId("review-notice").dataset.state = reviewState;
+  sourceField.disabled = !pending;
+  apply.disabled = !pending || !selected;
+  apply.hidden = !pending;
+  confirm.disabled = reviewState !== "resuelto" || !bathroomInfo;
+  reopen.hidden = pending;
+
+  if (pending) {
+    const timeFact = selected ? "Has seleccionado las " + selected.time + ". Aplica la selección para resolver la diferencia." : "La circular y el correo de transporte indican horas distintas.";
+    stateTitle.textContent = "Pendiente · 1 incoherencia";
+    stateText.textContent = timeFact;
+    confirmExplainer.textContent = "Resuelve la diferencia y completa el dato que falta.";
+  } else if (reviewState === "resuelto") {
+    stateTitle.textContent = "Resuelto · Hora de vuelta: " + selected.time;
+    stateText.textContent = "Se conserva la hora de " + selected.name + ". Ya puedes confirmar el evento.";
+    confirmExplainer.textContent = "La hora ya está resuelta.";
+  } else {
+    stateTitle.textContent = "Evento confirmado en la demostración";
+    stateText.textContent = "La vuelta queda fijada a las " + selected.time + " según " + selected.name + ".";
+    confirmExplainer.textContent = "Confirmación de prueba. Puedes reabrir la revisión.";
+  }
+}
+sourceField.addEventListener("change", renderReview);
+apply.addEventListener("click", () => {
+  if (apply.disabled) return;
+  reviewState = "resuelto";
+  renderReview();
+  (confirm.disabled ? byId("bathroom") : confirm).focus();
+});
+confirm.addEventListener("click", () => {
+  if (reviewState !== "resuelto") return;
+  confirmedSource = sources[sourceField.querySelector("input:checked").value];
+  publishedReturnTime = confirmedSource.time;
+  reviewState = "confirmado";
+  renderReview();
+  renderStep();
+  reopen.focus();
+});
+reopen.addEventListener("click", () => {
+  reviewState = "pendiente";
+  const checked = sourceField.querySelector("input:checked");
+  if (checked) checked.checked = false;
+  renderReview();
+  sourceField.querySelector("input").focus();
+});
+renderStep();
+renderReview();
+
+// Pictogramas oficiales consultados por término en el catálogo ARASAAC.
+const pictoCache = new Map();
+const topicTerms={step:'preguntar',time:'reloj',person:'grupo de personas',place:'lugar',what:'actividad',next:'después',bath:'baño',bring:'mochila',own:'preguntar'};
+function pictoURL(term){if(!pictoCache.has(term)){pictoCache.set(term,(async()=>{const r=await fetch('https://api.arasaac.org/api/pictograms/es/search/'+encodeURIComponent(term));if(!r.ok)throw Error('Catálogo no disponible');const rows=await r.json();const exact=rows.find(x=>x.keywords?.some(k=>k.keyword.toLowerCase()===term.toLowerCase()));const id=(exact||rows[0])?._id;if(!id)throw Error('Sin pictograma');return 'https://static.arasaac.org/pictograms/'+id+'/'+id+'_500.png';})().catch(()=>null));}return pictoCache.get(term);}
+function putPicto(el,term){el.replaceChildren();const fallback=document.createElement('span');fallback.className='picto-fallback';fallback.textContent=term;el.append(fallback);el.dataset.picto=term;pictoURL(term).then(url=>{if(!url||el.dataset.picto!==term)return;const img=new Image();img.className='arasaac-picto';img.alt='';img.onload=()=>{if(el.dataset.picto===term)el.replaceChildren(img);};img.src=url;});}
+function slot(term){const el=document.createElement('span');el.className='picto-slot';el.setAttribute('aria-hidden','true');putPicto(el,term);return el;}
+function activityTerm(st){const t=st.title.toLowerCase();if(/cuadro/.test(t))return 'cuadro';if(/comemos|comida/.test(t))return 'comer';if(/museo/.test(t))return 'museo';if(/parque/.test(t))return 'parque';if(/biblioteca/.test(t))return 'biblioteca';if(/llegamos|volvemos/.test(t))return 'autobús';if(/encontramos/.test(t))return 'grupo de personas';return 'actividad';}
+const baseRenderStep=renderStep;renderStep=function(...args){baseRenderStep(...args);if(selectedEvent.kind!=='pasados'){const art=document.querySelector('.activity .art');art.dataset.art='arasaac';let holder=art.querySelector('.picto-slot');if(!holder){holder=document.createElement('span');holder.className='picto-slot';holder.style.cssText='width:100%;height:100%';art.append(holder);}putPicto(holder,activityTerm(stepDetails()));}};
+// The previous renderer expects the original artwork elements; retain those nodes.
+
+const baseTopics=renderTopics;renderTopics=function(...args){baseTopics(...args);const topics=historyOnly?seenTopics():availableTopics();document.querySelectorAll('#help-topics .entry').forEach(b=>{const t=topics.find(x=>x.title===b.querySelector('strong')?.textContent)||activeTopic;const icon=b.querySelector('.topic-icon');if(icon&&t)putPicto(icon,topicTerms[t.id]||'preguntar');});};
+const baseFormat=formatAnswer;formatAnswer=function(f){baseFormat(f);if(f==='visual'&&activeTopic){const a=byId('adapted');a.replaceChildren();const d=document.createElement('div');d.className='visual-answer';d.append(slot(topicTerms[activeTopic.id]||'preguntar'),document.createTextNode(activeTopic.answer));a.append(d);}};
+const emotions={'Muy mal':'muy triste','Mal':'triste','Bien':'contento','Muy bien':'alegre','Alegría':'alegría','Nervios':'nervioso','Sorpresa':'sorpresa'};
+document.querySelectorAll('.diary-options input').forEach(i=>i.after(slot(emotions[i.value]||'emoción')));
+const baseDiary=renderDiary;renderDiary=function(...args){baseDiary(...args);const r=document.querySelector('input[name="rating"]:checked')?.value;putPicto(byId('diary-face'),emotions[r]||'emoción');};
+renderStep();
+
+</script>
+<script>
+const normalize = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'').trim();
+const esc = x => String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const records = new Map(), corrections = new Map(), diaries = new Map(), changes = new Map();
+let profile={format:'facil',detail:'breve',visual:'si'}, module='review', materials=[], draft=null;
+const modulePanel=byId('module-panel'), mc=byId('module-content'), ms=byId('module-status');
+const msg=t=>ms.textContent=t;
+function refreshEvents(){list.replaceChildren(...events.filter(e=>e.kind===eventFilter).map(createEventButton));updateListSelection();}
+byId('save-bath').onclick=()=>{const v=byId('bathroom').value.trim();if(!v){byId('bathroom').focus();return;}bathroomInfo=v;byId('missing-box').querySelector('strong').textContent='Información completada: aseos';byId('missing-box').dataset.state='resuelto';renderReview();};
+const oldReview=renderReview;renderReview=function(){oldReview();if(!bathroomInfo){confirmExplainer.textContent='Resuelve la diferencia de horario y completa la información de los aseos.';}};renderReview();
+const oldAnswer=showAnswer;showAnswer=function(topic){const key=topicKey()+':'+normalize(topic.title);const corrected=corrections.get(key);topic=corrected?{...topic,...corrected}:topic;oldAnswer(topic);records.set(key,{...topic,event:selectedEvent.name,step:stepIndex+1});const unknown=/todavía no|pregunta a tu acompañante|no sabemos|sin información/i.test(topic.answer+' '+topic.source);byId('reliability').textContent=unknown?'Sin confirmar · No tenemos información suficiente.':corrected?'Revisada por Laura.':'Basada en material de ejemplo · Puede contener errores.';byId('answer-quote').hidden=true;byId('original-source').textContent=unknown?'No hay un fragmento que permita confirmar esta respuesta.':sourceExcerpt(topic);byId('word-info').hidden=true;formatAnswer(profile.format);if(profile.format==='audio')byId('answer-audio').focus();};
+function sourceExcerpt(t){if(t.id==='time' && selectedEvent===museum && stepIndex===4 && confirmedSource)return '«El grupo llega al centro a las '+confirmedSource.time+'». '+confirmedSource.name+'.';if(t.id==='bring'&&selectedEvent===museum)return 'Circular de muestra: «El alumnado llevará agua y comida para la excursión».';if(t.id==='bath'&&bathroomInfo)return 'Nota de Laura: '+bathroomInfo;return t.source+' — '+t.answer+' (dato simulado de la ficha).';}
+function formatAnswer(f){if(!activeTopic)return;document.querySelectorAll('[data-format]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.format===f)));const a=byId('adapted');a.replaceChildren();if(f==='audio'){a.textContent='Pulsa Audio para escuchar la respuesta.';byId('answer-content').hidden=false;}else if(f==='image'){const fig=document.createElement('figure');fig.className='visual-answer';fig.innerHTML=illustration(activeTopic.id);const cap=document.createElement('figcaption');cap.textContent=activeTopic.answer;fig.append(cap);a.append(fig);}else if(f==='visual'){const d=document.createElement('div');d.className='visual-answer';const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=({time:'🕒',person:'👥',place:'📍',bath:'🚻',bring:'🎒',next:'➡️'})[activeTopic.id]||'💬';d.append(icon,document.createTextNode(activeTopic.answer));a.append(d);}else if(f==='steps'){const ol=document.createElement('ol');for(const line of activeTopic.answer.split(/(?<=[.!?])\s+/)){const li=document.createElement('li');li.textContent=line;ol.append(li);}a.append(ol);}else if(profile.detail==='amplio'){a.textContent='Este dato corresponde al paso '+(stepIndex+1)+' de '+selectedEvent.name+'.';}byId('answer-content').hidden=!['facil','audio'].includes(f);}
+document.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{stopSpeech();formatAnswer(b.dataset.format);});byId('answer-text').onclick=()=>formatAnswer('facil');byId('words').onclick=()=>{const a=activeTopic?.answer||'';const dictionary={'aseos':'Aseos significa baños.','velázquez':'Velázquez es el nombre de una puerta del museo.','zona de descanso':'Es un lugar donde puedes sentarte y descansar.','centro':'Es el lugar donde te reúnes con tu grupo.','estanque':'Es un lugar con agua, como un lago pequeño.','acompañante':'Es la persona que va contigo.','confirmar':'Confirmar significa comprobar que algo es correcto.'};byId('word-info').textContent=Object.entries(dictionary).filter(([w])=>a.toLowerCase().includes(w)).map(([,v])=>v).join(' ')||'No hay palabras del glosario en esta respuesta. Puedes preguntar a Laura si necesitas ayuda.';byId('word-info').hidden=false;};
+const oldStep=renderStep;renderStep=function(announce=false){oldStep(announce);document.querySelector(".art").hidden=profile.visual==='no';const c=changes.get(selectedEvent.id);byId('change-banner').hidden=!c||c.read;byId('change-copy').textContent=c?`Antes: ${c.before}. Ahora: ${c.after}. No cambia: ${c.same}.`:'';};byId('ack-change').onclick=()=>{changes.get(selectedEvent.id).read=true;renderStep(true);};
+nextButton.addEventListener('click',()=>{if(selectedEvent.kind==='pasados'&&byId('diary-status').textContent.includes('guardado'))diaries.set(selectedEvent.id,{name:selectedEvent.name,rating:byId('summary-rating').textContent,feelings:byId('summary-feelings').textContent,note:byId('summary-note').textContent});});
+function showModule(m){module=m;document.querySelectorAll('[data-module]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.module===m)));byId('review-panel').hidden=m!=='review';modulePanel.hidden=m==='review';byId('tutor-title').textContent='Espacio del mediador';if(m==='review')return;ms.textContent='';byId('module-title').textContent=({create:'Nuevo evento',answers:'Preguntas y respuestas',profile:'Perfil de Carlos',changes:'Cambios de planes',experience:'Experiencias después del evento'})[m];if(m==='create')creation();if(m==='answers')answerRecords();if(m==='profile')profileForm();if(m==='changes')changeForm();if(m==='experience')mc.innerHTML=diaries.size?[...diaries.values()].map(d=>`<article class="record"><h3>${esc(d.name)}</h3><p>${esc(d.rating)} · ${esc(d.feelings)}</p><p>${esc(d.note)}</p></article>`).join(''):'<p>Carlos todavía no ha guardado un diario. Puedes probarlo en Tus eventos → Pasados.</p>';byId('module-title').focus();}
+document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>showModule(b.dataset.module));
+function creation(){mc.innerHTML=`<ol class="phase-list"><li aria-current="step">1. Datos</li><li>2. Material</li><li>3. Revisión</li></ol><form id="create-form"><div class="form-grid"><div><label for="ename">Nombre del evento</label><input id="ename" required value="${esc(draft?.name||'')}"></div><div><label for="edate">Fecha</label><input type="date" id="edate" required value="${esc(draft?.date||'')}"></div><div><label for="eplace">Lugar</label><input id="eplace" required value="${esc(draft?.place||'')}"></div><div><label for="ewho">Acompañante</label><input id="ewho" required value="${esc(draft?.who||'')}"></div></div><label for="etime">Hora de inicio</label><input type="time" id="etime" required value="${esc(draft?.time||'')}"><label for="estep">Primera actividad</label><input id="estep" required value="${esc(draft?.step||'')}"><div class="actions"><button class="action primary">Siguiente: material</button></div></form>`;byId('create-form').onsubmit=e=>{e.preventDefault();draft=Object.fromEntries(['name','date','place','who','time','step'].map(k=>[k,byId('e'+k).value.trim()]));materialForm();};}
+function materialForm(){mc.innerHTML=`<ol class="phase-list"><li>1. Datos ✓</li><li aria-current="step">2. Material</li><li>3. Revisión</li></ol><label for="files">Documentos, fotos y vídeos</label><input type="file" id="files" multiple accept=".pdf,.doc,.docx,.txt,image/*,video/*"><label for="url">Enlace web</label><input type="url" id="url" placeholder="https://…"><button class="action" id="add-url">Añadir enlace</button><div id="materials"></div><button type="button" class="action" id="sample-materials">Usar materiales de ejemplo</button><label for="notes">Información adicional (horarios, comida, aseos…)</label><textarea id="notes">${esc(draft.notes||'')}</textarea><div class="actions"><button class="action" id="back-data">Anterior</button><button class="action primary" id="to-review">Revisar información</button></div>`;const draw=()=>{byId('materials').replaceChildren();materials.forEach((v,i)=>{const d=document.createElement('div');d.className='record';d.textContent=v+' ';const b=document.createElement('button');b.className='action';b.textContent='Quitar';b.onclick=()=>{materials.splice(i,1);draw();};d.append(b);byId('materials').append(d);});};draw();byId('sample-materials').onclick=()=>{materials.push('Circular de ejemplo.pdf','Correo de transporte.txt','Foto del lugar.jpg','Vídeo de bienvenida.mp4');draw();};byId('files').onchange=e=>{materials.push(...Array.from(e.target.files,f=>f.name));draw();};byId('add-url').onclick=()=>{const u=byId('url');if(u.value&&u.reportValidity()&&/^https?:\/\//i.test(u.value)){materials.push(u.value);u.value='';draw();}else msg('Introduce un enlace http o https válido.');};byId('back-data').onclick=()=>{draft.notes=byId('notes').value;creation();};byId('to-review').onclick=()=>{draft.notes=byId('notes').value.trim();draft.materials=[...materials];newReview();};}
+function newReview(){mc.innerHTML=`<ol class="phase-list"><li>1. Datos ✓</li><li>2. Material ✓</li><li aria-current="step">3. Revisión</li></ol><h3>${esc(draft.name)}</h3><p>${esc(draft.date)} · ${esc(draft.time)} · ${esc(draft.place)} · ${esc(draft.who)}</p><p>Materiales registrados: ${draft.materials.length}. El análisis de archivos está simulado.</p><form id="publish-form"><div class="notice"><strong>Información que falta por revisar</strong><fieldset><legend>Contradicción simulada: hora de regreso</legend><label><input type="radio" name="return-example" value="14:00"> Circular: 14:00</label><label><input type="radio" name="return-example" value="14:30"> Transporte: 14:30</label><label><input type="radio" name="return-example" value="manual" checked> Indicar otra hora</label></fieldset><label for="endtime">Hora de vuelta</label><input type="time" id="endtime" required><label for="endplace">Lugar de vuelta</label><input id="endplace" required><label for="newbath">¿Dónde hay aseos?</label><input id="newbath" required placeholder="Escribe el dato o No se sabe"><label for="bring">¿Qué hay que llevar?</label><input id="bring" required placeholder="Escribe el dato o No se sabe"></div><label><input type="checkbox" required> He revisado los datos y las posibles contradicciones.</label><div class="actions"><button type="button" class="action" id="back-material">Anterior</button><button class="action primary">Confirmar evento</button></div></form>`;mc.querySelectorAll('[name=return-example]').forEach(r=>r.onchange=()=>{if(r.value!=='manual')byId('endtime').value=r.value;});byId('back-material').onclick=materialForm;byId('publish-form').onsubmit=e=>{e.preventDefault();const end=byId('endtime').value;if(end<=draft.time){msg('La vuelta debe ser después del inicio.');return;}const date=new Date(draft.date+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});const d=date[0].toUpperCase()+date.slice(1);const ev={id:'event-'+Date.now(),name:draft.name,date:d,day:draft.date.slice(-2),kind:'pendientes',firstStep:0,materials:draft.materials,notes:draft.notes,bath:byId('newbath').value,bring:byId('bring').value,steps:[{title:draft.step,when:d+' a las '+draft.time,where:draft.place,who:draft.who,question:'¿Qué hacemos?',answer:draft.step},{title:'Volvemos',when:d+' a las '+end,where:byId('endplace').value,who:draft.who,question:'¿Dónde volvemos?',answer:byId('endplace').value}]};events.push(ev);positionsByEvent.set(ev.id,0);refreshEvents();draft=null;materials=[];mc.innerHTML='<div class="notice" data-state="confirmado"><strong>Evento confirmado</strong><p>Ya aparece en los eventos pendientes de Carlos.</p></div><button class="action" id="view-new">Ver evento como Carlos</button><button class="action" id="another">Crear otro evento</button>';byId('another').onclick=creation;byId('view-new').onclick=()=>{document.querySelector('[data-screen=persona]').click();if(eventFilter!=='pendientes')document.querySelector('[data-filter=pendientes]').click();selectEvent(ev,true);refreshEvents();};};}
+const oldTopics=availableTopics;availableTopics=function(){const t=oldTopics();if(selectedEvent.bath){t.find(x=>x.id==='bath').answer=selectedEvent.bath;t.find(x=>x.id==='bath').source='Datos revisados por Laura';}if(selectedEvent.bring){t.find(x=>x.id==='bring').answer=selectedEvent.bring;t.find(x=>x.id==='bring').source='Datos revisados por Laura';}return t.map(x=>({...x,...corrections.get(topicKey()+':'+normalize(x.title))}));};
+function answerRecords(){mc.innerHTML=records.size?[...records.entries()].map(([key,r],i)=>`<article class="record"><h3>${esc(r.title)}</h3><p>${esc(r.event)} · Paso ${r.step}</p><p>${esc(r.answer)}</p><p>Fuente: ${esc(r.source)}</p><button class="action" data-edit="${i}">Corregir respuesta</button></article>`).join(''):'<p>Aún no hay preguntas. Haz una consulta desde la vista de Carlos.</p>';const entries=[...records.entries()];mc.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const [key,r]=entries[+b.dataset.edit];const f=document.createElement('form');f.innerHTML=`<label>Respuesta corregida<textarea required>${esc(r.answer)}</textarea></label><label>Fuente de la corrección<input required></label><div class="actions"><button class="action primary">Guardar corrección</button><button type="button" class="action">Cancelar</button></div>`;b.after(f);b.hidden=true;f.querySelector('[type=button]').onclick=()=>{f.remove();b.hidden=false;};f.onsubmit=e=>{e.preventDefault();const c={answer:f.querySelector('textarea').value.trim(),source:f.querySelector('input').value.trim()};corrections.set(key,c);records.set(key,{...r,...c});answerRecords();msg('Respuesta corregida. Carlos verá la nueva versión.');};});}
+function profileForm(){mc.innerHTML=`<form id="profile-form"><label for="pref-format">Formato preferido</label><select id="pref-format"><option value="facil">Lectura fácil</option><option value="visual">Pictogramas</option><option value="steps">Paso a paso</option><option value="image">Imagen</option><option value="audio">Audio</option></select><label for="pref-detail">Nivel de detalle</label><select id="pref-detail"><option value="breve">Breve</option><option value="amplio">Con contexto adicional</option></select><label for="pref-visual">Apoyos visuales en los pasos</label><select id="pref-visual"><option value="si">Mostrar ilustraciones</option><option value="no">Solo texto</option></select><div class="actions"><button class="action primary">Guardar preferencias</button></div></form>`;for(const k of ['format','detail','visual'])byId('pref-'+k).value=profile[k];byId('profile-form').onsubmit=e=>{e.preventDefault();for(const k of ['format','detail','visual'])profile[k]=byId('pref-'+k).value;document.querySelector('.art').hidden=profile.visual==='no';msg('Preferencias guardadas para Carlos.');};}
+function changeForm(){mc.innerHTML=`<form id="change-form"><label for="change-event">Evento</label><select id="change-event">${events.filter(e=>e.kind==='pendientes').map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select><label for="change-step">Paso que cambia</label><select id="change-step"></select><label for="change-time">Nueva hora</label><input type="time" id="change-time" required><label for="change-same">Qué se mantiene</label><input id="change-same" required placeholder="Ej.: Vas con Laura y tu grupo"><div class="actions"><button class="action primary">Publicar cambio</button></div></form>`;const event=()=>events.find(e=>e.id===byId('change-event').value);const steps=()=>{byId('change-step').innerHTML=event().steps.map((s,i)=>`<option value="${i}">${esc(s.title)}</option>`).join('');};steps();byId('change-event').onchange=steps;byId('change-form').onsubmit=e=>{e.preventDefault();const ev=event(),i=+byId('change-step').value,t=byId('change-time').value;const old=ev===museum&&i===4?publishedReturnTime||'por confirmar':ev.steps[i].when.match(/\d\d:\d\d/)?.[0]||'por confirmar';ev.steps[i].when=ev.date+' a las '+t;if(ev===museum&&i===4)publishedReturnTime=t;changes.set(ev.id,{before:ev.steps[i].title+' a las '+old,after:ev.steps[i].title+' a las '+t,same:byId('change-same').value,read:false});renderStep();msg('Cambio publicado. Carlos verá un aviso al abrir el evento.');};}
+// Start at first step; preserve guided navigation.
+refreshEvents();renderStep();
+
+
+function illustration(id){const drawings={time:'<circle cx="60" cy="60" r="39"/><path d="M60 35V60L80 70"/>',place:'<path d="M60 101S27 70 27 46a33 33 0 0 1 66 0c0 24-33 55-33 55Z"/><circle cx="60" cy="47" r="11"/>',person:'<circle cx="43" cy="35" r="13"/><circle cx="79" cy="35" r="13"/><path d="M19 93V76a24 24 0 0 1 48 0v17M62 57a24 24 0 0 1 41 19v17"/>',bath:'<rect x="26" y="18" width="68" height="84" rx="8"/><path d="M42 60h36M60 60v24"/><circle cx="60" cy="40" r="9"/>',bring:'<rect x="30" y="34" width="60" height="67" rx="10"/><path d="M46 34V25a14 14 0 0 1 28 0v9M42 73h36v17H42Z"/>',next:'<path d="M20 60h76M68 32l28 28-28 28"/>'};return '<svg viewBox="0 0 120 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" rx="16" fill="#dfe9e3"/><g fill="none" stroke="#315b4b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">'+(drawings[id]||'<rect x="25" y="28" width="70" height="63" rx="6"/><path d="M38 48h44M38 61h44M38 74h30"/>')+'</g></svg>'}
+byId('overview').onclick=()=>{const l=byId('plan-list');l.replaceChildren(...selectedEvent.steps.map((st,i)=>{const b=document.createElement('button');b.className='action';b.textContent=(i+1)+'. '+st.title+' · '+(st.when.match(/\d\d:\d\d/)?.[0]||'Hora por confirmar');b.onclick=()=>{stepIndex=i;positionsByEvent.set(selectedEvent.id,i);byId('plan-dialog').close();renderStep(true);};return b;}));byId('plan-dialog').showModal();};byId('plan-close').onclick=()=>byId('plan-dialog').close();
+const originalAvailable=availableTopics;availableTopics=function(){return originalAvailable().map(t=>{if(t.id==='bath'||t.id==='bring'){const field=t.id==='bath'?'bath':'bring';if(selectedEvent[field]&&/no se sabe|desconocido/i.test(selectedEvent[field]))return {...t,answer:'Todavía no tenemos ese dato. Pregunta a tu acompañante.',source:'Sin información confirmada'};}return t;});};
+// Historial ficticio para que el flujo de revisión sea demostrable desde el inicio.
+records.set('prado:0:'+normalize('¿Dónde hay un baño?'),{id:'bath',title:'¿Dónde hay un baño?',answer:'Todavía no sabemos dónde hay un baño. Pregunta a tu acompañante.',source:'Sin información confirmada',event:museum.name,step:1});
+// Etiqueta de formato: dibujos propios, no pictogramas de terceros.
+byId('formats').setAttribute('role','group');byId('formats').setAttribute('aria-label','Formato de respuesta');
+</script>
+<footer class="frame credits">Pictogramas: Sergio Palao. Titular: Gobierno de Aragón. Procedencia: <a href="https://arasaac.org/pictograms/search" target="_blank" rel="noopener">ARASAAC</a>. Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-NC-SA</a>. Uso educativo no comercial. Los pictogramas se consultan en el catálogo en línea; si no están disponibles, se conserva el texto.</footer></body>
+</html>

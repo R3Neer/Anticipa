@@ -454,3 +454,78 @@ dialog::backdrop {
   background: var(--success-pill);
   border-color: var(--accent);
 }
+
+.adjust-event-head,
+.adjust-event-sections {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+.adjust-event-head {
+  justify-content: space-between;
+}
+.adjust-event-sections [aria-pressed='true'] {
+  background: var(--selected);
+  border-width: 2px;
+}
+
+.help-editor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+.help-editor-forms,
+.help-editor-card {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.5rem;
+}
+.help-editor-forms {
+  gap: 0.85rem;
+}
+.help-editor-card {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+}
+.help-editor-card h4,
+.help-preview-topic h5 {
+  margin: 0;
+}
+.help-editor-card > button {
+  justify-self: start;
+}
+.help-editor-card label {
+  margin-bottom: 0;
+}
+.help-preview-topic {
+  margin-top: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.help-preview-question {
+  margin-top: 0.5rem;
+}
+.help-preview-question summary {
+  width: 100%;
+  justify-content: start;
+  text-align: start;
+}
+.help-preview-question p {
+  margin-top: 0.45rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.help-preview-question small {
+  display: block;
+  margin-bottom: 0.45rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 65rem) {
+  .help-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

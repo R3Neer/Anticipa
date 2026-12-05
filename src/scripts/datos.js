@@ -184,6 +184,8 @@ const diUsers = [
   },
 ];
 
+const exampleParticipantEvents = structuredClone(diUsers[0].events);
+
 function addExampleForecasts() {
   const forecasts = {
     prado: ['clear', 'cloudy', null, 'rain', 'storm'],

@@ -101,9 +101,9 @@ list.addEventListener('click', (e) => {
   selectEvent(activeDI.events.find((c) => c.id === entry.dataset.event));
 });
 
-function stepDetails() {
-  const step = selectedEvent.steps[stepIndex];
-  const time = plannedTime(selectedEvent, stepIndex);
+function stepDetails(event = selectedEvent, index = stepIndex) {
+  const step = event.steps[index];
+  const time = plannedTime(event, index);
   const hour = time ? Number(time.slice(0, 2)) : NaN;
   const night = hour < 7 || hour >= 20;
   const dayCue = describeTimeOfDay(time, hour, night);
@@ -111,7 +111,7 @@ function stepDetails() {
     ...step,
     time,
     when: time
-      ? `${selectedEvent.date} a las ${time} (${dayCue.toLowerCase()}).`
+      ? `${event.date} a las ${time} (${dayCue.toLowerCase()}).`
       : 'Hora por confirmar.',
     night,
     dayCue,

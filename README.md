@@ -23,4 +23,6 @@ El prototipo conserva el plan, las preguntas y los avisos en el navegador. Para 
 
 Acceso de demostración: **Carlos** con **plan-carlos** o **María** con **plan-maria**. Desde el mediador se pueden crear cuentas y cambiar sus contraseñas de prueba. El control de acceso funciona en el navegador y no protege información real. Usa contraseñas ficticias.
 
+En **Ajustar evento → Temas y preguntas**, el mediador puede publicar contenido para todo el evento o para un paso. La vista previa muestra los temas y las preguntas que encontrará la persona. Las preguntas que ya hizo se siguen revisando desde **Respuestas**.
+
 Guías de referencia para las contribuciones. [HTML y CSS](https://google.github.io/styleguide/htmlcssguide.html) · [JavaScript](https://google.github.io/styleguide/jsguide.html)

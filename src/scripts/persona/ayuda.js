@@ -3,134 +3,6 @@ let helpSection = 'themes';
 let activeThemeId = null;
 let activeTopic = null;
 
-function buildHelpThemes() {
-  const s = stepDetails();
-  const nextStepTitle =
-    selectedEvent.steps[stepIndex + 1]?.title || 'Terminar el evento';
-  const bathAns =
-    selectedEvent.bath ||
-    'Todavía no sabemos dónde hay un baño. Pregunta a tu acompañante.';
-  const bringAns =
-    selectedEvent.bring ||
-    (selectedEvent.id === 'prado'
-      ? 'Lleva agua y comida.'
-      : 'Pregunta a tu acompañante qué debes llevar.');
-
-  const rawThemes = [
-    {
-      id: 'compania',
-      title: 'Compañía',
-      term: 'grupo de personas',
-      questions: [
-        {
-          id: 'person',
-          title: '¿Con quién voy?',
-          answer: s.who,
-          source: 'Apartado Acompañantes.',
-        },
-        {
-          id: 'who_lead',
-          title: '¿Quién me acompaña?',
-          answer: `En este paso vas ${s.who.toLowerCase()}`,
-          source: 'Plan de acompañamiento.',
-        },
-      ],
-    },
-    {
-      id: 'lugares',
-      title: 'Lugares',
-      term: 'lugar',
-      questions: [
-        {
-          id: 'where_wait',
-          title: '¿Dónde espero?',
-          answer:
-            stepIndex === 0 ? s.answer : `Estamos en ${s.where.toLowerCase()}`,
-          source: 'Ficha del paso.',
-        },
-        {
-          id: 'where_go',
-          title: '¿Adónde vamos?',
-          answer: `Vamos a ${s.where.toLowerCase()} para ${s.title.toLowerCase()}.`,
-          source: 'Ruta del evento.',
-        },
-        {
-          id: 'bath',
-          title: '¿Dónde hay un baño?',
-          answer: bathAns,
-          source: selectedEvent.bath
-            ? 'Dato completado por Laura.'
-            : 'Sin información confirmada.',
-        },
-      ],
-    },
-    {
-      id: 'hora',
-      title: 'Hora',
-      term: 'reloj',
-      questions: [
-        {
-          id: 'time',
-          title: '¿A qué hora es?',
-          answer: s.time
-            ? `Este paso es a las ${s.time} (${s.dayCue.toLowerCase()}).`
-            : 'Todavía no sabemos la hora.',
-          source:
-            selectedEvent.steps[stepIndex].time !== undefined
-              ? 'Hora actualizada por tu mediador.'
-              : 'Horario de la actividad.',
-        },
-        {
-          id: 'next',
-          title: '¿Qué pasa después?',
-          answer: `Después toca: ${nextStepTitle}.`,
-          source: 'Secuencia del plan.',
-        },
-      ],
-    },
-    {
-      id: 'actividad',
-      title: 'Actividad',
-      term: 'actividad',
-      questions: [
-        {
-          id: 'what',
-          title: '¿Qué vamos a hacer?',
-          answer: `${s.title}.`,
-          source: 'Descripción del paso.',
-        },
-        {
-          id: 'step_q',
-          title: s.question,
-          answer: s.answer,
-          source: 'Ficha de la actividad.',
-        },
-      ],
-    },
-    {
-      id: 'llevar',
-      title: 'Qué llevar',
-      term: 'mochila',
-      questions: [
-        {
-          id: 'bring',
-          title: '¿Qué tengo que llevar?',
-          answer: bringAns,
-          source: 'Circular del evento.',
-        },
-      ],
-    },
-  ];
-
-  return rawThemes.map((theme) => ({
-    ...theme,
-    questions: theme.questions.map((question) => ({
-      ...question,
-      themeId: theme.id,
-    })),
-  }));
-}
-
 function getAllQuestionsFlat() {
   return buildHelpThemes().flatMap((th) => th.questions);
 }
@@ -171,11 +43,17 @@ function showAnswer(topic, includeInTheme = false) {
   stopSpeech();
   const key = questionKey(topic);
   const oldRecord = records.get(key);
+  const published = publishedHelpQuestion(
+    selectedEvent,
+    stepKey(selectedEvent.steps[stepIndex], stepIndex),
+    topic.id,
+  );
   const corrected = corrections.get(key);
+  const reviewedAnswer = corrected || published;
   const changed =
     oldRecord?.seenAnswer !== undefined &&
-    corrected &&
-    oldRecord.seenAnswer !== corrected.answer;
+    reviewedAnswer &&
+    oldRecord.seenAnswer !== reviewedAnswer.answer;
   const themeIds = [
     ...new Set(
       [
@@ -186,10 +64,10 @@ function showAnswer(topic, includeInTheme = false) {
     ),
   ];
 
-  activeTopic = {...topic, ...corrected};
+  activeTopic = {...topic, ...published, ...corrected};
   records.set(key, {
     id: topic.id,
-    title: topic.title,
+    title: activeTopic.title,
     answer: activeTopic.answer,
     source: activeTopic.source,
     themeIds,
@@ -200,7 +78,7 @@ function showAnswer(topic, includeInTheme = false) {
     step: stepIndex + 1,
     stepId: stepKey(selectedEvent.steps[stepIndex], stepIndex),
     reviewed:
-      Boolean(corrected) ||
+      Boolean(reviewedAnswer) ||
       (oldRecord?.reviewed && oldRecord.answer === activeTopic.answer) ||
       false,
   });
@@ -208,12 +86,12 @@ function showAnswer(topic, includeInTheme = false) {
   updateNotifications();
   refreshAnswerBadges();
 
-  byId('answer-heading').textContent = topic.title;
+  byId('answer-heading').textContent = activeTopic.title;
   byId('answer-content').textContent = activeTopic.answer;
   byId('answer-source').textContent = activeTopic.source;
   byId('original-source').textContent =
     '«' + activeTopic.answer + '» — ' + activeTopic.source;
-  byId('reliability').textContent = corrected
+  byId('reliability').textContent = reviewedAnswer
     ? 'Revisada por tu mediador.'
     : 'Información extraída del plan.';
   byId('answer-change').hidden = !changed;

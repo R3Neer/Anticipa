@@ -111,15 +111,17 @@ function questionKey(topic) {
 
 function pendingAnswerChanges(event, stepId) {
   return [...records].filter(([key, record]) => {
-    const correction = corrections.get(key);
-    return (
-      correction &&
-      record.diId === activeDI.id &&
-      record.eventId === event.id &&
-      (stepId === undefined || record.stepId === stepId) &&
-      record.seenAnswer !== undefined &&
-      record.seenAnswer !== correction.answer
-    );
+    if (
+      record.diId !== activeDI.id ||
+      record.eventId !== event.id ||
+      (stepId !== undefined && record.stepId !== stepId) ||
+      record.seenAnswer === undefined
+    )
+      return false;
+    const latest =
+      corrections.get(key) ||
+      publishedHelpQuestion(event, record.stepId, record.id);
+    return latest && record.seenAnswer !== latest.answer;
   });
 }
 

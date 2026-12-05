@@ -103,7 +103,7 @@ function openStandaloneAddDI() {
         detail: 'simple',
         visual: 'si',
       },
-      events: JSON.parse(JSON.stringify(diUsers[0].events)),
+      events: structuredClone(exampleParticipantEvents),
     };
     diUsers.push(newUser);
     savePrototypeState();

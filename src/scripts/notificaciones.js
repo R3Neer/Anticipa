@@ -39,13 +39,23 @@ function updateNotifications() {
     const work = pending.get(option.value);
     if (!work) continue;
     const count = work.alerts + work.answers + work.diaries;
-    total += count;
-    option.textContent = count
-      ? work.name + ' · ' + count + (count === 1 ? ' pendiente' : ' pendientes')
-      : work.name;
+    const isOther = option.value !== userId;
+    if (isOther) total += count;
+    option.textContent =
+      isOther && count
+        ? work.name +
+          ' · ' +
+          count +
+          (count === 1 ? ' pendiente' : ' pendientes')
+        : work.name;
   }
 
-  updateBadge(byId('tutor-global-badge'), total);
+  const otherParticipants = byId('tutor-global-badge');
+  updateBadge(otherParticipants, total);
+  otherParticipants.setAttribute(
+    'aria-label',
+    total + ' pendientes de otras personas',
+  );
   const selected = pending.get(userId);
   updateBadge(byId('badge-adjust'), selected.alerts);
   updateBadge(byId('badge-answers'), selected.answers);

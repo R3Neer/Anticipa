@@ -36,10 +36,12 @@ function renderAdjustDetail(ev, selectedIndex) {
   const hasPendingAlert = alert && !alert.resolved;
 
   moduleContent.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;">
+    <div class="adjust-event-head">
       <h3>Ajustar: ${escapeHtml(ev.name)}</h3>
       <button type="button" class="action" id="adj-back">Volver</button>
     </div>
+
+    ${adjustEventSections('data')}
 
     <div class="scroll-box" style="max-height: 25.5rem;">
       ${
@@ -155,4 +157,26 @@ function renderAdjustDetail(ev, selectedIndex) {
   };
 
   byId('adj-back').onclick = renderAdjustEvents;
+  bindAdjustEventSections(ev, Number(byId('adj-step-select').value));
+}
+
+function adjustEventSections(current) {
+  return `<nav class="actions adjust-event-sections" aria-label="Apartados del evento">
+    <button class="action" type="button" id="adj-show-data" aria-pressed="${current === 'data'}">Datos del paso</button>
+    <button class="action" type="button" id="adj-show-help" aria-pressed="${current === 'help'}">Temas y preguntas</button>
+  </nav>`;
+}
+
+function bindAdjustEventSections(event, index) {
+  byId('adj-show-data').onclick = () => {
+    moduleStatus.textContent = '';
+    renderAdjustDetail(event, index);
+    byId('adj-show-data').focus();
+  };
+  byId('adj-show-help').onclick = () => {
+    const step = byId('adj-step-select');
+    moduleStatus.textContent = '';
+    renderHelpEditor(event, step ? Number(step.value) : index);
+    byId('adj-show-help').focus();
+  };
 }

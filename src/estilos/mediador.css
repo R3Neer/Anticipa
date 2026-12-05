@@ -1,0 +1,475 @@
+/* 5. VISTA DEL MEDIADOR / TUTOR (MENÚ LATERAL FIJO Y PANELES CONSISTENTES) */
+.module-list .action {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  position: relative;
+}
+.module-list .mod-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.module-list [aria-pressed='true'] {
+  background: var(--selected);
+  border: 2px solid var(--accent);
+  font-weight: 800;
+}
+
+.review-panel {
+  justify-content: space-between;
+}
+.review-body {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.phase-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+  margin: 0 0 1.1rem;
+  flex-shrink: 0;
+}
+.phase-list li {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  text-align: center;
+  padding: 0.6rem 0.9rem;
+  font-weight: 650;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 50%,
+    calc(100% - 14px) 100%,
+    0 100%,
+    14px 50%
+  );
+}
+.phase-list li:first-child {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 50%,
+    calc(100% - 14px) 100%,
+    0 100%
+  );
+  border-radius: 0.6rem 0 0 0.6rem;
+}
+.phase-list li:last-child {
+  border-radius: 0 0.6rem 0.6rem 0;
+}
+.phase-list li[aria-current] {
+  background: var(--success-pill);
+  color: var(--ink);
+  font-weight: 800;
+}
+.phase-list small {
+  display: block;
+  font-weight: 400;
+  color: var(--sub);
+  font-size: 0.78rem;
+}
+
+.notice {
+  padding: 0.8rem 1rem;
+  background: var(--warning-pill);
+  color: var(--warning-ink);
+  border: 2px solid #c9a642;
+  border-radius: 0.75rem;
+  margin-block: 0.65rem;
+}
+.notice[data-state='resuelto'],
+.notice[data-state='confirmado'] {
+  background: var(--success-pill);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.source-field {
+  margin: 0.75rem 0;
+  padding: 0;
+  border: 0;
+}
+.source-field legend {
+  font-weight: 750;
+  margin-bottom: 0.4rem;
+}
+.source-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.source-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.75rem;
+  border: 1px solid var(--keyline);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+  box-shadow: var(--tile-shadow);
+  cursor: pointer;
+}
+.source-option:has(input:checked) {
+  background: var(--selected);
+  box-shadow: inset 0 0 0 2px var(--keyline);
+}
+.source-option .time {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.source-option strong,
+.source-option small {
+  display: block;
+}
+
+.scroll-box {
+  max-height: 20rem;
+  overflow-y: auto;
+  padding-right: 0.35rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.6rem 0.85rem;
+  margin-bottom: 0.65rem;
+}
+#module-content label {
+  display: block;
+  font-weight: 700;
+  margin-top: 0.45rem;
+  margin-bottom: 0.2rem;
+}
+.step-builder-card {
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface-soft);
+}
+.step-builder-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.active-events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.8rem;
+  margin-top: 0.75rem;
+}
+.event-card-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 7.5rem;
+  padding: 0.95rem;
+  text-align: left;
+  border: 2px solid var(--keyline);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--tile-shadow);
+  cursor: pointer;
+}
+.event-card-btn:hover {
+  background: var(--selected);
+}
+.event-card-btn strong {
+  font-size: 1.05rem;
+}
+.event-card-btn span {
+  color: var(--sub);
+  font-size: 0.88rem;
+}
+
+.answer-edit-box {
+  background: var(--success-pill);
+  border: 2px solid var(--accent);
+  border-radius: 0.7rem;
+  padding: 0.6rem;
+  margin-top: 0.35rem;
+}
+.answer-edit-box textarea {
+  background: #ffffff;
+  border-color: var(--accent);
+}
+
+.settings-list {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 40rem;
+  margin-top: 0.75rem;
+}
+.setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.7rem 1rem;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+}
+.setting-row label {
+  margin: 0 !important;
+  font-size: 0.98rem;
+}
+.setting-row select {
+  width: auto;
+  min-width: 12.5rem;
+}
+.pill-toggle-group {
+  display: flex;
+  gap: 0.35rem;
+}
+.pill-toggle-group button[aria-pressed='true'] {
+  background: #2b7de9;
+  color: #fff;
+  border-color: #1a56a8;
+}
+
+.record {
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+}
+.record p {
+  margin: 0.3rem 0;
+}
+#module-status:not(:empty) {
+  margin-top: 0.65rem;
+  padding: 0.6rem;
+  background: var(--success-pill);
+  border-radius: 0.6rem;
+  font-weight: 650;
+}
+
+dialog {
+  border: 2px solid var(--keyline);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow16);
+  width: min(90vw, 36rem);
+  max-height: 85vh;
+  padding: 1.4rem;
+}
+dialog::backdrop {
+  background: #202d2a88;
+}
+#plan-list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.85rem 0;
+}
+#plan-list button {
+  justify-content: start;
+  text-align: left;
+}
+
+.credits {
+  padding: 0.55rem 0 0.75rem;
+  color: var(--sub);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.credits a {
+  text-decoration: underline;
+}
+.visually-hidden {
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 56rem) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .rail,
+  .panel {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+  }
+  .topic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 36rem) {
+  .diary-rating-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .diary-rating-bar label:nth-child(2) {
+    border-right: 0;
+  }
+  .diary-rating-bar label:nth-child(1),
+  .diary-rating-bar label:nth-child(2) {
+    border-bottom: 1px solid var(--border);
+  }
+  .source-options,
+  .help-workspace[data-answer],
+  .diary-emotions-grid {
+    grid-template-columns: 1fr;
+  }
+  .event-panel .main-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .event-panel #progress-label {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .activity .facts > div {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Vista limpia para añadir usuario DI sin doble barra ni selector de acompañado */
+.add-di-standalone {
+  max-width: 36rem;
+  margin: 0.5rem auto;
+  display: grid;
+  gap: 0.85rem;
+}
+.add-di-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1.5px dashed var(--border);
+}
+
+/* Revisión organizada en 2 clics: selector de pasos en píldoras + ficha compacta del paso seleccionado */
+.review-step-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-block: 0.6rem 0.85rem;
+}
+.review-step-pills button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--text-button);
+  border-color: var(--accent);
+}
+.review-compact-card {
+  background: var(--surface-soft);
+  border: 1.5px solid var(--keyline);
+  border-radius: var(--radius);
+  padding: 1rem 1.2rem;
+  display: grid;
+  gap: 0.45rem;
+}
+.review-checks-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+@media (max-width: 46rem) {
+  .review-checks-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Zona unificada para arrastrar archivo, escribir URL o ruta local */
+.unified-dropzone {
+  border: 2px dashed var(--keyline);
+  border-radius: 0.85rem;
+  background: #ffffff;
+  padding: 0.85rem 1rem;
+  display: grid;
+  gap: 0.5rem;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+.unified-dropzone.drag-over {
+  background: var(--selected);
+  border-color: var(--focus);
+}
+.dropzone-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dropzone-top input[type='text'] {
+  flex: 1 1 16rem;
+  background: var(--surface-soft);
+}
+.type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--selected);
+  color: var(--accent);
+  border: 1px solid var(--keyline);
+  white-space: nowrap;
+}
+.type-pill[data-kind='link'] {
+  background: #e3f0ff;
+  color: #1a56a8;
+  border-color: #2b7de9;
+}
+
+/* Sub-pestañas limpias en Revisión (Pasos | Materiales | Comprobaciones) */
+.review-main-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+  margin-block: 0.5rem 0.85rem;
+  background: var(--surface-soft);
+  padding: 0.3rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+}
+.review-main-tabs button {
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.review-main-tabs button[aria-pressed='true'] {
+  background: var(--surface);
+  border: 1.5px solid var(--keyline);
+  box-shadow: var(--button-shadow);
+  color: var(--accent);
+}
+
+.review-step-pills .action {
+  gap: 0.45rem;
+}
+.step-ai-box {
+  margin-top: 0.55rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--warning-pill);
+  border: 1.5px solid #c9a642;
+  border-radius: 0.7rem;
+  display: grid;
+  gap: 0.45rem;
+}
+.step-ai-box[data-resolved='true'] {
+  background: var(--success-pill);
+  border-color: var(--accent);
+}

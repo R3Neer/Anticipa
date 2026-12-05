@@ -1,0 +1,254 @@
+/* ================= PANEL DE EVENTO (VISTA DI) ================= */
+.event-panel {
+  justify-content: space-between;
+  overflow: hidden;
+}
+.event-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed var(--border);
+  flex-shrink: 0;
+}
+.event-title {
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  line-height: 1.2;
+}
+.guided-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-inline-size: 0;
+  min-height: 0;
+}
+
+/* 1. BARRA DE PROGRESO EN ARCO CON PUNTOS HUECOS CENTRADOS E IMAGEN CENTRADA */
+.timeline {
+  width: min(100%, 42rem);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sky-arc {
+  position: relative;
+  height: 8.6rem;
+  width: min(100%, 34rem);
+  margin-inline: auto;
+}
+.arc-shape {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  border: 5px solid #d5e0da;
+  border-bottom: 0;
+}
+.arc-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  border: 6px solid #2b7de9;
+  border-bottom: 0;
+  clip-path: inset(0 calc(100% - var(--arc-position, 25%)) 0 0);
+}
+#arc-stations {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#arc-stations li,
+.arc-marker {
+  position: absolute;
+  top: var(--arc-y);
+  left: var(--arc-x);
+  transform: translate(-50%, -50%);
+}
+/* Puntos con el centro vacío (anillos) centrados sobre el trazo del arco */
+#arc-stations li {
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-top: 2.5px;
+  border-radius: 50%;
+  border: 3px solid var(--keyline);
+  background: var(--surface);
+  z-index: 2;
+}
+#arc-stations li[data-completed] {
+  border-color: #2b7de9;
+  background: var(--surface);
+}
+.arc-marker {
+  display: grid;
+  place-items: center;
+  width: 2.55rem;
+  height: 2.55rem;
+  margin-top: 2.5px;
+  border-radius: 50%;
+  border: 3px solid #e69d00;
+  background: #fff9e6;
+  color: var(--ink);
+  font-size: 1.65rem;
+  font-weight: 750;
+  line-height: 1;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+  z-index: 3;
+}
+.arc-marker[data-night='true'] {
+  border-color: #3b5998;
+  background: #eef3fc;
+}
+
+/* Pictograma centrado horizontalmente bajo el arco */
+.arc-center-art {
+  width: 11.5rem;
+  height: 7.2rem;
+  margin: -3.3rem auto 0;
+  background: #ffffff;
+  border: 2px solid var(--keyline);
+  border-radius: var(--radius);
+  box-shadow: var(--tile-shadow);
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+.arc-center-art .picto-slot {
+  width: 100%;
+  height: 100%;
+}
+
+/* Iconos SVG en botones del DI */
+.btn-svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-inline-end: 0.4rem;
+}
+
+/* 2. ACTIVIDAD: TÍTULO + CAJA DE INFORMACIÓN ALARGADA Y BIEN PROPORCIONADA */
+.activity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  width: min(100%, 50rem);
+  margin: 0.8rem auto 0.35rem;
+}
+.picto-slot,
+.topic-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  flex-shrink: 0;
+  background: white;
+  border-radius: 0.4rem;
+}
+.arasaac-picto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  object-fit: contain;
+  object-position: center;
+}
+.picto-fallback {
+  font-size: 0.85rem;
+  text-align: center;
+  line-height: 1.2;
+  color: var(--sub);
+  font-weight: 600;
+}
+
+.activity h3 {
+  line-height: 1.15;
+  font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  text-align: center;
+}
+.activity .facts {
+  width: 100%;
+  display: grid;
+  gap: 0.65rem;
+  font-size: 1.08rem;
+  line-height: 1.45;
+  background: var(--surface-soft);
+  padding: 1.15rem 1.5rem;
+  border-radius: 0.9rem;
+  border: 1.5px solid var(--border);
+}
+.activity .facts > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+}
+.facts dt {
+  font-weight: 750;
+  color: var(--accent);
+}
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.step-support {
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 0.55rem;
+  margin-bottom: 1.35rem;
+}
+.step-support .action {
+  min-width: 11rem;
+  font-size: 1.02rem;
+}
+#listen {
+  border-color: #2b7de9;
+  color: #1a56a8;
+  border-width: 2px;
+}
+#help-open {
+  border-color: #c94a4a;
+  color: #9e2a2b;
+  border-width: 2px;
+}
+
+.main-actions {
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  align-items: center;
+  gap: 0.75rem;
+  border-top: 2px dashed var(--border);
+  padding-top: 0.95rem;
+  margin-top: 1rem;
+  flex-shrink: 0;
+}
+#progress-label {
+  text-align: center;
+  font-size: 1.05rem;
+}
+
+.status {
+  margin-top: 0.2rem;
+  color: var(--sub);
+  text-align: center;
+  font-size: 0.9rem;
+}
+.status:empty {
+  display: none;
+}

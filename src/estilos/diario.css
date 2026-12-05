@@ -1,0 +1,135 @@
+/* 3. DIARIO / FEEDBACK CON CARAS SVG FIJAS Y ORDENADAS */
+#diary-view {
+  width: min(100%, 44rem);
+  margin-inline: auto;
+  padding: 0.25rem;
+}
+#diary-view h3 {
+  text-align: center;
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  font-weight: 800;
+}
+.diary-face-box {
+  width: 6rem;
+  height: 6rem;
+  margin: 0.55rem auto 0.85rem;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 2px solid var(--keyline);
+  border-radius: 1rem;
+  box-shadow: var(--tile-shadow);
+}
+.diary-face-box svg {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+.diary-field {
+  border: 0;
+  padding: 0;
+  margin: 0.65rem auto;
+  min-inline-size: 0;
+}
+.diary-field legend {
+  font-weight: 700;
+  font-size: 1.02rem;
+  margin-bottom: 0.45rem;
+  text-align: center;
+  width: 100%;
+}
+
+.diary-rating-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 2px solid var(--keyline);
+  border-radius: 0.85rem;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: var(--tile-shadow);
+}
+.diary-rating-bar label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.6rem 0.4rem;
+  min-height: 6.1rem;
+  border-right: 1px solid var(--border);
+  cursor: pointer;
+  font-weight: 750;
+  text-align: center;
+  font-size: 0.95rem;
+}
+.diary-rating-bar label:last-child {
+  border-right: 0;
+}
+.diary-rating-bar label:has(:checked) {
+  background: var(--selected);
+  box-shadow: inset 0 -4px var(--accent);
+}
+.diary-rating-bar svg {
+  width: 2.85rem;
+  height: 2.85rem;
+}
+.diary-rating-bar input[type='radio'] {
+  accent-color: var(--accent);
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.diary-emotions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.diary-emotions-grid label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 2px solid var(--keyline);
+  border-radius: var(--small-radius);
+  padding: 0.55rem 0.85rem;
+  min-height: 52px;
+  cursor: pointer;
+  font-weight: 700;
+  background: #fff;
+}
+.diary-emotions-grid label:has(:checked) {
+  background: var(--selected);
+}
+.diary-emotions-grid svg {
+  width: 2.2rem;
+  height: 2.2rem;
+  flex-shrink: 0;
+}
+
+textarea,
+input:not([type='radio']):not([type='checkbox']),
+select {
+  width: 100%;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--keyline);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+.diary-summary {
+  margin-top: 0.65rem;
+  background: var(--surface-soft);
+  padding: 0.9rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.diary-summary > div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0.5rem;
+  padding-block: 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+.diary-summary > div:last-child {
+  border-bottom: 0;
+}

@@ -3,32 +3,51 @@ function updateBadge(badge, count) {
   badge.hidden = count === 0;
 }
 
+function tutorPendingByParticipant() {
+  const pending = new Map(
+    diUsers.map((user) => [
+      user.id,
+      {name: user.name, alerts: 0, answers: 0, diaries: 0},
+    ]),
+  );
+  for (const [key, alert] of eventAlerts) {
+    const work = pending.get(key.split(':', 1)[0]);
+    if (work && !alert.resolved) work.alerts++;
+  }
+  for (const record of records.values()) {
+    const work = pending.get(record.diId);
+    if (work && !record.reviewed) work.answers++;
+  }
+  for (const [key, diary] of diaries) {
+    const work = pending.get(key.split(':', 1)[0]);
+    if (work && diary.pendingReview) work.diaries++;
+  }
+  return pending;
+}
+
 function updateNotifications() {
   const userId = activeDI.id;
-  const eventKeyPrefix = userId + ':';
-
   const pendingDiaries = activeDI.events.filter(
     (event) =>
-      event.kind === 'pasados' && !diaries.has(eventKeyPrefix + event.id),
+      event.kind === 'pasados' && !diaries.has(userId + ':' + event.id),
   ).length;
-
-  const pendingAlerts = [...eventAlerts].filter(
-    ([key, alert]) => key.startsWith(eventKeyPrefix) && !alert.resolved,
-  ).length;
-
-  const pendingAnswers = [...records.values()].filter(
-    (record) => record.diId === userId && !record.reviewed,
-  ).length;
-
   updateBadge(byId('diaries-pending-badge'), pendingDiaries);
 
-  const tutorBadges = [
-    ['badge-adjust', pendingAlerts],
-    ['badge-answers', pendingAnswers],
-    ['tutor-global-badge', pendingAlerts + pendingAnswers],
-  ];
-  for (const [id, count] of tutorBadges) {
-    const badge = byId(id);
-    if (badge) updateBadge(badge, count);
+  const pending = tutorPendingByParticipant();
+  let total = 0;
+  for (const option of byId('active-di-select').options) {
+    const work = pending.get(option.value);
+    if (!work) continue;
+    const count = work.alerts + work.answers + work.diaries;
+    total += count;
+    option.textContent = count
+      ? work.name + ' · ' + count + (count === 1 ? ' pendiente' : ' pendientes')
+      : work.name;
   }
+
+  updateBadge(byId('tutor-global-badge'), total);
+  const selected = pending.get(userId);
+  updateBadge(byId('badge-adjust'), selected.alerts);
+  updateBadge(byId('badge-answers'), selected.answers);
+  updateBadge(byId('badge-diaries'), selected.diaries);
 }

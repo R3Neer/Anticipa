@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ayuda · Anticipa</title>
+  </head>
+  <body>
+    <template data-vista>
+      <!-- PANTALLA DE AYUDA -->
+      <section
+        class="panel help-screen"
+        id="help-screen"
+        aria-labelledby="help-title"
+        hidden
+      >
+        <header class="help-head">
+          <h1 id="help-title" tabindex="-1">Ayuda sobre Paso 1</h1>
+          <div class="actions">
+            <button class="action" type="button" id="help-list"
+              ><svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <line x1="8" y1="10" x2="16" y2="10"></line>
+                <line x1="8" y1="14" x2="16" y2="14"></line></svg
+              ><span>Tus eventos</span></button
+            >
+          </div>
+        </header>
+
+        <div
+          class="help-workspace"
+          id="help-workspace"
+          tabindex="0"
+          role="region"
+          aria-label="Temas y respuesta"
+        >
+          <section
+            class="help-questions"
+            aria-labelledby="help-questions-title"
+          >
+            <nav class="actions help-sections" aria-label="Apartados de ayuda">
+              <button class="action" id="help-tab-themes" type="button" aria-pressed="true">Temas</button>
+              <button class="action" id="help-tab-mine" type="button" aria-pressed="false">Mis preguntas</button>
+            </nav>
+            <div class="help-section-head">
+              <h2 id="help-questions-title" tabindex="-1">Elige un tema</h2>
+              <button class="action" id="help-all-themes" type="button" hidden>← Todos los temas</button>
+            </div>
+            <div class="help-question-list" role="region" aria-label="Temas y preguntas" tabindex="0">
+              <p id="help-no-history" hidden>Aún no has hecho preguntas en este paso.</p>
+              <ul class="topic-grid" id="help-topics" role="list"></ul>
+            </div>
+            <div class="actions help-actions">
+              <button
+                class="action"
+                type="button"
+                id="other-topic"
+                aria-expanded="false"
+                aria-controls="ask-panel"
+                aria-haspopup="dialog"
+                ><svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                  ></path>
+                  <line x1="12" y1="8" x2="12" y2="14"></line>
+                  <line x1="9" y1="11" x2="15" y2="11"></line></svg
+                ><span>Otra pregunta</span></button
+              >
+            </div>
+          </section>
+
+          <section
+            class="help-response"
+            id="help-response"
+            aria-labelledby="answer-heading"
+            hidden
+          >
+            <header class="answer-head">
+              <h2 id="answer-heading" tabindex="-1"></h2>
+              <button class="action help-close" id="answer-close" type="button" aria-label="Cerrar respuesta" title="Cerrar respuesta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6 6 18"></path>
+                </svg>
+              </button>
+            </header>
+            <p class="notice" id="answer-change" hidden></p>
+            <p class="answer" id="answer-content"></p>
+            <div id="adapted" aria-live="polite"></div>
+
+            <div class="actions" style="margin-top: 0.75rem">
+              <button class="action" id="answer-text" type="button"
+                ><svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                  ></path>
+                  <line x1="8" y1="13" x2="16" y2="13"></line>
+                  <line x1="8" y1="17" x2="13" y2="17"></line></svg
+                ><span>Texto</span></button
+              >
+              <button class="action" id="answer-audio" type="button"
+                ><svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon
+                    points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"
+                  ></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg
+                ><span class="btn-label">Audio</span></button
+              >
+            </div>
+            <p class="status" id="answer-status" role="status"></p>
+
+            <div class="adapt">
+              <h3>Cambiar formato</h3>
+              <div
+                class="actions"
+                id="formats"
+                role="group"
+                aria-label="Formato de respuesta"
+              >
+                <button class="action" type="button" data-format="facil"
+                  >Lectura fácil</button
+                >
+                <button class="action" type="button" data-format="visual"
+                  >Pictogramas</button
+                >
+                <button class="action" type="button" data-format="steps"
+                  >Paso a paso</button
+                >
+              </div>
+              <button
+                class="action"
+                type="button"
+                id="words"
+                style="width: fit-content"
+                ><svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg
+                ><span>Explicar palabras</span></button
+              >
+              <p id="word-info" hidden></p>
+            </div>
+
+            <div class="answer-source">
+              <h3>Fuente de dónde sale</h3>
+              <p id="reliability"></p>
+              <p id="answer-source"></p>
+              <details style="margin-top: 0.4rem">
+                <summary>Ver fragmento original</summary>
+                <p style="margin-top: 0.4rem"
+                  ><mark id="original-source"></mark
+                ></p>
+              </details>
+            </div>
+          </section>
+        </div>
+
+        <dialog class="ask-panel" id="ask-panel" aria-labelledby="ask-title">
+          <header class="ask-head">
+            <h2 id="ask-title">Otra pregunta</h2>
+            <button class="action help-close" id="ask-close" type="button" aria-label="Cerrar" title="Cerrar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18"></path>
+              </svg>
+            </button>
+          </header>
+          <p class="ask-theme" id="ask-theme" hidden></p>
+          <form class="ask-form" id="ask-form">
+            <label for="free-question">Escribe tu pregunta</label>
+            <textarea id="free-question" rows="3" required autofocus
+              placeholder="Ej.: ¿Dónde nos sentamos en el autobús?"></textarea>
+            <button class="action primary" id="ask-submit" type="submit" disabled>
+              Consultar pregunta
+            </button>
+          </form>
+        </dialog>
+      </section>
+    </template>
+  </body>
+</html>

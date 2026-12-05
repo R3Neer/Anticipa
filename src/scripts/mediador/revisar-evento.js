@@ -210,6 +210,7 @@ function renderCreateReview() {
       })),
     };
     activeDI.events.push(newEv);
+    savePrototypeState();
     refreshEvents();
     draft = {
       name: '',

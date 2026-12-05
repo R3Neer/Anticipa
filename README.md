@@ -1,6 +1,12 @@
 # Anticipa
 
-Abre [`src/index.html`](src/index.html) en el navegador o usa **Open in Integrated Browser** en VS Code. El prototipo se ejecuta sin instalación ni compilación. La búsqueda de pictogramas de ARASAAC requiere conexión.
+Para previsualizar [`src/index.html`](src/index.html), usa **Live Preview** de Microsoft en VS Code. También puedes iniciar este servidor desde la carpeta de Anticipa:
+
+```powershell
+python -m http.server 8000 --bind 127.0.0.1 --directory src
+```
+
+Abre [Anticipa en el servidor local](http://127.0.0.1:8000/). La búsqueda de pictogramas de ARASAAC requiere conexión.
 
 | Si quieres cambiar… | Abre… |
 | --- | --- |
@@ -11,6 +17,10 @@ Abre [`src/index.html`](src/index.html) en el navegador o usa **Open in Integrat
 | Usuarios y eventos de ejemplo | [`src/scripts/datos.js`](src/scripts/datos.js) |
 | Inicio de sesión y cuenta | [`src/scripts/sesion.js`](src/scripts/sesion.js) |
 
-El índice carga las vistas antes de los controladores y ejecuta `inicio.js` al final. Las vistas estáticas se guardan como plantillas en archivos JavaScript para que el navegador pueda abrir `index.html` desde el disco con `file://`. Las versiones anteriores se pueden consultar en el historial de Git.
+Cada vista guarda su marcado en un `<template data-vista>` de un archivo `.html`. `scripts/arranque.js` carga los archivos desde el mismo servidor, inserta solo el contenido de las plantillas y habilita la interfaz al terminar de cargar los controladores. Las versiones anteriores se pueden consultar en el historial de Git.
+
+El prototipo conserva el plan, las preguntas y los avisos en el navegador. Para probar los cambios, entra como la persona, abre un evento y después vuelve como mediador. La previsión es un dato de ejemplo editable en **Ajustar evento**; no se consulta un servicio meteorológico.
+
+Acceso de demostración: **Carlos** con **plan-carlos** o **María** con **plan-maria**. Desde el mediador se pueden crear cuentas y cambiar sus contraseñas de prueba. El control de acceso funciona en el navegador y no protege información real. Usa contraseñas ficticias.
 
 Guías de referencia para las contribuciones. [HTML y CSS](https://google.github.io/styleguide/htmlcssguide.html) · [JavaScript](https://google.github.io/styleguide/jsguide.html)

@@ -31,9 +31,7 @@ function showModule(moduleId) {
 
 function renderUserDiaries() {
   const keyPrefix = activeDI.id + ':';
-  const userDiaries = [...diaries]
-    .filter(([key]) => key.startsWith(keyPrefix))
-    .map(([, diary]) => diary);
+  const userDiaries = [...diaries].filter(([key]) => key.startsWith(keyPrefix));
 
   if (userDiaries.length === 0) {
     moduleContent.innerHTML =
@@ -45,15 +43,31 @@ function renderUserDiaries() {
 
   moduleContent.innerHTML = userDiaries
     .map(
-      (diary) => `
+      ([key, diary]) => `
     <article class="record">
       <h3>${escapeHtml(diary.name)}</h3>
       <p><strong>${escapeHtml(diary.rating)}</strong> · ${escapeHtml(diary.feelings)}</p>
       <p>${escapeHtml(diary.note)}</p>
+      ${
+        diary.pendingReview
+          ? `<button class="action" type="button" data-read-diary="${escapeHtml(key)}">Marcar como leído</button>`
+          : ''
+      }
     </article>
   `,
     )
     .join('');
+
+  moduleContent.querySelectorAll('[data-read-diary]').forEach((button) => {
+    button.onclick = () => {
+      diaries.get(button.dataset.readDiary).pendingReview = false;
+      savePrototypeState();
+      updateNotifications();
+      button.remove();
+      moduleStatus.textContent = 'Diario marcado como leído.';
+      byId('module-title').focus();
+    };
+  });
 }
 
 document.querySelectorAll('[data-module]').forEach((button) => {

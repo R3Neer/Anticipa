@@ -1,13 +1,13 @@
 /* ================= SVGs FIJOS PARA EMOCIONES Y VALORACIÓN DEL DIARIO ================= */
 const emotionSVGs = {
   'Muy mal': `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#ffd6d6" stroke="#b82e2e" stroke-width="3.5"/><circle cx="22" cy="25" r="3.2" fill="#202d2a"/><circle cx="42" cy="25" r="3.2" fill="#202d2a"/><path d="M18 19l8 4M46 19l-8 4" stroke="#202d2a" stroke-width="3" stroke-linecap="round"/><path d="M20 46c3.5-6 20.5-6 24 0" fill="none" stroke="#b82e2e" stroke-width="3.5" stroke-linecap="round"/></svg>`,
-  'Mal': `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#ffe8cc" stroke="#c76a00" stroke-width="3.5"/><circle cx="22" cy="25" r="3.2" fill="#202d2a"/><circle cx="42" cy="25" r="3.2" fill="#202d2a"/><path d="M22 44c3-3.5 17-3.5 20 0" fill="none" stroke="#c76a00" stroke-width="3.5" stroke-linecap="round"/></svg>`,
-  'Bien': `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#e2f3e8" stroke="#315b4b" stroke-width="3.5"/><circle cx="22" cy="25" r="3.2" fill="#202d2a"/><circle cx="42" cy="25" r="3.2" fill="#202d2a"/><path d="M21 39c3.5 4.5 18.5 4.5 22 0" fill="none" stroke="#315b4b" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  Mal: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#ffe8cc" stroke="#c76a00" stroke-width="3.5"/><circle cx="22" cy="25" r="3.2" fill="#202d2a"/><circle cx="42" cy="25" r="3.2" fill="#202d2a"/><path d="M22 44c3-3.5 17-3.5 20 0" fill="none" stroke="#c76a00" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  Bien: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#e2f3e8" stroke="#315b4b" stroke-width="3.5"/><circle cx="22" cy="25" r="3.2" fill="#202d2a"/><circle cx="42" cy="25" r="3.2" fill="#202d2a"/><path d="M21 39c3.5 4.5 18.5 4.5 22 0" fill="none" stroke="#315b4b" stroke-width="3.5" stroke-linecap="round"/></svg>`,
   'Muy bien': `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#cbe6d4" stroke="#1f6e43" stroke-width="3.5"/><path d="M18 25c2-3 6-3 8 0M38 25c2-3 6-3 8 0" fill="none" stroke="#202d2a" stroke-width="3" stroke-linecap="round"/><path d="M19 37c3 9 23 9 26 0z" fill="#1f6e43" stroke="#1f6e43" stroke-width="2" stroke-linejoin="round"/></svg>`,
-  'Alegría': `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#fff3bf" stroke="#d99b00" stroke-width="3.5"/><circle cx="22" cy="25" r="3" fill="#202d2a"/><circle cx="42" cy="25" r="3" fill="#202d2a"/><path d="M20 37c3.5 7 20.5 7 24 0" fill="none" stroke="#d99b00" stroke-width="3.5" stroke-linecap="round"/></svg>`,
-  'Tranquilidad': `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#dbeafe" stroke="#2b7de9" stroke-width="3.5"/><path d="M18 26h8M38 26h8" stroke="#202d2a" stroke-width="3" stroke-linecap="round"/><path d="M23 40c3 3 15 3 18 0" fill="none" stroke="#2b7de9" stroke-width="3.5" stroke-linecap="round"/></svg>`,
-  'Nervios': `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#f3e8ff" stroke="#7e22ce" stroke-width="3.5"/><circle cx="22" cy="25" r="3.5" fill="#202d2a"/><circle cx="42" cy="25" r="3.5" fill="#202d2a"/><path d="M19 42l4-3 4 3 4-3 4 3 4-3 4 3" fill="none" stroke="#7e22ce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  'Sorpresa': `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#ffedd5" stroke="#ea580c" stroke-width="3.5"/><circle cx="22" cy="23" r="3" fill="#202d2a"/><circle cx="42" cy="23" r="3" fill="#202d2a"/><circle cx="32" cy="42" r="6" fill="none" stroke="#ea580c" stroke-width="3.5"/></svg>`,
+  Alegría: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#fff3bf" stroke="#d99b00" stroke-width="3.5"/><circle cx="22" cy="25" r="3" fill="#202d2a"/><circle cx="42" cy="25" r="3" fill="#202d2a"/><path d="M20 37c3.5 7 20.5 7 24 0" fill="none" stroke="#d99b00" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  Tranquilidad: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#dbeafe" stroke="#2b7de9" stroke-width="3.5"/><path d="M18 26h8M38 26h8" stroke="#202d2a" stroke-width="3" stroke-linecap="round"/><path d="M23 40c3 3 15 3 18 0" fill="none" stroke="#2b7de9" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  Nervios: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#f3e8ff" stroke="#7e22ce" stroke-width="3.5"/><circle cx="22" cy="25" r="3.5" fill="#202d2a"/><circle cx="42" cy="25" r="3.5" fill="#202d2a"/><path d="M19 42l4-3 4 3 4-3 4 3 4-3 4 3" fill="none" stroke="#7e22ce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  Sorpresa: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#ffedd5" stroke="#ea580c" stroke-width="3.5"/><circle cx="22" cy="23" r="3" fill="#202d2a"/><circle cx="42" cy="23" r="3" fill="#202d2a"/><circle cx="32" cy="42" r="6" fill="none" stroke="#ea580c" stroke-width="3.5"/></svg>`,
 };
 
 /* ================= MULTI-USUARIO DI ASIGNADOS AL TUTOR ================= */
@@ -184,14 +184,27 @@ const diUsers = [
   },
 ];
 
+function addExampleForecasts() {
+  const forecasts = {
+    prado: ['clear', 'cloudy', null, 'rain', 'storm'],
+    parque: ['cloudy', 'clear'],
+  };
+  for (const user of diUsers) {
+    for (const event of user.events) {
+      forecasts[event.id]?.forEach((value, index) => {
+        const step = event.steps[index];
+        if (value && step && step.forecast === undefined) step.forecast = value;
+      });
+    }
+  }
+}
+
 let currentSession = null;
 let activeDI = diUsers[0];
 let eventFilter = 'pendientes';
 let selectedEvent = activeDI.events[0];
 let stepIndex = 0;
 let diaryIndex = 0;
-let publishedReturnTime = '';
-let bathroomInfo = '';
 const eventAlerts = new Map([
   [
     'carlos:prado',
@@ -202,19 +215,16 @@ const eventAlerts = new Map([
         'El servicio de transporte informa de un retraso de 30 minutos en la línea del Museo del Prado (nueva hora estimada: 14:30).',
       stepIndex: 4,
       suggestedTime: '14:30',
-      suggestedNote:
-        'El autobús llega 30 minutos más tarde. Esperamos tranquilos en la zona de descanso con Laura.',
+      suggestedNote: 'Esperamos en la zona de descanso con Laura.',
       resolved: false,
     },
   ],
 ]);
 
 const positionsByEvent = new Map();
-const topicsByStep = new Map();
 const records = new Map();
 const corrections = new Map();
 const diaries = new Map();
-const changes = new Map();
 
 function makeStep(overrides = {}) {
   return {

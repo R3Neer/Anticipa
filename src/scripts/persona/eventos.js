@@ -58,9 +58,11 @@ function updateListSelection() {
       ev.kind === 'pasados' && !diaries.has(`${activeDI.id}:${ev.id}`);
     btn.setAttribute('aria-pressed', String(active));
     btn.querySelector('small').innerHTML =
-      formatDateBold(ev.date) +
-      (needsDiary ? ' · Diario por hacer' : '') +
-      (active ? ' · Abierto' : '');
+      formatDateBold(ev.date) + (needsDiary ? ' · Diario por hacer' : '');
+    renderPendingBadge(
+      btn,
+      pendingPlanChanges(ev).length + pendingAnswerChanges(ev).length,
+    );
   }
 }
 
@@ -74,6 +76,7 @@ function refreshEvents() {
 function selectEvent(event) {
   if (!event) return;
   selectedEvent = event;
+  rememberEvent(event);
   stepIndex = positionsByEvent.get(`${activeDI.id}:${event.id}`) || 0;
   updateListSelection();
   renderStep();
@@ -100,12 +103,7 @@ list.addEventListener('click', (e) => {
 
 function stepDetails() {
   const step = selectedEvent.steps[stepIndex];
-  const isReturn =
-    selectedEvent.id === 'prado' &&
-    stepIndex === selectedEvent.steps.length - 1;
-  const time = isReturn
-    ? publishedReturnTime
-    : step.when.match(/\d{2}:\d{2}/)?.[0] || '11:00';
+  const time = plannedTime(selectedEvent, stepIndex);
   const hour = time ? Number(time.slice(0, 2)) : NaN;
   const night = hour < 7 || hour >= 20;
   const dayCue = describeTimeOfDay(time, hour, night);
@@ -155,16 +153,54 @@ function renderArc(step, count) {
     el.style.setProperty('--arc-x', x + '%');
     el.style.setProperty('--arc-y', y + '%');
   };
+  const focusedStep = document.activeElement?.dataset.arcStep;
+  const planChanges = pendingPlanChanges(selectedEvent);
+  const answerChanges = pendingAnswerChanges(selectedEvent);
   const stops = arcPoints.map((point, index) => {
     const li = document.createElement('li');
     setPoint(li, point);
-    if (index < stepIndex) li.dataset.completed = '';
+    li.toggleAttribute('data-completed', index < stepIndex);
+    li.toggleAttribute('data-current', index === stepIndex);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.arcStep = index;
+    const eventStep = selectedEvent.steps[index];
+    const id = stepKey(eventStep, index);
+    const forecast = eventStep.forecast
+      ? 'Previsión de ejemplo: ' + forecastLabel(eventStep.forecast)
+      : '';
+    const label = 'Paso ' + (index + 1) + ': ' + eventStep.title;
+    button.setAttribute(
+      'aria-label',
+      forecast ? label + '. ' + forecast : label,
+    );
+    if (forecast) button.title = forecast;
+    if (index === stepIndex) {
+      button.setAttribute('aria-current', 'step');
+      if (
+        planChanges.some(
+          (change) => change.stepId === id && change.field === 'forecast',
+        )
+      ) {
+        button.setAttribute('aria-describedby', 'step-forecast-change');
+      }
+    }
+    button.onclick = () => goToStep(index);
+    const count =
+      planChanges.filter((change) => change.stepId === id).length +
+      answerChanges.filter(([, record]) => record.stepId === id).length;
+    li.toggleAttribute('data-pending', count > 0);
+    renderPendingBadge(button, count);
+    li.append(button);
     return li;
   });
-  byId('arc-stations').replaceChildren(...stops);
+  const stations = byId('arc-stations');
+  stations.replaceChildren(...stops);
+  if (focusedStep !== undefined)
+    stops[Number(focusedStep)]?.firstElementChild.focus({preventScroll: true});
   const marker = byId('arc-marker');
-  marker.textContent = step.night ? '☾' : '☀';
-  marker.dataset.night = String(step.night);
+  marker.replaceChildren(weatherIcon(stepWeatherIcon(step)));
   setPoint(marker, arcPoints[stepIndex]);
   byId('timeline').style.setProperty(
     '--arc-position',
@@ -172,13 +208,22 @@ function renderArc(step, count) {
   );
 }
 
+const arc = document.querySelector('.sky-arc');
+new ResizeObserver(() => {
+  if (arc.clientWidth && selectedEvent?.steps.length) {
+    renderArc(stepDetails(), selectedEvent.steps.length);
+  }
+}).observe(arc);
+
 function renderStep() {
   stopSpeech();
   if (!selectedEvent) return;
+  byId('guided-body').scrollTop = 0;
   const past = selectedEvent.kind === 'pasados';
   byId('event-title').textContent = selectedEvent.name;
   byId('step-view').hidden = past;
   byId('diary-view').hidden = !past;
+  byId('overview').hidden = past;
   if (past) {
     renderDiary();
     return;
@@ -202,12 +247,7 @@ function renderStep() {
   }
   putPicto(holder, activityTerm(step));
 
-  const c = changes.get(`${activeDI.id}:${selectedEvent.id}`);
-  byId('change-banner').hidden = !c || c.read;
-  byId('change-copy').textContent = c
-    ? `Antes: ${c.before}. Ahora: ${c.after}. No cambia: ${c.same}.`
-    : '';
-
+  renderStepChanges(step);
   byId('prev').setAttribute('aria-disabled', String(stepIndex === 0));
   byId('next').setAttribute('aria-disabled', String(stepIndex + 1 === count));
   setBtnLabel(byId('next'), 'Siguiente');
@@ -215,37 +255,116 @@ function renderStep() {
     `<strong>Paso ${stepIndex + 1} / ${count}</strong>`;
 }
 
+let displayedPlanChanges = [];
+
+function changeValue(field, value) {
+  if (field === 'forecast') return forecastLabel(value);
+  return value || 'Por confirmar';
+}
+
+function renderChangeSummary(summary, change, prefix = '') {
+  summary.hidden = !change;
+  summary.textContent = change
+    ? prefix +
+      'Antes: ' +
+      changeValue(change.field, change.before) +
+      ' · Ahora: ' +
+      changeValue(change.field, change.after)
+    : '';
+}
+
+function renderStepChanges(step) {
+  const changeTargets = {
+    title: 'step-title-badge',
+    time: 'step-when-label',
+    where: 'step-where-label',
+  };
+  const id = stepKey(step, stepIndex);
+  displayedPlanChanges = pendingPlanChanges(selectedEvent).filter(
+    (change) => change.stepId === id,
+  );
+  const byField = new Map(
+    displayedPlanChanges.map((change) => [change.field, change]),
+  );
+  for (const [field, target] of Object.entries(changeTargets)) {
+    const change = byField.get(field);
+    renderPendingBadge(byId(target), Number(Boolean(change)));
+    renderChangeSummary(byId('step-' + field + '-change'), change);
+  }
+  renderChangeSummary(
+    byId('step-forecast-change'),
+    byField.get('forecast'),
+    'Cambió la previsión. ',
+  );
+  byId('change-banner').hidden = !displayedPlanChanges.length;
+  const note = byId('change-copy');
+  note.hidden = !step.unchangedNote;
+  note.textContent = step.unchangedNote
+    ? 'Qué se mantiene: ' + step.unchangedNote
+    : '';
+
+  refreshAnswerBadges();
+}
+
+function refreshAnswerBadges() {
+  const id = stepKey(selectedEvent.steps[stepIndex], stepIndex);
+  renderPendingBadge(
+    byId('help-open'),
+    pendingAnswerChanges(selectedEvent, id).length,
+    'respuestas actualizadas',
+  );
+  renderPendingBadge(
+    byId('overview'),
+    pendingPlanChanges(selectedEvent).length +
+      pendingAnswerChanges(selectedEvent).length,
+  );
+  updateListSelection();
+}
+
 byId('ack-change').onclick = () => {
-  changes.get(`${activeDI.id}:${selectedEvent.id}`).read = true;
+  acknowledgePlanChanges(selectedEvent, displayedPlanChanges);
   renderStep();
+  byId('step-heading').focus();
 };
+
+function goToStep(index) {
+  stepIndex = index;
+  positionsByEvent.set(eventKey(selectedEvent), index);
+  renderStep();
+}
 
 function moveStep(offset) {
   if (selectedEvent.kind === 'pasados') {
     if (offset > 0 && diaryIndex === diarySections.length - 1) {
-      diaries.set(`${activeDI.id}:${selectedEvent.id}`, {
+      const key = eventKey(selectedEvent);
+      const previous = diaries.get(key);
+      const entry = {
         userName: activeDI.name,
         name: selectedEvent.name,
         rating: byId('summary-rating').textContent,
         feelings: byId('summary-feelings').textContent,
-        note: byId('summary-note').textContent,
+        note: readDiaryDraft().note,
+      };
+      const changed =
+        !previous ||
+        entry.rating !== previous.rating ||
+        entry.feelings !== previous.feelings ||
+        entry.note !== previous.note;
+      diaries.set(key, {
+        ...entry,
+        pendingReview: changed || Boolean(previous?.pendingReview),
       });
+      savePrototypeState();
       byId('diary-status').textContent = '¡Diario guardado!';
       refreshEvents();
       return;
     }
-    const updated = diaryIndex + offset;
-    if (updated < 0) return;
-    diaryIndex = updated;
-    byId('diary-status').textContent = '';
-    renderDiary();
+    goToDiaryStep(diaryIndex + offset);
     return;
   }
   const updated = stepIndex + offset;
   if (updated < 0 || updated >= selectedEvent.steps.length) return;
-  stepIndex = updated;
-  positionsByEvent.set(`${activeDI.id}:${selectedEvent.id}`, updated);
-  renderStep();
+  goToStep(updated);
 }
 byId('prev').addEventListener('click', () => moveStep(-1));
 byId('next').addEventListener('click', () => moveStep(1));
@@ -257,12 +376,22 @@ byId('overview').onclick = () => {
     ...selectedEvent.steps.map((st, i) => {
       const b = document.createElement('button');
       b.className = 'action';
-      b.textContent = `${i + 1}. ${st.title} · ${st.when.match(/\d{2}:\d{2}/)?.[0] || 'Por confirmar'}`;
+      b.textContent =
+        i +
+        1 +
+        '. ' +
+        st.title +
+        ' · ' +
+        (plannedTime(selectedEvent, i) || 'Por confirmar');
+      const id = stepKey(st, i);
+      const count =
+        pendingPlanChanges(selectedEvent).filter(
+          (change) => change.stepId === id,
+        ).length + pendingAnswerChanges(selectedEvent, id).length;
+      renderPendingBadge(b, count);
       b.onclick = () => {
-        stepIndex = i;
-        positionsByEvent.set(`${activeDI.id}:${selectedEvent.id}`, i);
         byId('plan-dialog').close();
-        renderStep();
+        if (selectedEvent.kind !== 'pasados') goToStep(i);
       };
       return b;
     }),

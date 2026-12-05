@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Acceso · Anticipa</title>
+  </head>
+  <body>
+    <template data-vista>
+      <!-- CABECERA SUPERIOR -->
+      <header class="top">
+        <div class="frame">
+          <div class="top-left">
+            <button
+              type="button"
+              class="brand"
+              id="brand-escape-hatch"
+              title="Volver a la pantalla de inicio"
+              ><span class="brand-mark" aria-hidden="true">A</span>
+              Anticipa</button
+            >
+
+            <h1 class="person-greeting" id="person-title" tabindex="-1" hidden></h1>
+
+            <!-- SELECTOR DE DI ASIGNADOS (SOLO VISIBLE PARA EL TUTOR) -->
+            <div class="di-selector-bar" id="tutor-di-selector" hidden>
+              <label for="active-di-select">Persona acompañada:</label>
+              <select
+                id="active-di-select"
+                aria-label="Seleccionar persona con DI"
+              ></select>
+              <span
+                class="notif-badge"
+                id="tutor-global-badge"
+                title="Pendientes de todos los alumnos" aria-label="Pendientes de todos los alumnos"
+                >2</span
+              >
+            </div>
+          </div>
+
+          <!-- CUENTA GUARDADA ARRIBA A LA DERECHA (SOLO VISIBLE TRAS INICIAR SESIÓN) -->
+          <div class="account" id="account" hidden>
+            <button
+              class="action account-toggle"
+              id="account-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="account-card"
+            >
+              <span class="avatar" id="header-avatar" aria-hidden="true">C</span>
+              <span id="header-username">Carlos</span>
+            </button>
+            <section
+              class="account-card"
+              id="account-card"
+              aria-labelledby="account-name"
+              hidden
+            >
+              <h2 id="account-name">Carlos</h2>
+              <p id="account-role">Persona con DI</p>
+              <div class="actions" style="margin-top: 0.85rem">
+                <button
+                  class="action"
+                  id="logout-btn"
+                  type="button"
+                  style="border-color: #c94a4a; color: #9e2a2b"
+                  >Cerrar sesión</button
+                >
+              </div>
+            </section>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= PANTALLA DE LOGIN / REGISTRO ================= -->
+      <section
+        class="auth-screen"
+        id="auth-screen"
+        aria-labelledby="auth-heading"
+      >
+        <div class="auth-card">
+          <div class="auth-tabs" role="tablist">
+            <button
+              type="button"
+              class="action"
+              id="tab-login-di"
+              aria-pressed="true"
+              >Soy Usuario (DI)</button
+            >
+            <button
+              type="button"
+              class="action"
+              id="tab-login-tutor"
+              aria-pressed="false"
+              >Soy Mediador</button
+            >
+          </div>
+
+          <!-- LOGIN USUARIO CON DI -->
+          <div id="panel-login-di">
+            <h1 id="auth-heading">Entrar a mi plan</h1>
+            <p class="sub">Escribe tu nombre de usuario y tu contraseña.</p>
+            <form class="auth-form" id="form-login-di" method="post">
+              <div>
+                <label for="di-username-input">Tu nombre de usuario</label>
+                <input id="di-username-input" name="username" required
+                  placeholder="Ejemplo: Carlos" autocomplete="username" />
+              </div>
+              <div>
+                <label for="di-password-input">Tu contraseña</label>
+                <div class="password-control">
+                  <input id="di-password-input" name="password" type="password"
+                    autocomplete="current-password" required />
+                  <button class="action" id="di-password-toggle" type="button"
+                    aria-controls="di-password-input">Mostrar contraseña</button>
+                </div>
+              </div>
+              <p class="login-error" id="di-login-error" role="alert" hidden></p>
+              <button type="submit" class="action primary">Entrar en mi plan</button>
+            </form>
+            <details class="demo-access">
+              <summary>Datos para probar Anticipa</summary>
+              <p>Carlos · <code>plan-carlos</code></p>
+              <p>María · <code>plan-maria</code></p>
+            </details>
+          </div>
+
+          <!-- LOGIN / REGISTRO MEDIADOR -->
+          <div id="panel-login-tutor" hidden>
+            <h1 id="tutor-auth-heading">Acceso Mediador</h1>
+            <p class="sub" id="tutor-auth-sub"
+              >Entra con tu cuenta para gestionar los planes y las cuentas.</p
+            >
+
+            <form class="auth-form" id="form-login-tutor">
+              <div>
+                <label for="tutor-name-input">Nombre del mediador</label>
+                <input id="tutor-name-input" required value="Laura" />
+              </div>
+              <div>
+                <label for="tutor-pass-input">Contraseña</label>
+                <input
+                  id="tutor-pass-input"
+                  type="password"
+                  required
+                  value="1234"
+                />
+              </div>
+              <button type="submit" class="action primary"
+                >Entrar como Mediador</button
+              >
+              <button
+                type="button"
+                class="action"
+                id="toggle-tutor-register"
+                style="border: 0; box-shadow: none; text-decoration: underline"
+                >¿No tienes cuenta? Regístrate como Mediador</button
+              >
+            </form>
+
+            <form class="auth-form" id="form-register-tutor" hidden>
+              <div>
+                <label for="reg-tutor-name">Tu nombre completo</label>
+                <input
+                  id="reg-tutor-name"
+                  required
+                  placeholder="Ej.: Laura Gómez"
+                />
+              </div>
+              <div>
+                <label for="reg-tutor-email">Correo electrónico</label>
+                <input
+                  id="reg-tutor-email"
+                  type="email"
+                  required
+                  placeholder="laura@centro.org"
+                />
+              </div>
+              <div>
+                <label for="reg-tutor-pass">Crea una contraseña</label>
+                <input id="reg-tutor-pass" type="password" required />
+              </div>
+              <button type="submit" class="action primary"
+                >Crear cuenta y entrar</button
+              >
+              <button
+                type="button"
+                class="action"
+                id="toggle-tutor-login"
+                style="border: 0; box-shadow: none; text-decoration: underline"
+                >Ya tengo cuenta · Volver</button
+              >
+            </form>
+          </div>
+        </div>
+      </section>
+    </template>
+  </body>
+</html>

@@ -68,18 +68,18 @@ function renderAnswersDetail(ev) {
       moduleContent.querySelectorAll('[data-ans-key]').forEach((ta) => {
         const key = ta.dataset.ansKey;
         const val = ta.value.trim();
-        if (val) {
+        const record = records.get(key);
+        if (!val || !record) return;
+        if (val !== record.answer) {
           corrections.set(key, {
             answer: val,
             source: 'Editada por el mediador',
           });
-          const rec = records.get(key);
-          if (rec) {
-            rec.answer = val;
-            rec.reviewed = true;
-          }
+          record.answer = val;
         }
+        record.reviewed = true;
       });
+      savePrototypeState();
       updateNotifications();
       moduleStatus.textContent = 'Cambios guardados y marcados como revisados.';
       renderAnswersDetail(ev);

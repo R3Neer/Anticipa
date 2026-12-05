@@ -1,7 +1,6 @@
 /* ================= PANEL DE EVENTO (VISTA DI) ================= */
 .event-panel {
   justify-content: space-between;
-  overflow: hidden;
 }
 .event-top-bar {
   display: flex;
@@ -25,19 +24,37 @@
   justify-content: space-between;
   min-inline-size: 0;
   min-height: 0;
+  overflow-y: auto;
+}
+
+#step-view {
+  display: grid;
+  min-block-size: 100%;
+  grid-template-areas: 'notice' 'timeline' 'activity';
+  grid-template-rows: auto auto minmax(max-content, 1fr);
+}
+#step-view > .notice {
+  grid-area: notice;
+}
+#step-view > .timeline {
+  grid-area: timeline;
+}
+#step-view > .activity {
+  grid-area: activity;
+  align-self: center;
 }
 
 /* 1. BARRA DE PROGRESO EN ARCO CON PUNTOS HUECOS CENTRADOS E IMAGEN CENTRADA */
 .timeline {
-  width: min(100%, 42rem);
-  margin: 0 auto;
+  width: min(calc(100% - 1.75rem), 42rem);
+  margin: clamp(0.35rem, 1.8dvh, 1rem) auto 0;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 .sky-arc {
   position: relative;
-  height: 8.6rem;
+  height: clamp(4.5rem, 15dvh, 8.6rem);
   width: min(100%, 34rem);
   margin-inline: auto;
 }
@@ -85,28 +102,61 @@
 .arc-marker {
   display: grid;
   place-items: center;
-  width: 2.55rem;
-  height: 2.55rem;
+  width: clamp(2.6rem, 6dvh, 3.35rem);
+  aspect-ratio: 1;
   margin-top: 2.5px;
-  border-radius: 50%;
-  border: 3px solid #e69d00;
-  background: #fff9e6;
-  color: var(--ink);
-  font-size: 1.65rem;
-  font-weight: 750;
-  line-height: 1;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
   z-index: 3;
 }
-.arc-marker[data-night='true'] {
-  border-color: #3b5998;
-  background: #eef3fc;
+#arc-stations li[data-pending] {
+  z-index: 4;
 }
-
+#arc-stations li[data-current] {
+  border-color: transparent;
+  background: transparent;
+}
+#arc-stations button {
+  position: absolute;
+  inset: -0.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+#arc-stations .change-count {
+  position: absolute;
+  bottom: calc(100% - 0.4rem);
+  left: 60%;
+  pointer-events: none;
+}
+.arc-marker svg {
+  width: 100%;
+  height: 100%;
+}
+svg[data-weather='sun'] {
+  color: #885100;
+}
+svg[data-weather='sun'] circle {
+  fill: #ffd56c;
+}
+svg[data-weather='moon'] {
+  color: #354c7b;
+  fill: #e6ecff;
+}
+svg[data-weather='cloud'] {
+  color: #4a5e70;
+  fill: #e6eef4;
+}
+svg[data-weather='rain'],
+svg[data-weather='storm'],
+svg[data-weather='snow'] {
+  color: #235d82;
+}
 /* Pictograma centrado horizontalmente bajo el arco */
 .arc-center-art {
   width: 11.5rem;
-  height: 7.2rem;
+  height: clamp(4rem, 12dvh, 7.2rem);
   margin: -3.3rem auto 0;
   background: #ffffff;
   border: 2px solid var(--keyline);
@@ -144,7 +194,7 @@
   align-items: center;
   gap: 0.85rem;
   width: min(100%, 50rem);
-  margin: 0.8rem auto 0.35rem;
+  margin: clamp(1.05rem, 3dvh, 1.65rem) auto 0.35rem;
 }
 .picto-slot,
 .topic-icon {
@@ -182,6 +232,23 @@
   font-weight: 800;
   text-align: center;
 }
+.step-heading {
+  text-align: center;
+}
+.step-heading h3,
+.step-heading #step-title-badge {
+  display: inline;
+}
+.change-summary {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--warning-ink);
+  overflow-wrap: anywhere;
+}
+#step-forecast-change {
+  text-align: center;
+  padding-inline: 0.5rem;
+}
 .activity .facts {
   width: 100%;
   display: grid;
@@ -211,7 +278,7 @@
   justify-content: center;
   gap: 1.25rem;
   margin-top: 0.55rem;
-  margin-bottom: 1.35rem;
+  margin-bottom: 0.55rem;
 }
 .step-support .action {
   min-width: 11rem;
@@ -234,8 +301,8 @@
   align-items: center;
   gap: 0.75rem;
   border-top: 2px dashed var(--border);
-  padding-top: 0.95rem;
-  margin-top: 1rem;
+  padding-top: clamp(0.5rem, 1.5dvh, 0.95rem);
+  margin-top: clamp(0.5rem, 1.5dvh, 1rem);
   flex-shrink: 0;
 }
 #progress-label {
@@ -251,4 +318,21 @@
 }
 .status:empty {
   display: none;
+}
+
+@media (min-width: 46rem) and (max-height: 48rem) {
+  .sky-arc {
+    height: clamp(4.5rem, 14dvh, 8.6rem);
+  }
+  .activity {
+    gap: 0.65rem;
+    margin-top: clamp(0.9rem, 2.4dvh, 1.2rem);
+  }
+  .activity .facts {
+    gap: 0.4rem;
+    padding-block: 0.65rem;
+  }
+  .step-support {
+    margin-bottom: 0.35rem;
+  }
 }

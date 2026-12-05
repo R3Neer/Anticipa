@@ -2,7 +2,7 @@
 function renderAdjustEvents() {
   const activeEvents = activeDI.events.filter((e) => e.kind === 'pendientes');
   moduleContent.innerHTML = `
-    <p style="color:var(--sub);">Selecciona un evento activo para modificar sus pasos o resolver incidencias detectadas en tiempo real.</p>
+    <p style="color:var(--sub);">Selecciona un evento activo para modificar sus pasos o resolver las incidencias del plan.</p>
     <div class="active-events-grid">
       ${activeEvents
         .map((ev) => {
@@ -30,7 +30,7 @@ function renderAdjustEvents() {
   });
 }
 
-function renderAdjustDetail(ev) {
+function renderAdjustDetail(ev, selectedIndex) {
   const alertKey = `${activeDI.id}:${ev.id}`;
   const alert = eventAlerts.get(alertKey);
   const hasPendingAlert = alert && !alert.resolved;
@@ -67,7 +67,7 @@ function renderAdjustDetail(ev) {
         <div>
           <label for="adj-step-select">Paso a modificar</label>
           <select id="adj-step-select">
-            ${ev.steps.map((s, i) => `<option value="${i}" ${alert && alert.stepIndex === i ? 'selected' : ''}>Paso ${i + 1}: ${escapeHtml(s.title)}</option>`).join('')}
+            ${ev.steps.map((s, i) => `<option value="${i}" ${(selectedIndex ?? alert?.stepIndex ?? 0) === i ? 'selected' : ''}>Paso ${i + 1}: ${escapeHtml(s.title)}</option>`).join('')}
           </select>
         </div>
         <div class="form-grid">
@@ -77,12 +77,24 @@ function renderAdjustDetail(ev) {
           </div>
           <div>
             <label for="adj-step-time">Nueva hora</label>
-            <input type="time" id="adj-step-time" required>
+            <input type="time" id="adj-step-time">
           </div>
         </div>
         <div>
           <label for="adj-step-where">Lugar / Punto de encuentro</label>
           <input id="adj-step-where" required>
+        </div>
+        <div>
+          <label for="adj-step-forecast">Previsión de ejemplo</label>
+          <select id="adj-step-forecast">
+            <option value="">Sin previsión</option>
+            ${Object.entries(forecastOptions)
+              .map(
+                ([value, label]) =>
+                  `<option value="${value}">${label}</option>`,
+              )
+              .join('')}
+          </select>
         </div>
         <div>
           <label for="adj-keep-same">Mensaje de tranquilidad para ${escapeHtml(activeDI.name)} (qué se mantiene igual)</label>
@@ -100,15 +112,11 @@ function renderAdjustDetail(ev) {
     const st = ev.steps[idx];
     if (!st) return;
     byId('adj-step-title').value = st.title;
-    const currentT =
-      ev.id === 'prado' && idx === ev.steps.length - 1 && publishedReturnTime
-        ? publishedReturnTime
-        : st.when.match(/\d{2}:\d{2}/)?.[0] || '12:00';
-    byId('adj-step-time').value =
-      hasPendingAlert && alert.stepIndex === idx
-        ? alert.suggestedTime
-        : currentT;
+    byId('adj-step-time').value = plannedTime(ev, idx);
     byId('adj-step-where').value = st.where;
+    byId('adj-step-forecast').value = st.forecast || '';
+    byId('adj-keep-same').value =
+      st.unchangedNote || 'Sigues acompañado por Laura y tu grupo.';
   };
   syncStepFields();
   byId('adj-step-select').onchange = syncStepFields;
@@ -117,21 +125,14 @@ function renderAdjustDetail(ev) {
     byId('btn-apply-alert').onclick = () => {
       const idx = alert.stepIndex;
       const st = ev.steps[idx];
-      const oldTime = st.when.match(/\d{2}:\d{2}/)?.[0] || '14:00';
-      st.when = `${ev.date} a las ${alert.suggestedTime}.`;
-      if (ev.id === 'prado' && idx === ev.steps.length - 1)
-        publishedReturnTime = alert.suggestedTime;
+      st.time = alert.suggestedTime;
+      st.unchangedNote = alert.suggestedNote;
       alert.resolved = true;
-      changes.set(alertKey, {
-        before: `${st.title} a las ${oldTime}`,
-        after: `${st.title} a las ${alert.suggestedTime}`,
-        same: alert.suggestedNote,
-        read: false,
-      });
+      savePrototypeState();
       updateNotifications();
       renderStep();
       moduleStatus.textContent = `Ajuste aplicado. ${activeDI.name} verá el aviso del retraso del autobús en su pantalla.`;
-      renderAdjustDetail(ev);
+      renderAdjustDetail(ev, idx);
     };
   }
 
@@ -139,28 +140,18 @@ function renderAdjustDetail(ev) {
     e.preventDefault();
     const idx = +byId('adj-step-select').value;
     const st = ev.steps[idx];
-    const oldTime = st.when.match(/\d{2}:\d{2}/)?.[0] || 'hora anterior';
-    const newTitle = byId('adj-step-title').value.trim();
-    const newTime = byId('adj-step-time').value;
-    const newWhere = byId('adj-step-where').value.trim();
-
-    st.title = newTitle;
-    st.when = `${ev.date} a las ${newTime}.`;
-    st.where = newWhere;
-    if (ev.id === 'prado' && idx === ev.steps.length - 1)
-      publishedReturnTime = newTime;
-
-    if (alert && alert.stepIndex === idx) alert.resolved = true;
-    changes.set(alertKey, {
-      before: `${oldTime}`,
-      after: `${newTitle} a las ${newTime} (${newWhere})`,
-      same: byId('adj-keep-same').value.trim(),
-      read: false,
-    });
+    st.title = byId('adj-step-title').value.trim();
+    st.time = byId('adj-step-time').value;
+    st.where = byId('adj-step-where').value.trim();
+    st.forecast = byId('adj-step-forecast').value;
+    st.unchangedNote = byId('adj-keep-same').value.trim();
+    rememberFirstForecast(ev, idx);
+    if (alert?.stepIndex === idx) alert.resolved = true;
+    savePrototypeState();
     updateNotifications();
     renderStep();
     moduleStatus.textContent = `Evento actualizado y aviso publicado para ${activeDI.name}.`;
-    renderAdjustDetail(ev);
+    renderAdjustDetail(ev, idx);
   };
 
   byId('adj-back').onclick = renderAdjustEvents;

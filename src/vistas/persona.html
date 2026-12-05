@@ -1,9 +1,13 @@
-const vistaPersona = String.raw`
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Persona · Anticipa</title>
+  </head>
+  <body>
+    <template data-vista>
       <!-- VISTA PERSONA CON DI -->
       <section id="persona" aria-labelledby="person-title" hidden>
-        <header class="screen-head" id="person-head">
-          <h1 id="person-title" tabindex="-1">Hola, Carlos</h1>
-        </header>
 
         <div class="workspace" id="event-workspace">
           <aside class="rail" aria-labelledby="events-heading">
@@ -94,8 +98,8 @@ const vistaPersona = String.raw`
               <!-- VISTA DE PASO ACTIVO -->
               <section id="step-view" aria-labelledby="step-heading">
                 <div class="notice" id="change-banner" hidden>
-                  <strong>Hay un cambio en tu plan</strong>
-                  <p id="change-copy"></p>
+                  <strong>Este paso ha cambiado</strong>
+                  <p id="change-copy" hidden></p>
                   <button class="action" id="ack-change" type="button"
                     ><svg
                       class="btn-svg"
@@ -103,7 +107,7 @@ const vistaPersona = String.raw`
                       aria-hidden="true"
                     >
                       <polyline points="20 6 9 17 4 12"></polyline></svg
-                    ><span>Lo he entendido</span></button
+                    ><span>He visto estos cambios</span></button
                   >
                 </div>
 
@@ -112,10 +116,8 @@ const vistaPersona = String.raw`
                   <div class="sky-arc">
                     <div class="arc-shape" aria-hidden="true"></div>
                     <div class="arc-fill" aria-hidden="true"></div>
-                    <ol id="arc-stations" aria-hidden="true"></ol>
-                    <span class="arc-marker" id="arc-marker" aria-hidden="true"
-                      >☀</span
-                    >
+                    <ol id="arc-stations" aria-label="Pasos del plan"></ol>
+                    <span class="arc-marker" id="arc-marker" aria-hidden="true"></span>
                   </div>
                   <!-- Imagen del paso centrada bajo el arco -->
                   <figure
@@ -124,26 +126,29 @@ const vistaPersona = String.raw`
                     data-art="arasaac"
                     aria-hidden="true"
                   ></figure>
+                  <p class="change-summary" id="step-forecast-change" hidden></p>
                 </div>
 
                 <!-- Título + Cuadro de información alargado y equilibrado -->
                 <div class="activity">
-                  <h3 id="step-heading">Nos encontramos en el centro</h3>
+                  <div class="step-heading">
+                    <h3 id="step-heading" tabindex="-1">Nos encontramos en el centro</h3>
+                    <span id="step-title-badge"></span>
+                    <p class="change-summary" id="step-title-change" hidden></p>
+                  </div>
                   <dl class="facts">
-                    <div
-                      ><dt>Cuándo</dt
-                      ><dd id="step-when"
-                        >Viernes 4 de diciembre a las 09:00.</dd
-                      ></div
-                    >
-                    <div
-                      ><dt>Dónde</dt
-                      ><dd id="step-where">En la entrada del centro.</dd></div
-                    >
-                    <div
-                      ><dt>Con quién</dt
-                      ><dd id="step-who">Con Laura y tu grupo.</dd></div
-                    >
+                    <div>
+                      <dt id="step-when-label">Cuándo</dt>
+                      <dd><span id="step-when"></span><small class="change-summary" id="step-time-change" hidden></small></dd>
+                    </div>
+                    <div>
+                      <dt id="step-where-label">Dónde</dt>
+                      <dd><span id="step-where"></span><small class="change-summary" id="step-where-change" hidden></small></dd>
+                    </div>
+                    <div>
+                      <dt>Con quién</dt>
+                      <dd id="step-who"></dd>
+                    </div>
                   </dl>
                   <div class="actions step-support">
                     <button class="action" id="listen" type="button"
@@ -177,6 +182,12 @@ const vistaPersona = String.raw`
 
               <!-- VISTA DE DIARIO / FEEDBACK CON CARAS SVG FIJAS Y ORDENADAS -->
               <section id="diary-view" aria-labelledby="diary-title" hidden>
+                <ol class="phase-list diary-phases" aria-label="Pasos del diario">
+                  <li aria-current="step"><button type="button" data-diary-step="0">1. Valoración</button></li>
+                  <li><button type="button" data-diary-step="1">2. Emociones</button></li>
+                  <li><button type="button" data-diary-step="2">3. Tu diario</button></li>
+                  <li><button type="button" data-diary-step="3">4. Resumen</button></li>
+                </ol>
                 <h3 id="diary-title" tabindex="-1">¿Cómo te ha ido?</h3>
 
                 <div id="diary-rating">
@@ -255,4 +266,6 @@ const vistaPersona = String.raw`
 
         <template id="vista-ayuda"></template>
       </section>
-`;
+    </template>
+  </body>
+</html>

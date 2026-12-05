@@ -1,8 +1,7 @@
 /* ================= PANTALLA DE AYUDA: TEMAS + PREGUNTAS YA HECHAS ================= */
+let helpSection = 'themes';
 let activeThemeId = null;
 let activeTopic = null;
-const topicKey = () => `${activeDI.id}:${selectedEvent.id}:${stepIndex}`;
-const seenTopics = () => topicsByStep.get(topicKey()) || [];
 
 function buildHelpThemes() {
   const s = stepDetails();
@@ -10,9 +9,7 @@ function buildHelpThemes() {
     selectedEvent.steps[stepIndex + 1]?.title || 'Terminar el evento';
   const bathAns =
     selectedEvent.bath ||
-    (selectedEvent.id === 'prado' && bathroomInfo
-      ? bathroomInfo
-      : 'Todavía no sabemos dónde hay un baño. Pregunta a tu acompañante.');
+    'Todavía no sabemos dónde hay un baño. Pregunta a tu acompañante.';
   const bringAns =
     selectedEvent.bring ||
     (selectedEvent.id === 'prado'
@@ -61,10 +58,9 @@ function buildHelpThemes() {
           id: 'bath',
           title: '¿Dónde hay un baño?',
           answer: bathAns,
-          source:
-            bathroomInfo || selectedEvent.bath
-              ? 'Dato completado por Laura.'
-              : 'Sin información confirmada.',
+          source: selectedEvent.bath
+            ? 'Dato completado por Laura.'
+            : 'Sin información confirmada.',
         },
       ],
     },
@@ -80,9 +76,7 @@ function buildHelpThemes() {
             ? `Este paso es a las ${s.time} (${s.dayCue.toLowerCase()}).`
             : 'Todavía no sabemos la hora.',
           source:
-            publishedReturnTime &&
-            selectedEvent.id === 'prado' &&
-            stepIndex === 4
+            selectedEvent.steps[stepIndex].time !== undefined
               ? 'Hora actualizada por tu mediador.'
               : 'Horario de la actividad.',
         },
@@ -128,14 +122,12 @@ function buildHelpThemes() {
     },
   ];
 
-  return rawThemes.map((th) => ({
-    ...th,
-    questions: th.questions.map((q) => {
-      const corr = corrections.get(
-        `${activeDI.id}:${selectedEvent.id}:${stepIndex}:${normalizeSearchText(q.title)}`,
-      );
-      return corr ? {...q, ...corr} : q;
-    }),
+  return rawThemes.map((theme) => ({
+    ...theme,
+    questions: theme.questions.map((question) => ({
+      ...question,
+      themeId: theme.id,
+    })),
   }));
 }
 
@@ -175,208 +167,323 @@ function formatAnswer(f) {
   }
 }
 
-function showAnswer(topic) {
+function showAnswer(topic, includeInTheme = false) {
   stopSpeech();
-  const key = `${topicKey()}:${normalizeSearchText(topic.title)}`;
+  const key = questionKey(topic);
+  const oldRecord = records.get(key);
   const corrected = corrections.get(key);
-  topic = corrected ? {...topic, ...corrected} : topic;
-  activeTopic = topic;
+  const changed =
+    oldRecord?.seenAnswer !== undefined &&
+    corrected &&
+    oldRecord.seenAnswer !== corrected.answer;
+  const themeIds = [
+    ...new Set(
+      [
+        ...(oldRecord?.themeIds || []),
+        topic.themeId,
+        includeInTheme ? activeThemeId : null,
+      ].filter(Boolean),
+    ),
+  ];
 
-  const past = seenTopics();
-  if (!past.some((i) => i.title === topic.title))
-    topicsByStep.set(topicKey(), [...past, topic]);
-
+  activeTopic = {...topic, ...corrected};
   records.set(key, {
-    ...topic,
+    id: topic.id,
+    title: topic.title,
+    answer: activeTopic.answer,
+    source: activeTopic.source,
+    themeIds,
+    seenAnswer: activeTopic.answer,
     diId: activeDI.id,
     eventId: selectedEvent.id,
     event: selectedEvent.name,
     step: stepIndex + 1,
-    reviewed: Boolean(corrected),
+    stepId: stepKey(selectedEvent.steps[stepIndex], stepIndex),
+    reviewed:
+      Boolean(corrected) ||
+      (oldRecord?.reviewed && oldRecord.answer === activeTopic.answer) ||
+      false,
   });
+  savePrototypeState();
   updateNotifications();
+  refreshAnswerBadges();
 
   byId('answer-heading').textContent = topic.title;
-  byId('answer-content').textContent = topic.answer;
-  byId('answer-source').textContent = topic.source;
-  byId('original-source').textContent = `«${topic.answer}» — ${topic.source}`;
+  byId('answer-content').textContent = activeTopic.answer;
+  byId('answer-source').textContent = activeTopic.source;
+  byId('original-source').textContent =
+    '«' + activeTopic.answer + '» — ' + activeTopic.source;
   byId('reliability').textContent = corrected
-    ? 'Revisada y validada por Laura.'
+    ? 'Revisada por tu mediador.'
     : 'Información extraída del plan.';
+  byId('answer-change').hidden = !changed;
+  byId('answer-change').textContent = changed
+    ? 'Tu mediador actualizó esta respuesta. Antes: ' + oldRecord.seenAnswer
+    : '';
   byId('word-info').hidden = true;
 
   byId('help-response').hidden = false;
   byId('help-workspace').setAttribute('data-answer', '');
-  const prefFmt =
+  const preferred =
     activeDI.profile.format === 'image' ? 'visual' : activeDI.profile.format;
-  formatAnswer(prefFmt);
+  formatAnswer(preferred);
   renderHelpView();
+  byId('answer-heading').focus();
+}
+
+function helpCard(label, iconTerm, activate) {
+  const item = document.createElement('li');
+  const button = document.createElement('button');
+  button.className = 'entry';
+  button.type = 'button';
+  const icon = document.createElement('span');
+  icon.className = 'topic-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  putPicto(icon, iconTerm);
+  const text = document.createElement('strong');
+  text.textContent = label;
+  button.append(icon, text);
+  button.onclick = activate;
+  item.append(button);
+  return item;
+}
+
+const questionDrafts = new Map();
+const questionPanel = byId('ask-panel');
+const questionInput = byId('free-question');
+let openedQuestionKey;
+
+function updateQuestionSubmit() {
+  byId('ask-submit').disabled = !questionInput.value.trim();
+}
+
+function positionQuestionPanel() {
+  const frame = byId('help-screen').getBoundingClientRect();
+  const main = byId('main').getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const viewportTop = viewport?.offsetTop ?? 0;
+  const visibleBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+  const bottom = Math.min(frame.bottom, main.bottom, visibleBottom);
+  const top = Math.max(frame.top, main.top, viewportTop);
+  const left = Math.max(0, frame.left);
+  const right = Math.max(0, window.innerWidth - frame.right);
+
+  questionPanel.style.setProperty('--ask-left', left + 'px');
+  questionPanel.style.setProperty('--ask-right', right + 'px');
+  questionPanel.style.setProperty(
+    '--ask-bottom',
+    window.innerHeight - bottom + 'px',
+  );
+  questionPanel.style.setProperty(
+    '--ask-height',
+    Math.max(0, bottom - top) + 'px',
+  );
+}
+
+function openQuestionPanel() {
+  if (questionPanel.open) return;
+  const theme = buildHelpThemes().find((item) => item.id === activeThemeId);
+  openedQuestionKey = questionKey({id: 'draft:' + (theme?.id || 'themes')});
+  questionInput.value = questionDrafts.get(openedQuestionKey) || '';
+  const themeLabel = byId('ask-theme');
+  themeLabel.hidden = !theme;
+  themeLabel.textContent = theme ? 'Tema: ' + theme.title : '';
+  updateQuestionSubmit();
+
+  positionQuestionPanel();
+  questionPanel.showModal();
+  byId('other-topic').setAttribute('aria-expanded', 'true');
+}
+
+function closeQuestionPanel() {
+  if (!questionPanel.open) return;
+  if (questionInput.value.trim())
+    questionDrafts.set(openedQuestionKey, questionInput.value);
+  else questionDrafts.delete(openedQuestionKey);
+  questionPanel.close();
+  byId('other-topic').setAttribute('aria-expanded', 'false');
+}
+
+function closeQuestionAndRestoreFocus() {
+  closeQuestionPanel();
+  byId('other-topic').focus();
+}
+
+function hideAnswer() {
+  activeTopic = null;
+  byId('help-response').hidden = true;
+  byId('help-workspace').removeAttribute('data-answer');
+}
+
+function resetHelpSelection() {
+  hideAnswer();
+  closeQuestionPanel();
+}
+
+function showHelpSection(section, themeId = null) {
+  stopSpeech();
+  helpSection = section;
+  activeThemeId = themeId;
+  resetHelpSelection();
+  renderHelpView();
+  byId('help-questions-title').focus();
 }
 
 function renderHelpView() {
   const themes = buildHelpThemes();
-  const grid = byId('help-topics');
-  const items = [];
+  const mine = helpSection === 'mine';
+  const history = questionsForStep(selectedEvent, stepIndex);
+  const currentStepId = stepKey(selectedEvent.steps[stepIndex], stepIndex);
+  const updated = new Set(
+    pendingAnswerChanges(selectedEvent, currentStepId).map(([key]) => key),
+  );
+  const theme = themes.find((item) => item.id === activeThemeId);
 
-  if (!activeThemeId) {
-    byId('help-questions-title').textContent = 'Elige un tema';
-    themes.forEach((th) => {
-      const li = document.createElement('li');
-      const btn = document.createElement('button');
-      btn.className = 'entry';
-      btn.type = 'button';
-      const icon = document.createElement('span');
-      icon.className = 'topic-icon';
-      putPicto(icon, th.term);
-      const strong = document.createElement('strong');
-      strong.textContent = th.title;
-      btn.append(icon, strong);
-      btn.onclick = () => {
-        activeThemeId = th.id;
-        activeTopic = null;
-        byId('help-response').hidden = true;
-        byId('help-workspace').removeAttribute('data-answer');
-        renderHelpView();
-      };
-      li.append(btn);
-      items.push(li);
-    });
+  byId('help-tab-themes').setAttribute('aria-pressed', String(!mine));
+  byId('help-tab-mine').setAttribute('aria-pressed', String(mine));
+  renderPendingBadge(
+    byId('help-tab-mine'),
+    updated.size,
+    'respuestas actualizadas',
+  );
+  byId('help-all-themes').hidden = !theme || mine;
+  byId('other-topic').parentElement.hidden = mine;
+  byId('help-no-history').hidden = !mine || history.length > 0;
+  byId('help-questions-title').textContent = mine
+    ? 'Mis preguntas de este paso'
+    : theme
+      ? theme.title + ' · Elige una pregunta'
+      : 'Elige un tema';
 
-    if (seenTopics().length) {
-      const li = document.createElement('li');
-      const btn = document.createElement('button');
-      btn.className = 'entry';
-      btn.type = 'button';
-      const icon = document.createElement('span');
-      icon.className = 'topic-icon';
-      putPicto(icon, 'historial');
-      const strong = document.createElement('strong');
-      strong.textContent = 'Preguntas ya hechas';
-      btn.append(icon, strong);
-      btn.onclick = () => {
-        activeThemeId = 'historial';
-        activeTopic = null;
-        byId('help-response').hidden = true;
-        byId('help-workspace').removeAttribute('data-answer');
-        renderHelpView();
-      };
-      li.append(btn);
-      items.push(li);
-    }
-  } else {
-    const isHistory = activeThemeId === 'historial';
-    const theme = isHistory
-      ? {
-          id: 'historial',
-          title: 'Preguntas ya hechas',
-          term: 'historial',
-          questions: seenTopics(),
-        }
-      : themes.find((t) => t.id === activeThemeId) || themes[0];
-
-    byId('help-questions-title').textContent = isHistory
-      ? 'Preguntas ya hechas'
-      : `${theme.title} · Elige una pregunta`;
-
-    const backLi = document.createElement('li');
-    const backBtn = document.createElement('button');
-    backBtn.className = 'entry';
-    backBtn.type = 'button';
-    const backIcon = document.createElement('span');
-    backIcon.className = 'topic-icon';
-    putPicto(backIcon, 'volver');
-    const backStrong = document.createElement('strong');
-    backStrong.textContent = '← Todos los temas';
-    backBtn.append(backIcon, backStrong);
-    backBtn.onclick = () => {
-      activeThemeId = null;
-      activeTopic = null;
-      byId('help-response').hidden = true;
-      byId('help-workspace').removeAttribute('data-answer');
-      renderHelpView();
-    };
-    backLi.append(backBtn);
-    items.push(backLi);
-
-    theme.questions.forEach((q) => {
-      const li = document.createElement('li');
-      const btn = document.createElement('button');
-      btn.className = 'entry';
-      btn.type = 'button';
-      btn.setAttribute('aria-pressed', String(activeTopic?.title === q.title));
-      const icon = document.createElement('span');
-      icon.className = 'topic-icon';
-      putPicto(icon, topicTerms[q.id] || theme.term);
-      const strong = document.createElement('strong');
-      strong.textContent = q.title;
-      btn.append(icon, strong);
-      btn.onclick = () => showAnswer(q);
-      li.append(btn);
-      items.push(li);
-    });
+  if (!mine && !theme) {
+    byId('help-topics').replaceChildren(
+      ...themes.map((item) =>
+        helpCard(item.title, item.term, () =>
+          showHelpSection('themes', item.id),
+        ),
+      ),
+    );
+    return;
   }
-
-  grid.replaceChildren(...items);
+  const questions = mine
+    ? history
+    : [
+        ...theme.questions,
+        ...history.filter(
+          (question) =>
+            question.themeIds.includes(theme.id) &&
+            !theme.questions.some(
+              (predefined) => predefined.id === question.id,
+            ),
+        ),
+      ];
+  byId('help-topics').replaceChildren(
+    ...questions.map((question) => {
+      const item = helpCard(
+        question.title,
+        topicTerms[question.id] || theme?.term || 'preguntar',
+        () => showAnswer(question),
+      );
+      const button = item.firstElementChild;
+      button.dataset.questionId = question.id;
+      button.setAttribute(
+        'aria-pressed',
+        String(activeTopic?.id === question.id),
+      );
+      if (updated.has(questionKey(question)))
+        renderPendingBadge(button, 1, 'respuesta actualizada');
+      return item;
+    }),
+  );
 }
 
 function openHelp() {
   stopSpeech();
+  helpSection = 'themes';
   activeThemeId = null;
-  activeTopic = null;
+  resetHelpSelection();
   byId('event-workspace').hidden = true;
-  byId('person-head').hidden = true;
-  byId('help-response').hidden = true;
-  byId('help-workspace').removeAttribute('data-answer');
-  byId('ask-form').hidden = true;
   byId('help-screen').hidden = false;
-  byId('help-title').textContent = `Ayuda sobre Paso ${stepIndex + 1}`;
+  byId('help-title').textContent = 'Ayuda sobre Paso ' + (stepIndex + 1);
   renderHelpView();
+  byId('main').scrollTop = 0;
+  byId('help-title').focus();
 }
 
 function closeHelp(restoreFocus = true) {
   if (byId('help-screen').hidden) return;
+  closeQuestionPanel();
   stopSpeech();
   byId('help-screen').hidden = true;
   byId('event-workspace').hidden = false;
-  byId('person-head').hidden = false;
+  renderArc(stepDetails(), selectedEvent.steps.length);
   if (restoreFocus) byId('help-open').focus();
 }
 
 byId('help-open').onclick = openHelp;
-byId('help-back').onclick = () => closeHelp();
-byId('help-list').onclick = () => closeHelp(false);
-
-byId('other-topic').onclick = () => {
-  const f = byId('ask-form');
-  f.hidden = !f.hidden;
-  byId('other-topic').setAttribute('aria-expanded', String(!f.hidden));
-  if (!f.hidden) byId('free-question').focus();
+byId('help-list').onclick = () => {
+  closeHelp(false);
+  byId('events').querySelector('[aria-pressed="true"]')?.focus();
 };
+byId('help-tab-themes').onclick = () => showHelpSection('themes');
+byId('help-tab-mine').onclick = () => showHelpSection('mine');
+byId('help-all-themes').onclick = () => showHelpSection('themes');
 
-byId('ask-form').onsubmit = (e) => {
-  e.preventDefault();
-  const title = byId('free-question').value.trim();
+byId('other-topic').onclick = openQuestionPanel;
+byId('ask-close').onclick = closeQuestionAndRestoreFocus;
+questionInput.addEventListener('input', updateQuestionSubmit);
+questionPanel.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  closeQuestionAndRestoreFocus();
+});
+function repositionOpenQuestionPanel() {
+  if (questionPanel.open) positionQuestionPanel();
+}
+window.addEventListener('resize', repositionOpenQuestionPanel);
+window.visualViewport?.addEventListener('resize', repositionOpenQuestionPanel);
+window.visualViewport?.addEventListener('scroll', repositionOpenQuestionPanel);
+
+byId('ask-form').onsubmit = (event) => {
+  event.preventDefault();
+  const title = questionInput.value.trim();
   if (!title) return;
-  byId('ask-form').hidden = true;
+  questionInput.value = '';
+  closeQuestionPanel();
+  const normalized = normalizeSearchText(title);
   const match = getAllQuestionsFlat().find(
-    (t) => normalizeSearchText(t.title) === normalizeSearchText(title),
+    (question) =>
+      normalized && normalizeSearchText(question.title) === normalized,
   );
-  if (match) {
-    showAnswer(match);
-    return;
-  }
-  showAnswer({
-    id: 'own',
-    title,
-    answer:
-      'Todavía no tengo información para responder a esa pregunta. Pregunta a tu mediador.',
-    source: `Pregunta libre de ${activeDI.name}.`,
-  });
+  const ownId =
+    'own:' + title.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ');
+  const known = questionsForStep(selectedEvent, stepIndex).find(
+    (question) => question.id === ownId,
+  );
+  showAnswer(
+    match ||
+      known || {
+        id: ownId,
+        title,
+        answer: 'Todavía no hay una respuesta.\nPregunta a tu mediador.',
+        source: 'Pregunta libre de ' + activeDI.name + '.',
+      },
+    true,
+  );
 };
 
 document
   .querySelectorAll('[data-format]')
   .forEach((b) => (b.onclick = () => formatAnswer(b.dataset.format)));
+byId('answer-close').onclick = () => {
+  const questionId = activeTopic?.id;
+  stopSpeech();
+  hideAnswer();
+  renderHelpView();
+  const question = [
+    ...byId('help-topics').querySelectorAll('[data-question-id]'),
+  ].find((button) => button.dataset.questionId === questionId);
+  (question || byId('help-questions-title')).focus();
+};
 byId('answer-text').onclick = () => formatAnswer('facil');
 byId('answer-audio').onclick = () => {
   if (activeTopic)

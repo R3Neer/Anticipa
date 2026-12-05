@@ -1,4 +1,11 @@
-const vistaMediador = String.raw`
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mediador · Anticipa</title>
+  </head>
+  <body>
+    <template data-vista>
       <!-- ================= VISTA DEL MEDIADOR / TUTOR ================= -->
       <section id="tutor" aria-labelledby="tutor-title" hidden>
         <header class="screen-head">
@@ -42,7 +49,8 @@ const vistaMediador = String.raw`
               </li>
               <li
                 ><button class="action" type="button" data-module="experience"
-                  ><span class="mod-label">Diarios</span></button
+                  ><span class="mod-label">Diarios</span>
+                  <span class="notif-badge" id="badge-diaries" title="Diarios por leer" hidden></span></button
                 ></li
               >
               <li
@@ -65,4 +73,6 @@ const vistaMediador = String.raw`
           </section>
         </div>
       </section>
-`;
+    </template>
+  </body>
+</html>

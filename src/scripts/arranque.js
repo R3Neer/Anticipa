@@ -2,7 +2,7 @@ const views = ['acceso', 'persona', 'ayuda', 'mediador'];
 const scripts = [
   'utilidades.js',
   'datos.js',
-  'credenciales.js',
+  'acceso-persona.js',
   'cambios.js',
   'iconos.js',
   'sesion.js',

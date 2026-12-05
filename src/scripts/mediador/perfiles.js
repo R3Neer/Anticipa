@@ -21,17 +21,11 @@ function openStandaloneAddDI() {
         <h2>Registrar nuevo usuario con DI</h2>
         <button type="button" class="action" id="close-standalone-di">← Volver al espacio</button>
       </div>
-      <p style="color:var(--sub);">Configura con la persona su nombre de usuario y su contraseña para que pueda entrar por su cuenta.</p>
+      <p style="color:var(--sub);">Crea la cuenta. Cuando la persona entre por primera vez, podrás confirmar su solicitud.</p>
       <form id="f-standalone-di" method="post" style="display:grid;gap:.75rem;">
         <div>
           <label for="s-di-name">Nombre de usuario</label>
           <input id="s-di-name" name="username" autocomplete="username" required placeholder="Ej.: Javier">
-        </div>
-        <div>
-          <label for="s-di-password">Contraseña para este usuario</label>
-          <input id="s-di-password" name="password" type="password"
-            autocomplete="new-password" minlength="8" required aria-describedby="s-di-password-tip">
-          <small id="s-di-password-tip">Al menos 8 caracteres. En esta demo, usa una contraseña de prueba.</small>
         </div>
         <div>
           <label for="s-di-format">Formato preferido de respuesta</label>
@@ -67,35 +61,19 @@ function openStandaloneAddDI() {
   };
 
   byId('close-standalone-di').onclick = exitStandalone;
-  byId('f-standalone-di').onsubmit = async (e) => {
+  byId('f-standalone-di').onsubmit = (e) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    const button = form.querySelector('button[type="submit"]');
     const status = byId('s-di-status');
     const newName = byId('s-di-name').value.trim();
-    const password = byId('s-di-password').value;
-    if (!newName || button.disabled) return;
+    if (!newName) return;
     if (findParticipant(newName)) {
       status.textContent = 'Este nombre de usuario ya está en uso.';
       return;
     }
 
-    button.disabled = true;
-    let credential;
-    try {
-      credential = await createParticipantCredential(password);
-    } catch {
-      status.textContent =
-        'No se ha podido guardar la contraseña. Abre Anticipa desde el servidor local.';
-      return;
-    } finally {
-      button.disabled = false;
-    }
-
     const newUser = {
       id: 'di-' + crypto.randomUUID(),
       name: newName,
-      credential,
       tutorName: currentSession?.tutorName || 'Laura',
       profile: {
         format: byId('s-di-format').value,
@@ -111,7 +89,6 @@ function openStandaloneAddDI() {
     byId('s-di-status').textContent =
       `✓ Usuario «${newName}» registrado y añadido a tu lista.`;
     byId('s-di-name').value = '';
-    byId('s-di-password').value = '';
   };
 }
 
@@ -151,41 +128,7 @@ function renderProfileSettings() {
         </select>
       </div>
     </div>
-    <details class="profile-credential">
-      <summary>Cambiar contraseña de acceso</summary>
-      <form class="auth-form" id="profile-credential-form" method="post">
-        <label for="profile-password">Nueva contraseña de prueba</label>
-        <input id="profile-password" name="password" type="password"
-          autocomplete="new-password" minlength="8" required>
-        <button class="action" type="submit">Guardar contraseña</button>
-        <p id="profile-credential-status" role="status"></p>
-      </form>
-    </details>
   `;
-
-  const user = activeDI;
-  byId('profile-credential-form').onsubmit = async (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const button = form.querySelector('button[type="submit"]');
-    const status = form.querySelector('[role="status"]');
-    if (button.disabled) return;
-
-    button.disabled = true;
-    try {
-      user.credential = await createParticipantCredential(
-        form.elements.password.value,
-      );
-      savePrototypeState();
-      form.reset();
-      status.textContent = 'Contraseña actualizada.';
-    } catch {
-      status.textContent =
-        'No se ha podido guardar la contraseña. Abre Anticipa desde el servidor local.';
-    } finally {
-      button.disabled = false;
-    }
-  };
 
   moduleContent.querySelectorAll('[data-p-fmt]').forEach((btn) => {
     btn.onclick = () => {

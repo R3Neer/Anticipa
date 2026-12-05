@@ -14,6 +14,7 @@ function showModule(moduleId) {
     adjust: {title: 'Ajustar evento · ' + name, render: renderAdjustEvents},
     answers: {title: 'Respuestas · ' + name, render: renderAnswersEvents},
     experience: {title: 'Diarios de ' + name, render: renderUserDiaries},
+    access: {title: 'Solicitudes de acceso', render: renderAccessRequests},
     profile: {
       title: 'Ajustar perfil de ' + name,
       render: renderProfileSettings,
@@ -27,6 +28,38 @@ function showModule(moduleId) {
   selectedModule?.render();
 
   updateNotifications();
+}
+
+function renderAccessRequests() {
+  const waiting = diUsers.filter(
+    (user) => participantAccess(user.id) === 'pending',
+  );
+  if (waiting.length === 0) {
+    moduleContent.innerHTML = '<p>No hay solicitudes de acceso pendientes.</p>';
+    return;
+  }
+  moduleContent.replaceChildren(
+    ...waiting.map((user) => {
+      const row = document.createElement('article');
+      row.className = 'record access-request';
+      const name = document.createElement('h3');
+      name.textContent = user.name;
+      const approve = document.createElement('button');
+      approve.type = 'button';
+      approve.className = 'action primary';
+      approve.textContent = 'Confirmar entrada';
+      approve.setAttribute('aria-label', 'Confirmar entrada de ' + user.name);
+      approve.onclick = () => {
+        approveParticipant(user.id);
+        renderAccessRequests();
+        updateNotifications();
+        moduleStatus.textContent = 'Acceso confirmado para ' + user.name + '.';
+        byId('module-title').focus();
+      };
+      row.append(name, approve);
+      return row;
+    }),
+  );
 }
 
 function renderUserDiaries() {

@@ -21,7 +21,8 @@ byId('brand-escape-hatch').onclick = () => {
 
   if (!currentSession) {
     byId('tab-login-di').click();
-    byId('di-username-input').focus();
+    if (!currentSession && byId('di-waiting-box').hidden)
+      byId('di-username-input').focus();
     return;
   }
 
@@ -90,13 +91,9 @@ function switchActiveDI(userId) {
 }
 
 function loginAs(role, diId = 'carlos', tutorName = 'Laura') {
-  currentSession = {
-    role,
-    userId: diId,
-    tutorName,
-    authVersion: participantSessionVersion,
-  };
-  localStorage.setItem('anticipa_session', JSON.stringify(currentSession));
+  if (role === 'di' && participantAccess(diId) !== 'approved') return;
+  currentSession = {role, userId: diId, tutorName};
+  saveLoginSession(currentSession);
 
   byId('auth-screen').hidden = true;
   byId('main').hidden = false;
@@ -128,7 +125,7 @@ function loginAs(role, diId = 'carlos', tutorName = 'Laura') {
 }
 
 byId('logout-btn').onclick = () => {
-  localStorage.removeItem('anticipa_session');
+  endLoginSession(currentSession);
   currentSession = null;
   applyParticipantTextSize();
   setAccount(false);
@@ -143,13 +140,7 @@ byId('logout-btn').onclick = () => {
   byId('account').hidden = true;
   byId('tutor-di-selector').hidden = true;
   byId('auth-screen').hidden = false;
-  byId('di-password-input').value = '';
   byId('di-login-error').hidden = true;
-  setPasswordVisible(
-    byId('di-password-input'),
-    byId('di-password-toggle'),
-    false,
-  );
 };
 
 /* Tabs del login */
@@ -158,6 +149,7 @@ byId('tab-login-di').onclick = () => {
   byId('tab-login-tutor').setAttribute('aria-pressed', 'false');
   byId('panel-login-di').hidden = false;
   byId('panel-login-tutor').hidden = true;
+  resumeParticipantAccess();
 };
 byId('tab-login-tutor').onclick = () => {
   byId('tab-login-di').setAttribute('aria-pressed', 'false');
@@ -166,46 +158,65 @@ byId('tab-login-tutor').onclick = () => {
   byId('panel-login-tutor').hidden = false;
 };
 
-const participantPassword = byId('di-password-input');
-const participantPasswordToggle = byId('di-password-toggle');
-participantPasswordToggle.onclick = () => {
-  setPasswordVisible(
-    participantPassword,
-    participantPasswordToggle,
-    participantPassword.type === 'password',
-  );
-};
+function openParticipantSession(user) {
+  loginAs('di', user.id, user.tutorName);
+  byId('person-title').focus();
+}
 
-byId('form-login-di').onsubmit = async (event) => {
+function resumeParticipantAccess(focus = false) {
+  if (currentSession || byId('panel-login-di').hidden) return;
+  const user = waitingParticipant();
+  if (user && participantAccess(user.id) === 'approved') {
+    openParticipantSession(user);
+    return;
+  }
+
+  byId('form-login-di').hidden = Boolean(user);
+  byId('di-waiting-box').hidden = !user;
+  if (user) {
+    byId('waiting-user-label').textContent =
+      'Tu mediador tiene que confirmar la primera entrada. Cuando lo haga, entrarás automáticamente.';
+    if (focus) byId('waiting-title').focus();
+  }
+}
+
+byId('form-login-di').onsubmit = (event) => {
   event.preventDefault();
-
-  const submit = event.currentTarget.querySelector('button[type="submit"]');
-  if (submit.disabled) return;
   const error = byId('di-login-error');
   error.hidden = true;
-  submit.disabled = true;
-
-  try {
-    const user = findParticipant(byId('di-username-input').value.trim());
-    const valid =
-      user && (await checkParticipantPassword(user, participantPassword.value));
-    if (byId('panel-login-di').hidden) return;
-    if (valid) {
-      loginAs('di', user.id, user.tutorName);
-      byId('person-title').focus();
-      return;
-    }
+  const name = byId('di-username-input').value.trim();
+  if (!name) return;
+  const user = findParticipant(name);
+  if (!user) {
     error.textContent =
-      'El nombre de usuario o la contraseña no coincide. Vuelve a intentarlo.';
+      'No encontramos ese nombre de usuario. Comprueba cómo está escrito o pide ayuda a tu mediador.';
     error.hidden = false;
-  } catch {
-    error.textContent =
-      'No se ha podido comprobar la contraseña. Abre Anticipa desde el servidor local.';
-    error.hidden = false;
-  } finally {
-    submit.disabled = false;
+    return;
   }
+  if (participantAccess(user.id) === 'approved') {
+    openParticipantSession(user);
+    return;
+  }
+  requestParticipantAccess(user.id);
+  resumeParticipantAccess(true);
 };
+
+byId('btn-cancel-wait').onclick = () => {
+  sessionStorage.removeItem(waitingParticipantKey);
+  resumeParticipantAccess();
+  byId('di-username-input').focus();
+};
+
+window.addEventListener('storage', (event) => {
+  if (!event.key?.startsWith(accessKeyPrefix)) return;
+  if (currentSession?.role === 'tutor') {
+    if (document.querySelector('[data-module="access"][aria-pressed="true"]'))
+      renderAccessRequests();
+    updateNotifications();
+  } else {
+    resumeParticipantAccess();
+  }
+});
 
 /* Flujo Login y Registro Mediador */
 byId('toggle-tutor-register').onclick = () => {

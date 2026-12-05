@@ -7,7 +7,13 @@ function tutorPendingByParticipant() {
   const pending = new Map(
     diUsers.map((user) => [
       user.id,
-      {name: user.name, alerts: 0, answers: 0, diaries: 0},
+      {
+        name: user.name,
+        alerts: 0,
+        answers: 0,
+        diaries: 0,
+        access: Number(participantAccess(user.id) === 'pending'),
+      },
     ]),
   );
   for (const [key, alert] of eventAlerts) {
@@ -38,7 +44,7 @@ function updateNotifications() {
   for (const option of byId('active-di-select').options) {
     const work = pending.get(option.value);
     if (!work) continue;
-    const count = work.alerts + work.answers + work.diaries;
+    const count = work.alerts + work.answers + work.diaries + work.access;
     const isOther = option.value !== userId;
     if (isOther) total += count;
     option.textContent =
@@ -60,4 +66,8 @@ function updateNotifications() {
   updateBadge(byId('badge-adjust'), selected.alerts);
   updateBadge(byId('badge-answers'), selected.answers);
   updateBadge(byId('badge-diaries'), selected.diaries);
+  updateBadge(
+    byId('badge-access'),
+    [...pending.values()].reduce((count, work) => count + work.access, 0),
+  );
 }

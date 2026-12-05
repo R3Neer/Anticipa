@@ -21,7 +21,7 @@ Cada vista guarda su marcado en un `<template data-vista>` de un archivo `.html`
 
 El prototipo conserva el plan, las preguntas y los avisos en el navegador. Para probar los cambios, entra como la persona, abre un evento y después vuelve como mediador. La previsión es un dato de ejemplo editable en **Ajustar evento**; no se consulta un servicio meteorológico.
 
-Acceso de demostración: **Carlos** con **plan-carlos** o **María** con **plan-maria**. Desde el mediador se pueden crear cuentas y cambiar sus contraseñas de prueba. El control de acceso funciona en el navegador y no protege información real. Usa contraseñas ficticias.
+Acceso de demostración: escribe **Carlos** o **María**. La primera vez, abre Anticipa en otra pestaña del mismo navegador y entra como mediador. En **Solicitudes de acceso**, confirma a la persona para que entre automáticamente. En ese navegador, la sesión se conserva al volver a abrir Anticipa. Si la persona cierra sesión, puede volver a entrar por nombre sin otra confirmación. La aprobación es local al navegador y forma parte del prototipo.
 
 En **Ajustar evento → Temas y preguntas**, el mediador puede publicar contenido para todo el evento o para un paso. La vista previa muestra los temas y las preguntas que encontrará la persona. Las preguntas que ya hizo se siguen revisando desde **Respuestas**.
 

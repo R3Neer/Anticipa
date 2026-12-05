@@ -18,22 +18,20 @@ addExampleForecasts();
 initDiaryFaces();
 populateDISelector();
 
-/* Restaurar sesión guardada si existe */
-const savedSession = localStorage.getItem('anticipa_session');
-if (savedSession) {
-  try {
-    const parsed = JSON.parse(savedSession);
-    if (
-      parsed.role === 'tutor' ||
-      (parsed.role === 'di' &&
-        parsed.authVersion === participantSessionVersion &&
-        diUsers.some((user) => user.id === parsed.userId))
-    ) {
-      loginAs(parsed.role, parsed.userId, parsed.tutorName);
-    } else {
-      localStorage.removeItem('anticipa_session');
-    }
-  } catch {
-    localStorage.removeItem('anticipa_session');
+/* Restaurar la sesión de la pestaña o la entrada de la persona en este navegador. */
+const savedSession =
+  sessionStorage.getItem(sessionKey) ?? localStorage.getItem(sessionKey);
+try {
+  const parsed = JSON.parse(savedSession);
+  if (
+    parsed?.role === 'tutor' ||
+    (parsed?.role === 'di' &&
+      diUsers.some((user) => user.id === parsed.userId) &&
+      participantAccess(parsed.userId) === 'approved')
+  ) {
+    loginAs(parsed.role, parsed.userId, parsed.tutorName);
   }
+} catch (error) {
+  console.warn('Anticipa no ha podido recuperar la sesión guardada.', error);
 }
+resumeParticipantAccess();

@@ -197,9 +197,13 @@
 .pill-toggle-group > .action {
   flex: 1 1 4rem;
 }
-.profile-credential form {
+.access-request {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   margin-top: 0.75rem;
-  max-width: 30rem;
 }
 @media (max-width: 65rem) {
   .settings-list {

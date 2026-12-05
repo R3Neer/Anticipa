@@ -98,30 +98,21 @@
           <!-- LOGIN USUARIO CON DI -->
           <div id="panel-login-di">
             <h1 id="auth-heading">Entrar a mi plan</h1>
-            <p class="sub">Escribe tu nombre de usuario y tu contraseña.</p>
+            <p class="sub">Escribe tu nombre de usuario. Tu mediador solo tendrá que confirmar tu primera entrada.</p>
             <form class="auth-form" id="form-login-di" method="post">
               <div>
                 <label for="di-username-input">Tu nombre de usuario</label>
                 <input id="di-username-input" name="username" required
                   placeholder="Ejemplo: Carlos" autocomplete="username" />
               </div>
-              <div>
-                <label for="di-password-input">Tu contraseña</label>
-                <div class="password-control">
-                  <input id="di-password-input" name="password" type="password"
-                    autocomplete="current-password" required />
-                  <button class="action" id="di-password-toggle" type="button"
-                    aria-controls="di-password-input">Mostrar contraseña</button>
-                </div>
-              </div>
               <p class="login-error" id="di-login-error" role="alert" hidden></p>
               <button type="submit" class="action primary">Entrar en mi plan</button>
             </form>
-            <details class="demo-access">
-              <summary>Datos para probar Anticipa</summary>
-              <p>Carlos · <code>plan-carlos</code></p>
-              <p>María · <code>plan-maria</code></p>
-            </details>
+            <section id="di-waiting-box" class="waiting-box" aria-labelledby="waiting-title" hidden>
+              <h2 id="waiting-title" tabindex="-1">Esperando confirmación</h2>
+              <p id="waiting-user-label" role="status"></p>
+              <button class="action" id="btn-cancel-wait" type="button">Cambiar nombre</button>
+            </section>
           </div>
 
           <!-- LOGIN / REGISTRO MEDIADOR -->

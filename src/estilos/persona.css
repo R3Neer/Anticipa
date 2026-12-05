@@ -1,6 +1,29 @@
 /* ================= PANEL DE EVENTO (VISTA DI) ================= */
 .event-panel {
   justify-content: space-between;
+  position: relative;
+  overflow: visible;
+}
+.event-panel::before,
+.event-panel::after {
+  content: '';
+  position: absolute;
+  top: var(--event-bubble-pointer-y, 50%);
+  width: 0;
+  height: 0;
+  transform: translateY(-50%);
+}
+.event-panel::before {
+  left: -0.85rem;
+  border-top: 0.8rem solid transparent;
+  border-bottom: 0.8rem solid transparent;
+  border-right: 0.9rem solid var(--keyline);
+}
+.event-panel::after {
+  left: -0.65rem;
+  border-top: 0.65rem solid transparent;
+  border-bottom: 0.65rem solid transparent;
+  border-right: 0.75rem solid var(--surface);
 }
 .event-top-bar {
   display: flex;
@@ -318,6 +341,27 @@ svg[data-weather='snow'] {
 }
 .status:empty {
   display: none;
+}
+
+@media (max-width: 46rem) {
+  .event-panel::before {
+    top: -0.85rem;
+    left: 2rem;
+    transform: none;
+    border-top: 0;
+    border-right: 0.8rem solid transparent;
+    border-bottom: 0.9rem solid var(--keyline);
+    border-left: 0.8rem solid transparent;
+  }
+  .event-panel::after {
+    top: -0.65rem;
+    left: 2.12rem;
+    transform: none;
+    border-top: 0;
+    border-right: 0.65rem solid transparent;
+    border-bottom: 0.75rem solid var(--surface);
+    border-left: 0.65rem solid transparent;
+  }
 }
 
 @media (min-width: 46rem) and (max-height: 48rem) {

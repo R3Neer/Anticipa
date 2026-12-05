@@ -1,5 +1,39 @@
 /* ================= EVENTOS Y PASOS (VISTA DI) ================= */
 const list = byId('events');
+const eventPanel = byId('event-panel');
+const eventWorkspace = byId('event-workspace');
+
+function updateBubblePointer() {
+  if (matchMedia('(max-width: 46rem)').matches) {
+    eventPanel.style.removeProperty('--event-bubble-pointer-y');
+    return;
+  }
+
+  const selectedButton = [...list.querySelectorAll('[data-event]')].find(
+    (button) => button.dataset.event === selectedEvent?.id,
+  );
+  if (!selectedButton) {
+    eventPanel.style.removeProperty('--event-bubble-pointer-y');
+    return;
+  }
+
+  const buttonRect = selectedButton.getBoundingClientRect();
+  const panelRect = eventPanel.getBoundingClientRect();
+  const min = 16;
+  const max = Math.max(min, panelRect.height - min);
+  const center = buttonRect.top + buttonRect.height / 2 - panelRect.top;
+  const top = Math.min(max, Math.max(min, center));
+  eventPanel.style.setProperty('--event-bubble-pointer-y', `${top}px`);
+}
+
+eventWorkspace
+  .querySelector('.rail')
+  .addEventListener('scroll', updateBubblePointer, {passive: true});
+window.addEventListener('resize', updateBubblePointer);
+const bubblePointerObserver = new ResizeObserver(updateBubblePointer);
+bubblePointerObserver.observe(eventWorkspace);
+bubblePointerObserver.observe(eventPanel);
+
 function inferEventCoverTerm(ev) {
   if (ev.coverTerm) return ev.coverTerm;
   const t = ev.name.toLowerCase();
@@ -17,6 +51,7 @@ function createEventButton(event) {
   btn.type = 'button';
   btn.className = 'entry';
   btn.dataset.event = event.id;
+  btn.setAttribute('aria-controls', 'event-panel');
   const needsDiary =
     event.kind === 'pasados' && !diaries.has(`${activeDI.id}:${event.id}`);
 
@@ -64,6 +99,7 @@ function updateListSelection() {
       pendingPlanChanges(ev).length + pendingAnswerChanges(ev).length,
     );
   }
+  updateBubblePointer();
 }
 
 function refreshEvents() {
@@ -80,6 +116,7 @@ function selectEvent(event) {
   stepIndex = positionsByEvent.get(`${activeDI.id}:${event.id}`) || 0;
   updateListSelection();
   renderStep();
+  updateBubblePointer();
 }
 
 for (const btn of document.querySelectorAll('[data-filter]')) {

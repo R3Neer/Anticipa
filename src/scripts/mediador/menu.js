@@ -1,5 +1,38 @@
 const moduleContent = byId('module-content');
 const moduleStatus = byId('module-status');
+const modulePanel = byId('module-panel');
+const moduleWorkspace = byId('tutor').querySelector('.workspace');
+
+function updateModuleBubblePointer() {
+  const activeButton = moduleWorkspace.querySelector(
+    '[data-module][aria-pressed="true"]',
+  );
+  if (!activeButton) return;
+
+  const workspaceRect = moduleWorkspace.getBoundingClientRect();
+  const panelRect = modulePanel.getBoundingClientRect();
+  const mobile = matchMedia('(max-width: 46rem)').matches;
+  const buttonRect = activeButton.getBoundingClientRect();
+  const center = mobile
+    ? panelRect.top - workspaceRect.top - 14
+    : buttonRect.top + buttonRect.height / 2 - workspaceRect.top;
+  const min = 16;
+  const max = Math.max(min, workspaceRect.height - min);
+  const top = Math.min(max, Math.max(min, center));
+  moduleWorkspace.style.setProperty('--module-bubble-pointer-y', `${top}px`);
+}
+
+const modulePointerObserver = new ResizeObserver(updateModuleBubblePointer);
+modulePointerObserver.observe(moduleWorkspace);
+modulePointerObserver.observe(modulePanel);
+modulePointerObserver.observe(moduleWorkspace.querySelector('.rail'));
+moduleWorkspace.querySelectorAll('[data-module]').forEach((button) => {
+  modulePointerObserver.observe(button);
+});
+moduleWorkspace
+  .querySelector('.rail')
+  .addEventListener('scroll', updateModuleBubblePointer, {passive: true});
+window.addEventListener('resize', updateModuleBubblePointer);
 
 function showModule(moduleId) {
   document.querySelectorAll('[data-module]').forEach((button) => {
@@ -28,6 +61,7 @@ function showModule(moduleId) {
   selectedModule?.render();
 
   updateNotifications();
+  updateModuleBubblePointer();
 }
 
 function renderAccessRequests() {

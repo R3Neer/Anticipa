@@ -76,21 +76,54 @@ function renderAccessRequests() {
     ...waiting.map((user) => {
       const row = document.createElement('article');
       row.className = 'record access-request';
+
+      const info = document.createElement('div');
       const name = document.createElement('h3');
-      name.textContent = user.name;
-      const approve = document.createElement('button');
-      approve.type = 'button';
-      approve.className = 'action primary';
-      approve.textContent = 'Confirmar entrada';
-      approve.setAttribute('aria-label', 'Confirmar entrada de ' + user.name);
-      approve.onclick = () => {
-        approveParticipant(user.id);
-        renderAccessRequests();
-        updateNotifications();
-        moduleStatus.textContent = 'Acceso confirmado para ' + user.name + '.';
-        byId('module-title').focus();
-      };
-      row.append(name, approve);
+      name.textContent = `${user.name} quiere entrar`;
+
+      const hint = document.createElement('p');
+      hint.style.margin = '0.25rem 0 0';
+      hint.style.fontSize = '0.95rem';
+      hint.textContent = `Pídele a ${user.name} el número que aparece en su pantalla y púlsalo para confirmar:`;
+      info.append(name, hint);
+
+      const challenge = getParticipantChallenge(user.id);
+      const options = challenge?.options || [];
+
+      const choicesWrap = document.createElement('div');
+      choicesWrap.style.display = 'flex';
+      choicesWrap.style.gap = '0.65rem';
+      choicesWrap.style.flexWrap = 'wrap';
+      choicesWrap.style.marginTop = '0.5rem';
+
+      options.forEach((num) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'action primary';
+        btn.style.fontSize = '1.2rem';
+        btn.style.fontWeight = '700';
+        btn.style.minWidth = '64px';
+        btn.textContent = String(num);
+        btn.setAttribute(
+          'aria-label',
+          `Confirmar número ${num} para ${user.name}`,
+        );
+
+        btn.onclick = () => {
+          const ok = verifyParticipantChallenge(user.id, num);
+          renderAccessRequests();
+          updateNotifications();
+          if (ok) {
+            moduleStatus.textContent = `Número correcto. Acceso confirmado para ${user.name}.`;
+          } else {
+            moduleStatus.textContent = `Número incorrecto (${num}). Por seguridad, se ha bloqueado el acceso de ${user.name}.`;
+          }
+          byId('module-title').focus();
+        };
+        choicesWrap.append(btn);
+      });
+
+      row.append(info, choicesWrap);
       return row;
     }),
   );

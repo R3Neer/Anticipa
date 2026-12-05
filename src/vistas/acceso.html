@@ -6,8 +6,15 @@
   </head>
   <body>
     <template data-vista>
-      <!-- CABECERA SUPERIOR -->
-      <header class="top">
+      <style>
+        /* Oculta la barra superior SOLO mientras la pantalla de login esté visible */
+        body:has(#auth-screen:not([hidden])) header.top {
+          display: none;
+        }
+      </style>
+
+      <!-- CABECERA SUPERIOR (VISIBLE AUTOMÁTICAMENTE TRAS INICIAR SESIÓN) -->
+      <header class="top" id="top-header">
         <div class="frame">
           <div class="top-left">
             <button
@@ -15,9 +22,16 @@
               class="brand"
               id="brand-escape-hatch"
               title="Volver a la pantalla de inicio"
-              ><span class="brand-mark" aria-hidden="true">A</span>
-              Anticipa</button
+              style="display: inline-flex; align-items: center; gap: 0.55rem;"
             >
+              <!-- Logo SVG en la cabecera -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="42" height="42" aria-hidden="true" style="border-radius: 8px; flex-shrink: 0;">
+                <path d="M240.98 103.22C295.68 101.21 350.66 102.83 405.39 102.72C504.83 102.54 604.27 102.49 703.71 102.75C720.85 102.8 738 102.85 755.14 102.89C770.87 102.92 786.66 102.46 802.2 105.26C842.1 112.46 879.04 137.32 900.07 172.1C926.94 216.54 921.11 264.93 921.07 314.68C921 396.66 921.08 478.65 921.07 560.63C921.06 628.27 921.16 695.92 920.99 763.56C920.95 781.41 921.9 799.64 919.74 817.41C916.33 845.47 902.52 873.88 880.23 891.91C862.31 906.41 842.18 916.57 819.1 919.71C797.6 922.64 774.93 921.04 753.27 921.11C700.28 921.27 647.29 921.12 594.29 921.19C489.56 921.32 384.82 921.3 280.08 921.16C265.74 921.14 251.4 921.04 237.06 920.94C223.97 920.85 210.64 921.16 197.73 918.61C165.27 912.2 137.29 891.27 119.95 863.39C102.51 835.36 103.03 803.82 102.94 771.97C102.85 737.37 102.9 702.77 102.9 668.17C102.9 568.42 102.76 468.67 102.86 368.92C102.9 338.06 102.86 307.2 102.88 276.34C102.89 256.15 101.85 235.33 106.36 215.5C120.53 153.23 176.81 105.58 240.98 103.22ZM623.66 438.47C617.83 426.4 613.5 413.37 608.6 400.89C600.46 380.14 592.12 359.46 583.8 338.78C578.91 326.63 574.44 306.07 562.97 298.78C555.94 294.32 548.03 294.76 540.05 294.77C528.83 294.79 517.61 294.81 506.39 294.81C492.18 294.81 470.98 291.25 459.39 300.87C451.17 307.69 448.53 319.8 444.77 329.34C436.52 350.32 428.07 371.22 419.75 392.17C389.56 468.24 358.91 544.12 328.91 620.27C319.68 643.7 310.09 666.99 300.93 690.45C297.64 698.86 290.45 710.11 292.17 719.36C293.26 725.26 298.71 728.72 304.22 729.77C314.44 731.71 330.92 730.13 341.8 730.12C353.11 730.12 372.67 732.43 382.48 727.08C393.18 721.24 395.19 709.5 399.18 699C407.53 676.98 414.44 654.35 423.16 632.48C429.27 630.87 436.43 631.82 442.8 631.82C454.8 631.83 466.8 631.83 478.8 631.82C496.21 631.86 513.83 632.12 530.43 626.22C550.53 619.08 564.51 604.69 578.88 589.63C590.6 577.35 602.45 565.2 614.11 552.87C644.26 520.99 674.58 489.27 705.04 457.69C719.55 442.65 733.14 426.25 748.6 412.18C758.17 419.19 768.29 429.89 777.02 438.22C781.43 442.42 786.03 447.75 792.8 445.43C801.46 442.46 800.87 420.99 801.82 413.08C805.21 384.86 807.65 356.52 811.28 328.34C812.25 320.87 816.64 302.04 811.25 296.45C805.89 290.88 787.62 296.38 780.46 297.65C751.44 302.78 722.42 307.9 693.39 313.06C685.29 314.5 664.69 314.89 661.75 323.75C659.49 330.57 664.78 335.14 669.37 339.18C676.11 345.12 691.25 357.53 695.82 364.24C679.33 383.1 661.32 400.99 643.87 418.97C639.31 423.68 629.33 436.96 623.66 438.47ZM556.33 508.63C556.02 513.57 545.55 522.43 541.81 526.37C530.45 538.35 519.78 551.51 503.2 555.98C495.28 558.12 486.43 556.2 479.49 558.14C470.68 555.53 460.21 559.64 451.36 556.89C471.57 500.38 491.79 443.86 512 387.35C526.78 427.78 541.56 468.21 556.33 508.63ZM288.59 500.18C275.55 514.8 262.52 529.41 249.49 544.03C240.39 541.93 232.75 540.47 224.01 545.21C208.25 553.74 205.41 576.76 218.47 589.04C231.83 601.6 255.3 596.97 262.53 580.03C266.29 571.21 263.69 564.27 261.93 555.55C274.74 541.24 287.56 526.94 300.38 512.63C306.64 512.65 311.49 515.26 318.37 514.06C323.11 513.23 327.25 508.97 331.76 508.83C336.66 512.42 341.57 516 346.48 519.58C348.91 513.94 351.33 508.29 353.76 502.65C349.36 499.66 344.95 496.66 340.54 493.67C339.31 490.5 340.44 486.69 339.99 483.26C338.94 475.45 334.18 468.28 327.57 464.06C312.95 454.72 292.73 462.16 287.22 478.43C284.63 486.07 286.3 492.81 288.59 500.18ZM643.48 569.36C642.12 570.85 640.77 572.34 639.41 573.82C621.31 592.8 603.21 611.78 585.1 630.77C590 632.73 595.64 631.05 600.84 632.03C605.1 640.94 607.86 650.88 611.15 660.21C615.51 672.59 620.26 684.83 624.7 697.17C628.8 708.6 631.08 721.6 642.97 727.52C652.83 732.42 677.88 730.13 689.68 730.14C699.91 730.16 721.2 733.16 728.86 725.59C732.4 722.09 732.95 716.86 731.98 712.18C730.95 707.17 728.16 702.24 726.25 697.5C723.83 691.47 721.68 685.33 719.23 679.31C706.56 648.2 694.51 616.84 682.01 585.65C676.78 572.57 672.18 559.1 666.3 546.3C663.15 547.55 660.95 550.84 658.57 553.37C653.57 558.71 648.21 563.79 643.48 569.36Z" fill="#1e4634" fill-rule="evenodd"/>
+                <path d="M623.66 438.47C619.81 445.05 613.3 450.44 608.06 456.11C596.99 468.06 585.72 479.91 574.27 491.5C570.07 495.75 561.61 507.29 556.33 508.63C541.56 468.21 526.78 427.78 512 387.35C491.79 443.86 471.57 500.38 451.36 556.89C460.21 559.64 470.68 555.53 479.49 558.14C479.26 582.7 479.03 607.26 478.8 631.82C466.8 631.83 454.8 631.83 442.8 631.82C436.43 631.82 429.27 630.87 423.16 632.48C414.44 654.35 407.53 676.98 399.18 699C395.19 709.5 393.18 721.24 382.48 727.08C372.67 732.43 353.11 730.12 341.8 730.12C330.92 730.13 314.44 731.71 304.22 729.77C298.71 728.72 293.26 725.26 292.17 719.36C290.45 710.11 297.64 698.86 300.93 690.45C310.09 666.99 319.68 643.7 328.91 620.27C358.91 544.12 389.56 468.24 419.75 392.17C428.07 371.22 436.52 350.32 444.77 329.34C448.53 319.8 451.17 307.69 459.39 300.87C470.98 291.25 492.18 294.81 506.39 294.81C517.61 294.81 528.83 294.79 540.05 294.77C548.03 294.76 555.94 294.32 562.97 298.78C574.44 306.07 578.91 326.63 583.8 338.78C592.12 359.46 600.46 380.14 608.6 400.89C613.5 413.37 617.83 426.4 623.66 438.47ZM340.54 493.67C344.95 496.66 349.36 499.66 353.76 502.65C351.33 508.29 348.91 513.94 346.48 519.58C341.57 516 336.66 512.42 331.76 508.83C334.69 503.78 337.61 498.72 340.54 493.67ZM288.59 500.18C290.33 502.53 291.91 504.89 294.07 506.89C296.24 508.91 298.99 510.04 300.38 512.63C287.56 526.94 274.74 541.24 261.93 555.55C257.78 551.71 253.63 547.87 249.49 544.03C262.52 529.41 275.55 514.8 288.59 500.18ZM639.41 573.82C641.26 572.97 643.49 571.44 643.48 569.36C648.21 563.79 653.57 558.71 658.57 553.37C660.95 550.84 663.15 547.55 666.3 546.3C672.18 559.1 676.78 572.57 682.01 585.65C694.51 616.84 706.56 648.2 719.23 679.31C721.68 685.33 723.83 691.47 726.25 697.5C728.16 702.24 730.95 707.17 731.98 712.18C732.95 716.86 732.4 722.09 728.86 725.59C721.2 733.16 699.91 730.16 689.68 730.14C677.88 730.13 652.83 732.42 642.97 727.52C631.08 721.6 628.8 708.6 624.7 697.17C620.26 684.83 615.51 672.59 611.15 660.21C607.86 650.88 605.1 640.94 600.84 632.03C595.64 631.05 590 632.73 585.1 630.77C603.21 611.78 621.31 592.8 639.41 573.82Z" fill="#fcfefc" fill-rule="evenodd"/>
+                <path d="M478.8 631.82C479.03 607.26 479.26 582.7 479.49 558.14C486.43 556.2 495.28 558.12 503.2 555.98C519.78 551.51 530.45 538.35 541.81 526.37C545.55 522.43 556.02 513.57 556.33 508.63C561.61 507.29 570.07 495.75 574.27 491.5C585.72 479.91 596.99 468.06 608.06 456.11C613.3 450.44 619.81 445.05 623.66 438.47C629.33 436.96 639.31 423.68 643.87 418.97C661.32 400.99 679.33 383.1 695.82 364.24C691.25 357.53 676.11 345.12 669.37 339.18C664.78 335.14 659.49 330.57 661.75 323.75C664.69 314.89 685.29 314.5 693.39 313.06C722.42 307.9 751.44 302.78 780.46 297.65C787.62 296.38 805.89 290.88 811.25 296.45C816.64 302.04 812.25 320.87 811.28 328.34C807.65 356.52 805.21 384.86 801.82 413.08C800.87 420.99 801.46 442.46 792.8 445.43C786.03 447.75 781.43 442.42 777.02 438.22C768.29 429.89 758.17 419.19 748.6 412.18C733.14 426.25 719.55 442.65 705.04 457.69C674.58 489.27 644.26 520.99 614.11 552.87C602.45 565.2 590.6 577.35 578.88 589.63C564.51 604.69 550.53 619.08 530.43 626.22C513.83 632.12 496.21 631.86 478.8 631.82ZM340.54 493.67C337.61 498.72 334.69 503.78 331.76 508.83C327.25 508.97 323.11 513.23 318.37 514.06C311.49 515.26 306.64 512.65 300.38 512.63C298.99 510.04 296.24 508.91 294.07 506.89C291.91 504.89 290.33 502.53 288.59 500.18C286.3 492.81 284.63 486.07 287.22 478.43C292.73 462.16 312.95 454.72 327.57 464.06C334.18 468.28 338.94 475.45 339.99 483.26C340.44 486.69 339.31 490.5 340.54 493.67ZM249.49 544.03C253.63 547.87 257.78 551.71 261.93 555.55C263.69 564.27 266.29 571.21 262.53 580.03C255.3 596.97 231.83 601.6 218.47 589.04C205.41 576.76 208.25 553.74 224.01 545.21C232.75 540.47 240.39 541.93 249.49 544.03Z" fill="#baeac3" fill-rule="evenodd"/>
+              </svg>
+              <span>Anticipa</span>
+            </button>
 
             <h1 class="person-greeting" id="person-title" tabindex="-1" hidden></h1>
 
@@ -76,76 +90,167 @@
         class="auth-screen"
         id="auth-screen"
         aria-labelledby="auth-heading"
+        style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem;"
       >
         <div class="auth-card">
-          <div class="auth-tabs" role="tablist">
-            <button
-              type="button"
-              class="action"
-              id="tab-login-di"
-              aria-pressed="true"
-              >Soy Usuario (DI)</button
-            >
-            <button
-              type="button"
-              class="action"
-              id="tab-login-tutor"
-              aria-pressed="false"
-              >Soy Mediador</button
-            >
-          </div>
-
-          <!-- LOGIN USUARIO CON DI -->
+          
+          <!-- 1. PROTAGONISTA: LOGIN USUARIO CON DI -->
           <div id="panel-login-di">
-            <h1 id="auth-heading">Entrar a mi plan</h1>
-            <p class="sub">Escribe tu nombre de usuario. Tu mediador solo tendrá que confirmar tu primera entrada.</p>
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+              
+              <!-- LOGO SVG DE ANTICIPA -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="96" height="96" aria-hidden="true" style="margin: 0 auto 0.65rem; display: block;">
+                <path d="M240.98 103.22C295.68 101.21 350.66 102.83 405.39 102.72C504.83 102.54 604.27 102.49 703.71 102.75C720.85 102.8 738 102.85 755.14 102.89C770.87 102.92 786.66 102.46 802.2 105.26C842.1 112.46 879.04 137.32 900.07 172.1C926.94 216.54 921.11 264.93 921.07 314.68C921 396.66 921.08 478.65 921.07 560.63C921.06 628.27 921.16 695.92 920.99 763.56C920.95 781.41 921.9 799.64 919.74 817.41C916.33 845.47 902.52 873.88 880.23 891.91C862.31 906.41 842.18 916.57 819.1 919.71C797.6 922.64 774.93 921.04 753.27 921.11C700.28 921.27 647.29 921.12 594.29 921.19C489.56 921.32 384.82 921.3 280.08 921.16C265.74 921.14 251.4 921.04 237.06 920.94C223.97 920.85 210.64 921.16 197.73 918.61C165.27 912.2 137.29 891.27 119.95 863.39C102.51 835.36 103.03 803.82 102.94 771.97C102.85 737.37 102.9 702.77 102.9 668.17C102.9 568.42 102.76 468.67 102.86 368.92C102.9 338.06 102.86 307.2 102.88 276.34C102.89 256.15 101.85 235.33 106.36 215.5C120.53 153.23 176.81 105.58 240.98 103.22ZM623.66 438.47C617.83 426.4 613.5 413.37 608.6 400.89C600.46 380.14 592.12 359.46 583.8 338.78C578.91 326.63 574.44 306.07 562.97 298.78C555.94 294.32 548.03 294.76 540.05 294.77C528.83 294.79 517.61 294.81 506.39 294.81C492.18 294.81 470.98 291.25 459.39 300.87C451.17 307.69 448.53 319.8 444.77 329.34C436.52 350.32 428.07 371.22 419.75 392.17C389.56 468.24 358.91 544.12 328.91 620.27C319.68 643.7 310.09 666.99 300.93 690.45C297.64 698.86 290.45 710.11 292.17 719.36C293.26 725.26 298.71 728.72 304.22 729.77C314.44 731.71 330.92 730.13 341.8 730.12C353.11 730.12 372.67 732.43 382.48 727.08C393.18 721.24 395.19 709.5 399.18 699C407.53 676.98 414.44 654.35 423.16 632.48C429.27 630.87 436.43 631.82 442.8 631.82C454.8 631.83 466.8 631.83 478.8 631.82C496.21 631.86 513.83 632.12 530.43 626.22C550.53 619.08 564.51 604.69 578.88 589.63C590.6 577.35 602.45 565.2 614.11 552.87C644.26 520.99 674.58 489.27 705.04 457.69C719.55 442.65 733.14 426.25 748.6 412.18C758.17 419.19 768.29 429.89 777.02 438.22C781.43 442.42 786.03 447.75 792.8 445.43C801.46 442.46 800.87 420.99 801.82 413.08C805.21 384.86 807.65 356.52 811.28 328.34C812.25 320.87 816.64 302.04 811.25 296.45C805.89 290.88 787.62 296.38 780.46 297.65C751.44 302.78 722.42 307.9 693.39 313.06C685.29 314.5 664.69 314.89 661.75 323.75C659.49 330.57 664.78 335.14 669.37 339.18C676.11 345.12 691.25 357.53 695.82 364.24C679.33 383.1 661.32 400.99 643.87 418.97C639.31 423.68 629.33 436.96 623.66 438.47ZM556.33 508.63C556.02 513.57 545.55 522.43 541.81 526.37C530.45 538.35 519.78 551.51 503.2 555.98C495.28 558.12 486.43 556.2 479.49 558.14C470.68 555.53 460.21 559.64 451.36 556.89C471.57 500.38 491.79 443.86 512 387.35C526.78 427.78 541.56 468.21 556.33 508.63ZM288.59 500.18C275.55 514.8 262.52 529.41 249.49 544.03C240.39 541.93 232.75 540.47 224.01 545.21C208.25 553.74 205.41 576.76 218.47 589.04C231.83 601.6 255.3 596.97 262.53 580.03C266.29 571.21 263.69 564.27 261.93 555.55C274.74 541.24 287.56 526.94 300.38 512.63C306.64 512.65 311.49 515.26 318.37 514.06C323.11 513.23 327.25 508.97 331.76 508.83C336.66 512.42 341.57 516 346.48 519.58C348.91 513.94 351.33 508.29 353.76 502.65C349.36 499.66 344.95 496.66 340.54 493.67C339.31 490.5 340.44 486.69 339.99 483.26C338.94 475.45 334.18 468.28 327.57 464.06C312.95 454.72 292.73 462.16 287.22 478.43C284.63 486.07 286.3 492.81 288.59 500.18ZM643.48 569.36C642.12 570.85 640.77 572.34 639.41 573.82C621.31 592.8 603.21 611.78 585.1 630.77C590 632.73 595.64 631.05 600.84 632.03C605.1 640.94 607.86 650.88 611.15 660.21C615.51 672.59 620.26 684.83 624.7 697.17C628.8 708.6 631.08 721.6 642.97 727.52C652.83 732.42 677.88 730.13 689.68 730.14C699.91 730.16 721.2 733.16 728.86 725.59C732.4 722.09 732.95 716.86 731.98 712.18C730.95 707.17 728.16 702.24 726.25 697.5C723.83 691.47 721.68 685.33 719.23 679.31C706.56 648.2 694.51 616.84 682.01 585.65C676.78 572.57 672.18 559.1 666.3 546.3C663.15 547.55 660.95 550.84 658.57 553.37C653.57 558.71 648.21 563.79 643.48 569.36Z" fill="#1e4634" fill-rule="evenodd" stroke="#1e4634" stroke-width="0.25" stroke-linejoin="round"/>
+                <path d="M623.66 438.47C619.81 445.05 613.3 450.44 608.06 456.11C596.99 468.06 585.72 479.91 574.27 491.5C570.07 495.75 561.61 507.29 556.33 508.63C541.56 468.21 526.78 427.78 512 387.35C491.79 443.86 471.57 500.38 451.36 556.89C460.21 559.64 470.68 555.53 479.49 558.14C479.26 582.7 479.03 607.26 478.8 631.82C466.8 631.83 454.8 631.83 442.8 631.82C436.43 631.82 429.27 630.87 423.16 632.48C414.44 654.35 407.53 676.98 399.18 699C395.19 709.5 393.18 721.24 382.48 727.08C372.67 732.43 353.11 730.12 341.8 730.12C330.92 730.13 314.44 731.71 304.22 729.77C298.71 728.72 293.26 725.26 292.17 719.36C290.45 710.11 297.64 698.86 300.93 690.45C310.09 666.99 319.68 643.7 328.91 620.27C358.91 544.12 389.56 468.24 419.75 392.17C428.07 371.22 436.52 350.32 444.77 329.34C448.53 319.8 451.17 307.69 459.39 300.87C470.98 291.25 492.18 294.81 506.39 294.81C517.61 294.81 528.83 294.79 540.05 294.77C548.03 294.76 555.94 294.32 562.97 298.78C574.44 306.07 578.91 326.63 583.8 338.78C592.12 359.46 600.46 380.14 608.6 400.89C613.5 413.37 617.83 426.4 623.66 438.47ZM340.54 493.67C344.95 496.66 349.36 499.66 353.76 502.65C351.33 508.29 348.91 513.94 346.48 519.58C341.57 516 336.66 512.42 331.76 508.83C334.69 503.78 337.61 498.72 340.54 493.67ZM288.59 500.18C290.33 502.53 291.91 504.89 294.07 506.89C296.24 508.91 298.99 510.04 300.38 512.63C287.56 526.94 274.74 541.24 261.93 555.55C257.78 551.71 253.63 547.87 249.49 544.03C262.52 529.41 275.55 514.8 288.59 500.18ZM639.41 573.82C641.26 572.97 643.49 571.44 643.48 569.36C648.21 563.79 653.57 558.71 658.57 553.37C660.95 550.84 663.15 547.55 666.3 546.3C672.18 559.1 676.78 572.57 682.01 585.65C694.51 616.84 706.56 648.2 719.23 679.31C721.68 685.33 723.83 691.47 726.25 697.5C728.16 702.24 730.95 707.17 731.98 712.18C732.95 716.86 732.4 722.09 728.86 725.59C721.2 733.16 699.91 730.16 689.68 730.14C677.88 730.13 652.83 732.42 642.97 727.52C631.08 721.6 628.8 708.6 624.7 697.17C620.26 684.83 615.51 672.59 611.15 660.21C607.86 650.88 605.1 640.94 600.84 632.03C595.64 631.05 590 632.73 585.1 630.77C603.21 611.78 621.31 592.8 639.41 573.82ZM428.88 630.88C427.46 630.88 426.03 630.88 424.61 630.88C426.03 630.88 427.46 630.88 428.88 630.88Z" fill="#fcfefc" fill-rule="evenodd" stroke="#fcfefc" stroke-width="0.25" stroke-linejoin="round"/>
+                <path d="M478.8 631.82C479.03 607.26 479.26 582.7 479.49 558.14C486.43 556.2 495.28 558.12 503.2 555.98C519.78 551.51 530.45 538.35 541.81 526.37C545.55 522.43 556.02 513.57 556.33 508.63C561.61 507.29 570.07 495.75 574.27 491.5C585.72 479.91 596.99 468.06 608.06 456.11C613.3 450.44 619.81 445.05 623.66 438.47C629.33 436.96 639.31 423.68 643.87 418.97C661.32 400.99 679.33 383.1 695.82 364.24C691.25 357.53 676.11 345.12 669.37 339.18C664.78 335.14 659.49 330.57 661.75 323.75C664.69 314.89 685.29 314.5 693.39 313.06C722.42 307.9 751.44 302.78 780.46 297.65C787.62 296.38 805.89 290.88 811.25 296.45C816.64 302.04 812.25 320.87 811.28 328.34C807.65 356.52 805.21 384.86 801.82 413.08C800.87 420.99 801.46 442.46 792.8 445.43C786.03 447.75 781.43 442.42 777.02 438.22C768.29 429.89 758.17 419.19 748.6 412.18C733.14 426.25 719.55 442.65 705.04 457.69C674.58 489.27 644.26 520.99 614.11 552.87C602.45 565.2 590.6 577.35 578.88 589.63C564.51 604.69 550.53 619.08 530.43 626.22C513.83 632.12 496.21 631.86 478.8 631.82ZM340.54 493.67C337.61 498.72 334.69 503.78 331.76 508.83C327.25 508.97 323.11 513.23 318.37 514.06C311.49 515.26 306.64 512.65 300.38 512.63C298.99 510.04 296.24 508.91 294.07 506.89C291.91 504.89 290.33 502.53 288.59 500.18C286.3 492.81 284.63 486.07 287.22 478.43C292.73 462.16 312.95 454.72 327.57 464.06C334.18 468.28 338.94 475.45 339.99 483.26C340.44 486.69 339.31 490.5 340.54 493.67ZM249.49 544.03C253.63 547.87 257.78 551.71 261.93 555.55C263.69 564.27 266.29 571.21 262.53 580.03C255.3 596.97 231.83 601.6 218.47 589.04C205.41 576.76 208.25 553.74 224.01 545.21C232.75 540.47 240.39 541.93 249.49 544.03ZM643.48 569.36C643.49 571.44 641.26 572.97 639.41 573.82C640.77 572.34 642.12 570.85 643.48 569.36ZM428.88 630.88C427.46 630.88 426.03 630.88 424.61 630.88C426.03 630.88 427.46 630.88 428.88 630.88Z" fill="#baeac3" fill-rule="evenodd" stroke="#baeac3" stroke-width="0.25" stroke-linejoin="round"/>
+              </svg>
+
+              <h1 id="auth-heading" style="font-size: 1.85rem; letter-spacing: -0.02em; margin-bottom: 0.35rem;">Anticipa</h1>
+              <p class="sub" style="margin: 0 auto; max-width: 32ch; font-size: 1.02rem; color: #475569; line-height: 1.45;">
+                Tus excursiones, viajes y citas explicados paso a paso.
+              </p>
+            </div>
+            
             <form class="auth-form" id="form-login-di" method="post">
               <div>
-                <label for="di-username-input">Tu nombre de usuario</label>
-                <input id="di-username-input" name="username" required
-                  placeholder="Ejemplo: Carlos" autocomplete="username" />
+                <label for="di-username-input" style="display: flex; align-items: center; gap: 0.45rem; font-size: 1.05rem; font-weight: 600;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                  Escribe tu nombre
+                </label>
+                <input
+                  id="di-username-input"
+                  name="username"
+                  required
+                  placeholder="Ejemplo: Carlos"
+                  autocomplete="username"
+                  style="font-size: 1.1rem; padding: 0.85rem;"
+                />
               </div>
+
               <p class="login-error" id="di-login-error" role="alert" hidden></p>
-              <button type="submit" class="action primary">Entrar en mi plan</button>
+
+              <button
+                type="submit"
+                class="action primary"
+                style="display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 1.1rem; padding: 0.9rem 1.2rem; width: 100%;"
+              >
+                <span>Ver mis planes</span>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </button>
             </form>
-            <section id="di-waiting-box" class="waiting-box" aria-labelledby="waiting-title" hidden>
-              <h2 id="waiting-title" tabindex="-1">Esperando confirmación</h2>
-              <p id="waiting-user-label" role="status"></p>
-              <button class="action" id="btn-cancel-wait" type="button">Cambiar nombre</button>
+
+            <!-- PANTALLA DE ESPERA ESQUEMÁTICA CON NÚMERO DE VERIFICACIÓN -->
+            <section id="di-waiting-box" class="waiting-box" aria-labelledby="waiting-title" hidden style="text-align: center;">
+              <h2 id="waiting-title" tabindex="-1" style="margin-bottom: 0.35rem;">Dile este número a tu mediador</h2>
+              
+              <!-- NÚMERO ALEATORIO PROTAGONISTA -->
+              <div
+                id="di-challenge-number"
+                aria-live="polite"
+                style="
+                  font-size: 3.25rem;
+                  font-weight: 800;
+                  letter-spacing: 0.08em;
+                  color: #1e4634;
+                  background: #baeac3;
+                  border: 3px solid #1e4634;
+                  border-radius: 18px;
+                  padding: 0.65rem 1.5rem;
+                  margin: 0.75rem auto 1rem;
+                  display: inline-block;
+                  min-width: 150px;
+                "
+              >
+                --
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: center; gap: 0.6rem; background: #F8FAFC; padding: 0.75rem; border-radius: 12px; margin-bottom: 1rem;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1e4634" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="8.5" cy="7" r="4"/>
+                  <polyline points="17 11 19 13 23 9"/>
+                </svg>
+                <span style="font-weight: 600; font-size: 1rem;">Tu mediador pulsará este número para darte paso</span>
+              </div>
+
+              <p id="waiting-user-label" role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0);"></p>
+
+              <button
+                class="action"
+                id="btn-cancel-wait"
+                type="button"
+                style="display: inline-flex; align-items: center; gap: 0.45rem;"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+                Cambiar nombre
+              </button>
             </section>
+
+            <!-- ACCESO SECUNDARIO PARA MEDIADORES -->
+            <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid #E2E8F0; text-align: center;">
+              <button
+                type="button"
+                class="action"
+                id="tab-login-tutor"
+                style="display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; background: #F8FAFC; color: #334155; border: 1px solid #CBD5E1; font-size: 0.95rem; font-weight: 500;"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+                <span>Soy familiar o profesional (Zona Mediadores)</span>
+              </button>
+            </div>
           </div>
 
-          <!-- LOGIN / REGISTRO MEDIADOR -->
+          <!-- 2. SECUNDARIO: LOGIN / REGISTRO MEDIADOR CON ENLACE AL CORREO -->
           <div id="panel-login-tutor" hidden>
-            <h1 id="tutor-auth-heading">Acceso Mediador</h1>
-            <p class="sub" id="tutor-auth-sub"
-              >Entra con tu cuenta para gestionar los planes y las cuentas.</p
-            >
+            <div style="margin-bottom: 1rem;">
+              <button
+                type="button"
+                class="action"
+                id="tab-login-di"
+                style="font-size: 0.85rem; padding: 0.4rem 0.8rem;"
+              >
+                ← Volver
+              </button>
+            </div>
+
+            <h1 id="tutor-auth-heading">Zona de Mediadores</h1>
+            <p class="sub" id="tutor-auth-sub">
+              Introduce tu correo electrónico. Te enviaremos un enlace directo para entrar sin contraseña.
+            </p>
 
             <form class="auth-form" id="form-login-tutor">
               <div>
-                <label for="tutor-name-input">Nombre del mediador</label>
-                <input id="tutor-name-input" required value="Laura" />
-              </div>
-              <div>
-                <label for="tutor-pass-input">Contraseña</label>
+                <label for="tutor-email-input">Correo electrónico</label>
                 <input
-                  id="tutor-pass-input"
-                  type="password"
+                  id="tutor-email-input"
+                  type="email"
                   required
-                  value="1234"
+                  value="laura@centro.org"
+                  placeholder="tu.correo@ejemplo.com"
                 />
               </div>
-              <button type="submit" class="action primary"
-                >Entrar como Mediador</button
-              >
+              <button type="submit" class="action primary">
+                Enviar enlace de acceso al correo
+              </button>
               <button
                 type="button"
                 class="action"
                 id="toggle-tutor-register"
                 style="border: 0; box-shadow: none; text-decoration: underline"
-                >¿No tienes cuenta? Regístrate como Mediador</button
               >
+                ¿Primera vez en Anticipa? Crear cuenta de mediador
+              </button>
             </form>
 
             <form class="auth-form" id="form-register-tutor" hidden>
@@ -158,6 +263,14 @@
                 />
               </div>
               <div>
+                <label for="reg-tutor-role">Tu perfil de apoyo</label>
+                <select id="reg-tutor-role" required>
+                  <option value="familiar">Familiar / Tutor legal</option>
+                  <option value="docente">Docente / Educador</option>
+                  <option value="apoyo">Profesional de apoyo</option>
+                </select>
+              </div>
+              <div>
                 <label for="reg-tutor-email">Correo electrónico</label>
                 <input
                   id="reg-tutor-email"
@@ -166,22 +279,35 @@
                   placeholder="laura@centro.org"
                 />
               </div>
-              <div>
-                <label for="reg-tutor-pass">Crea una contraseña</label>
-                <input id="reg-tutor-pass" type="password" required />
-              </div>
-              <button type="submit" class="action primary"
-                >Crear cuenta y entrar</button
-              >
+              <button type="submit" class="action primary">
+                Enviar enlace de confirmación
+              </button>
               <button
                 type="button"
                 class="action"
                 id="toggle-tutor-login"
                 style="border: 0; box-shadow: none; text-decoration: underline"
-                >Ya tengo cuenta · Volver</button
               >
+                Ya tengo cuenta · Volver al acceso
+              </button>
             </form>
+
+            <section id="tutor-magic-link-box" class="waiting-box" hidden>
+              <h2 id="magic-link-title" tabindex="-1">Revisa tu correo electrónico</h2>
+              <p id="magic-link-desc">
+                Hemos enviado un enlace de acceso a <strong id="magic-link-email"></strong>. Haz clic en él para entrar.
+              </p>
+              <div class="actions" style="margin-top: 1rem; flex-direction: column; gap: 0.6rem;">
+                <button type="button" class="action primary" id="btn-simulate-magic-link">
+                  [Prototipo] Simular clic en el enlace del correo
+                </button>
+                <button type="button" class="action" id="btn-cancel-magic-link">
+                  Usar otro correo
+                </button>
+              </div>
+            </section>
           </div>
+
         </div>
       </section>
     </template>

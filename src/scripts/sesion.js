@@ -141,21 +141,20 @@ byId('logout-btn').onclick = () => {
   byId('tutor-di-selector').hidden = true;
   byId('auth-screen').hidden = false;
   byId('di-login-error').hidden = true;
+  byId('tab-login-di').click();
 };
 
-/* Tabs del login */
+/* Navegación asimétrica entre Acceso Persona DI y Zona Mediadores */
 byId('tab-login-di').onclick = () => {
-  byId('tab-login-di').setAttribute('aria-pressed', 'true');
-  byId('tab-login-tutor').setAttribute('aria-pressed', 'false');
   byId('panel-login-di').hidden = false;
   byId('panel-login-tutor').hidden = true;
   resumeParticipantAccess();
 };
+
 byId('tab-login-tutor').onclick = () => {
-  byId('tab-login-di').setAttribute('aria-pressed', 'false');
-  byId('tab-login-tutor').setAttribute('aria-pressed', 'true');
   byId('panel-login-di').hidden = true;
   byId('panel-login-tutor').hidden = false;
+  resetTutorAuthForms();
 };
 
 function openParticipantSession(user) {
@@ -171,11 +170,27 @@ function resumeParticipantAccess(focus = false) {
     return;
   }
 
+  // Si el mediador rechazó o pulsó el número incorrecto
+  if (user && participantAccess(user.id) !== 'pending') {
+    sessionStorage.removeItem(waitingParticipantKey);
+    byId('form-login-di').hidden = false;
+    byId('di-waiting-box').hidden = true;
+    const error = byId('di-login-error');
+    error.textContent =
+      'El número no coincidía. Vuelve a intentarlo con tu mediador.';
+    error.hidden = false;
+    return;
+  }
+
   byId('form-login-di').hidden = Boolean(user);
   byId('di-waiting-box').hidden = !user;
   if (user) {
+    const challenge = getParticipantChallenge(user.id);
+    if (challenge && byId('di-challenge-number')) {
+      byId('di-challenge-number').textContent = challenge.correct;
+    }
     byId('waiting-user-label').textContent =
-      'Tu mediador tiene que confirmar la primera entrada. Cuando lo haga, entrarás automáticamente.';
+      `Tu número de verificación es ${challenge?.correct || ''}. Díselo a tu mediador.`;
     if (focus) byId('waiting-title').focus();
   }
 }
@@ -189,7 +204,7 @@ byId('form-login-di').onsubmit = (event) => {
   const user = findParticipant(name);
   if (!user) {
     error.textContent =
-      'No encontramos ese nombre de usuario. Comprueba cómo está escrito o pide ayuda a tu mediador.';
+      'No encontramos ese nombre. Comprueba cómo está escrito o pide ayuda a tu mediador.';
     error.hidden = false;
     return;
   }
@@ -202,13 +217,22 @@ byId('form-login-di').onsubmit = (event) => {
 };
 
 byId('btn-cancel-wait').onclick = () => {
+  const user = waitingParticipant();
+  if (user) {
+    localStorage.removeItem(accessKeyPrefix + user.id);
+    localStorage.removeItem(accessChallengePrefix + user.id);
+  }
   sessionStorage.removeItem(waitingParticipantKey);
   resumeParticipantAccess();
   byId('di-username-input').focus();
 };
 
 window.addEventListener('storage', (event) => {
-  if (!event.key?.startsWith(accessKeyPrefix)) return;
+  if (
+    !event.key?.startsWith(accessKeyPrefix) &&
+    !event.key?.startsWith(accessChallengePrefix)
+  )
+    return;
   if (currentSession?.role === 'tutor') {
     if (document.querySelector('[data-module="access"][aria-pressed="true"]'))
       renderAccessRequests();
@@ -218,30 +242,67 @@ window.addEventListener('storage', (event) => {
   }
 });
 
-/* Flujo Login y Registro Mediador */
+/* Flujo Login y Registro Mediador con Enlace de Confirmación al Correo */
+let pendingTutorName = 'Laura';
+
+function resetTutorAuthForms() {
+  byId('form-login-tutor').hidden = false;
+  byId('form-register-tutor').hidden = true;
+  byId('tutor-magic-link-box').hidden = true;
+  byId('tutor-auth-heading').hidden = false;
+  byId('tutor-auth-sub').hidden = false;
+  byId('tutor-auth-heading').textContent = 'Zona de Mediadores';
+  byId('tutor-auth-sub').textContent =
+    'Introduce tu correo electrónico. Te enviaremos un enlace directo para entrar sin contraseña.';
+}
+
+function showMagicLinkSent(email, tutorName) {
+  pendingTutorName = tutorName;
+  byId('form-login-tutor').hidden = true;
+  byId('form-register-tutor').hidden = true;
+  byId('tutor-auth-heading').hidden = true;
+  byId('tutor-auth-sub').hidden = true;
+  byId('magic-link-email').textContent = email;
+  byId('tutor-magic-link-box').hidden = false;
+  byId('magic-link-title').focus();
+}
+
 byId('toggle-tutor-register').onclick = () => {
   byId('form-login-tutor').hidden = true;
   byId('form-register-tutor').hidden = false;
-  byId('tutor-auth-heading').textContent = 'Registro de Mediador';
+  byId('tutor-auth-heading').textContent = 'Crear cuenta de Mediador';
   byId('tutor-auth-sub').textContent =
-    'Crea tu cuenta para registrar y acompañar a usuarios con DI.';
+    'Regístrate para crear y supervisar los planes de las personas a las que acompañas.';
 };
+
 byId('toggle-tutor-login').onclick = () => {
-  byId('form-register-tutor').hidden = true;
-  byId('form-login-tutor').hidden = false;
-  byId('tutor-auth-heading').textContent = 'Acceso Mediador';
-  byId('tutor-auth-sub').textContent =
-    'Entra con tu cuenta para gestionar los planes y las cuentas.';
+  resetTutorAuthForms();
 };
+
 byId('form-login-tutor').onsubmit = (e) => {
   e.preventDefault();
-  const tName = byId('tutor-name-input').value.trim() || 'Laura';
-  loginAs('tutor', activeDI.id, tName);
+  const email = byId('tutor-email-input').value.trim();
+  if (!email) return;
+  const rawName = email.split('@')[0].split('.')[0];
+  const tName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+  showMagicLinkSent(email, tName || 'Laura');
 };
+
 byId('form-register-tutor').onsubmit = (e) => {
   e.preventDefault();
   const tName = byId('reg-tutor-name').value.trim() || 'Laura';
-  loginAs('tutor', activeDI.id, tName);
+  const email = byId('reg-tutor-email').value.trim();
+  if (!email) return;
+  showMagicLinkSent(email, tName);
+};
+
+byId('btn-simulate-magic-link').onclick = () => {
+  resetTutorAuthForms();
+  loginAs('tutor', activeDI.id, pendingTutorName);
+};
+
+byId('btn-cancel-magic-link').onclick = () => {
+  resetTutorAuthForms();
 };
 
 /* Selector de DI arriba a la izquierda en modo Tutor */

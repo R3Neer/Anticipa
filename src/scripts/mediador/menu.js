@@ -147,6 +147,12 @@ function renderUserDiaries() {
     <article class="record">
       <h3>${escapeHtml(diary.name)}</h3>
       <p><strong>${escapeHtml(diary.rating)}</strong> · ${escapeHtml(diary.feelings)}</p>
+      ${
+        diary.missed?.length
+          ? `<p class="diary-missed-note"><strong>Le habría gustado saber antes:</strong> ${escapeHtml(diary.missed.join(', '))}</p>
+             ${diary.missed.includes('Nada, lo sabía todo') ? '' : `<p class="diary-missed-hint">Lo verás marcado con ★ al revisar los próximos eventos de ${escapeHtml(activeDI.name)}.</p>`}`
+          : ''
+      }
       <p>${escapeHtml(diary.note)}</p>
       ${
         diary.pendingReview

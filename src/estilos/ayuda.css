@@ -252,3 +252,76 @@
     overflow: visible;
   }
 }
+
+/* ---- Fiabilidad de la respuesta ---- */
+.answer-source[data-level='alta'] {
+  border-left-color: #2f7a4f;
+  background: #f1f8f3;
+}
+.answer-source[data-level='ninguna'] {
+  border-left-color: #6b7570;
+  background: #f4f5f4;
+}
+.reliability {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+  margin-block: 0.25rem;
+}
+.reliability-meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.reliability-meter i {
+  display: block;
+  width: 7px;
+  border-radius: 2px;
+  background: #c9cfcb;
+  border: 1px solid #6b7570;
+}
+.reliability-meter i:nth-child(1) { height: 9px; }
+.reliability-meter i:nth-child(2) { height: 14px; }
+.reliability-meter i:nth-child(3) { height: 19px; }
+[data-level='alta'] .reliability-meter i {
+  background: #2f7a4f;
+  border-color: #1f5636;
+}
+[data-level='media'] .reliability-meter i:nth-child(-n + 2) {
+  background: #b87400;
+  border-color: #7a4d00;
+}
+.original-doc {
+  margin-top: 0.45rem;
+  font-size: 0.88rem;
+  color: var(--sub);
+}
+.report-actions {
+  margin-top: 0.55rem;
+}
+#report-answer[aria-pressed='true'] {
+  background: var(--selected);
+}
+
+/* ---- Respuesta con imágenes ---- */
+.image-answer {
+  margin: 0.6rem 0 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.image-answer img {
+  width: 100%;
+  max-height: 15rem;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: #fff;
+}
+.image-answer figcaption {
+  font-size: 1.05rem;
+}
+.image-answer small {
+  color: var(--sub);
+}

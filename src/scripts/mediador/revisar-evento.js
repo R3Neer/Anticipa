@@ -1,7 +1,182 @@
 /* FASE 3 DE NUEVO EVENTO: REVISIÓN IA INDEPENDIENTE DENTRO DE CADA PASO */
-let reviewMainTab = 'steps'; // "steps" | "materials"
+let reviewMainTab = 'info'; // "steps" | "materials"
 let reviewSelectedStepIdx = 0;
 let reviewSelectedMatIdx = 0;
+
+/* ===== ANÁLISIS SIMULADO: QUÉ FALTA Y QUÉ SE CONTRADICE =====
+   En el sistema real, la IA compara los documentos aportados. Aquí se
+   generan incidencias de ejemplo a partir del borrador del evento. */
+const missedLabels = {
+  aseos: 'Si había baño',
+  comida: 'Dónde comer',
+  vuelta: 'A qué hora volvía',
+  llevar: 'Qué tenía que llevar',
+};
+function missedBefore(id) {
+  const label = missedLabels[id];
+  if (!label) return null;
+  const hit = [...diaries.entries()].find(
+    ([key, d]) => key.startsWith(activeDI.id + ':') && d.missed?.includes(label),
+  );
+  return hit ? hit[1].name : null;
+}
+function buildReviewChecks() {
+  const docA = draft.materials[0]?.title || 'La circular';
+  const docB = draft.materials[1]?.title || 'La web del lugar';
+  const extra = draft.materials.map((m) => m.extra).join(' ');
+  const foodNote = extra.match(/[^.]*\b(com(e|ida|emos)|almuerzo)\b[^.]*\./i)?.[0];
+  const date = new Date(draft.date + 'T12:00:00');
+  const checks = [
+    {
+      id: 'vuelta',
+      kind: 'contradice',
+      title: 'Hora de vuelta',
+      detail: `«${docA}» dice que volvéis a las 14:00, pero «${docB}» dice que la recogida es a las 14:30.`,
+      options: [
+        {value: '14:00', from: docA},
+        {value: '14:30', from: docB},
+      ],
+    },
+  ];
+  if (!isNaN(date) && date.getDay() === 1) {
+    checks.push({
+      id: 'cerrado',
+      kind: 'contradice',
+      title: 'Día de la visita',
+      detail: `El evento es un lunes, pero «${docB}» dice que los lunes está cerrado.`,
+      options: [
+        {value: 'Mantener la fecha', from: 'Lo he comprobado y abre'},
+        {value: 'Cambiar la fecha', from: 'Volver a Datos'},
+      ],
+    });
+  }
+  checks.push(
+    {
+      id: 'comida',
+      kind: 'falta',
+      title: 'Dónde se come',
+      detail: 'Ningún documento dice dónde se come.',
+      placeholder: 'Ej.: En la zona de descanso del museo',
+      value: foodNote ? foodNote.trim() : null,
+      auto: Boolean(foodNote),
+    },
+    {
+      id: 'aseos',
+      kind: 'falta',
+      title: 'Aseos',
+      detail: 'No se dice si hay aseos ni dónde están.',
+      placeholder: 'Ej.: Hay aseos en la entrada, a la derecha',
+    },
+    {
+      id: 'llevar',
+      kind: 'falta',
+      title: 'Qué llevar',
+      detail: 'No se dice qué tiene que llevar la persona.',
+      placeholder: 'Ej.: Agua, almuerzo y la tarjeta del autobús',
+    },
+  );
+  return checks;
+}
+function ensureReviewChecks() {
+  const sig = JSON.stringify([draft.date, draft.materials.map((m) => [m.title, m.extra])]);
+  if (draft.checksSig === sig && draft.checks) return;
+  const prev = new Map((draft.checks || []).map((c) => [c.id, c]));
+  draft.checks = buildReviewChecks().map((c) => {
+    const old = prev.get(c.id);
+    return old && old.value && !old.auto ? {...c, value: old.value, auto: false} : c;
+  });
+  draft.checksSig = sig;
+}
+function pendingChecks() {
+  return (draft.checks || []).filter((c) => !c.value).length;
+}
+function renderChecksPane() {
+  return `
+    <p class="checks-intro">La IA ha leído el material. Esto es lo que <strong>falta</strong> o <strong>se contradice</strong>. Resuélvelo para que ${escapeHtml(activeDI.name)} no reciba respuestas incompletas.</p>
+    <div class="check-list">
+      ${draft.checks
+        .map((c) => {
+          const state = c.value ? 'resuelto' : c.kind;
+          const learned = missedBefore(c.id);
+          const label = c.value ? '✓ Resuelto' : c.kind === 'contradice' ? '⇄ Se contradice' : '? Falta';
+          return `
+        <article class="check-card" data-state="${state}">
+          <header><span class="check-pill">${label}</span><strong>${escapeHtml(c.title)}</strong></header>
+          <p>${escapeHtml(c.detail)}</p>
+          ${learned ? `<p class="check-learned">★ ${escapeHtml(activeDI.name)} echó de menos saberlo en «${escapeHtml(learned)}».</p>` : ''}
+          ${
+            c.kind === 'contradice'
+              ? `<div class="check-options" role="group" aria-label="¿Qué dato es el correcto?">
+                  ${c.options
+                    .map(
+                      (o) => `<button type="button" class="action" data-check="${c.id}" data-value="${escapeHtml(o.value)}" aria-pressed="${c.value === o.value}">
+                        <strong>${escapeHtml(o.value)}</strong><small>${escapeHtml(o.from)}</small></button>`,
+                    )
+                    .join('')}
+                </div>`
+              : c.value
+                ? `<p class="check-value">${c.auto ? 'Encontrado en tu información adicional: ' : ''}<strong>${escapeHtml(c.value)}</strong>
+                    <button type="button" class="action" data-check-edit="${c.id}">Cambiar</button></p>`
+                : `<div class="check-input">
+                    <label class="sr-only" for="chk-${c.id}">${escapeHtml(c.title)}</label>
+                    <input id="chk-${c.id}" placeholder="${escapeHtml(c.placeholder)}">
+                    <button type="button" class="action primary" data-check-save="${c.id}">Guardar</button>
+                  </div>`
+          }
+        </article>`;
+        })
+        .join('')}
+    </div>`;
+}
+function bindChecksPane() {
+  const find = (id) => draft.checks.find((c) => c.id === id);
+  moduleContent.querySelectorAll('[data-check]').forEach((b) => {
+    b.onclick = () => {
+      const c = find(b.dataset.check);
+      if (c.id === 'cerrado' && b.dataset.value === 'Cambiar la fecha') {
+        c.value = null;
+        renderCreateData();
+        moduleStatus.textContent = 'Cambia la fecha del evento y vuelve a la revisión.';
+        byId('d-date').focus();
+        return;
+      }
+      c.value = b.dataset.value;
+      renderCreateReview();
+      moduleStatus.textContent = `${c.title}: has elegido «${c.value}».`;
+    };
+  });
+  moduleContent.querySelectorAll('[data-check-save]').forEach((b) => {
+    const id = b.dataset.checkSave;
+    const input = byId('chk-' + id);
+    const save = () => {
+      if (!input.value.trim()) return input.focus();
+      const c = find(id);
+      c.value = input.value.trim();
+      c.auto = false;
+      renderCreateReview();
+      moduleStatus.textContent = `${c.title}: dato guardado.`;
+    };
+    b.onclick = save;
+    input.onkeydown = (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        save();
+      }
+    };
+  });
+  moduleContent.querySelectorAll('[data-check-edit]').forEach((b) => {
+    b.onclick = () => {
+      const c = find(b.dataset.checkEdit);
+      const old = c.value;
+      c.value = null;
+      c.auto = false;
+      renderCreateReview();
+      const input = byId('chk-' + c.id);
+      input.value = old;
+      input.focus();
+    };
+  });
+}
 
 function renderCreateReview() {
   reviewSelectedStepIdx = Math.min(
@@ -34,6 +209,8 @@ function renderCreateReview() {
     Math.max(0, allMaterials.length - 1),
   );
   const activeMat = allMaterials[reviewSelectedMatIdx];
+  ensureReviewChecks();
+  const pendingInfo = pendingChecks();
 
   moduleContent.innerHTML = `
     <ol class="phase-list">
@@ -48,7 +225,11 @@ function renderCreateReview() {
     </div>
 
     <!-- Pestañas principales: Pasos (con aviso si algún paso requiere revisión IA) y Materiales -->
-    <div class="review-main-tabs" role="tablist" aria-label="Apartados de revisión" style="grid-template-columns: repeat(2, 1fr);">
+    <div class="review-main-tabs" role="group" aria-label="Apartados de revisión" style="grid-template-columns: repeat(3, 1fr);">
+      <button type="button" class="action" data-rev-tab="info" aria-pressed="${reviewMainTab === 'info'}">
+        <span>Falta o se contradice</span>
+        ${pendingInfo ? `<span class="notif-badge" title="Datos por resolver">${pendingInfo}</span>` : ''}
+      </button>
       <button type="button" class="action" data-rev-tab="steps" aria-pressed="${reviewMainTab === 'steps'}">
         <span>Pasos (${draft.steps.length})</span>
         ${pendingStepsCount ? `<span class="notif-badge" title="Pasos con revisión IA pendiente">${pendingStepsCount}</span>` : ''}
@@ -58,6 +239,9 @@ function renderCreateReview() {
       </button>
     </div>
 
+    <div id="rev-pane-info" ${reviewMainTab === 'info' ? '' : 'hidden'}>
+      ${renderChecksPane()}
+    </div>
     <!-- APARTADO 1: PASOS CON REVISIÓN IA INDEPENDIENTE EN CADA PASO -->
     <div id="rev-pane-steps" ${reviewMainTab === 'steps' ? '' : 'hidden'}>
       <div class="review-step-pills" role="group" aria-label="Seleccionar paso">
@@ -133,10 +317,11 @@ function renderCreateReview() {
 
     <div class="actions" style="margin-top: auto;padding-top:.75rem;">
       <button type="button" class="action" id="r-back">Anterior</button>
-      <button type="button" class="action primary" id="r-confirm">Confirmar Evento</button>
+      <button type="button" class="action primary" id="r-confirm">${pendingInfo && draft.confirmWarned ? 'Confirmar igualmente' : 'Confirmar evento'}</button>
     </div>
   `;
 
+  if (reviewMainTab === 'info') bindChecksPane();
   moduleContent.querySelectorAll('[data-rev-tab]').forEach((btn) => {
     btn.onclick = () => {
       reviewMainTab = btn.dataset.revTab;
@@ -173,14 +358,28 @@ function renderCreateReview() {
   }
   if (byId('rev-del-active-mat') && !activeMat.isCover) {
     byId('rev-del-active-mat').onclick = () => {
-      draft.materials.splice(activeMat.origIdx, 1);
+      const i = activeMat.origIdx;
+      const [removed] = draft.materials.splice(i, 1);
       reviewSelectedMatIdx = 0;
       renderCreateReview();
+      offerUndo(moduleStatus, `«${removed.title}» quitado.`, () => {
+        draft.materials.splice(i, 0, removed);
+        renderCreateReview();
+      });
     };
   }
 
   byId('r-back').onclick = renderCreateMaterial;
   byId('r-confirm').onclick = () => {
+    if (pendingInfo && !draft.confirmWarned) {
+      draft.confirmWarned = true;
+      reviewMainTab = 'info';
+      renderCreateReview();
+      moduleStatus.textContent = `Quedan ${pendingInfo} datos sin resolver. ${activeDI.name} verá «No sabemos la respuesta» en esas preguntas. Puedes resolverlos o confirmar igualmente.`;
+      byId('r-confirm').focus();
+      return;
+    }
+    const checkValue = (id) => draft.checks?.find((c) => c.id === id)?.value;
     const dateObj = new Date(draft.date + 'T12:00:00');
     const formattedDate = isNaN(dateObj)
       ? 'Próximo evento'
@@ -209,6 +408,29 @@ function renderCreateReview() {
         answer: `${s.title} (${s.start}).`,
       })),
     };
+    if (checkValue('aseos')) newEv.bath = checkValue('aseos');
+    if (checkValue('llevar')) newEv.bring = checkValue('llevar');
+    if (checkValue('comida'))
+      newEv.helpQuestions = [
+        {
+          id: 'food',
+          title: '¿Dónde comemos?',
+          answer: checkValue('comida'),
+          source: 'Dato completado por tu mediador.',
+          stepId: null,
+          themeId: 'lugares',
+        },
+      ];
+    if (checkValue('vuelta'))
+      newEv.steps.push({
+        title: 'Volvemos al centro',
+        when: `${formattedDate} a las ${checkValue('vuelta')}.`,
+        time: checkValue('vuelta'),
+        where: draft.steps[0]?.place || 'Punto de encuentro.',
+        who: draft.who,
+        question: '¿Cómo volvemos?',
+        answer: `Volvemos a las ${checkValue('vuelta')}.`,
+      });
     activeDI.events.push(newEv);
     savePrototypeState();
     refreshEvents();
@@ -233,7 +455,7 @@ function renderCreateReview() {
       materials: [],
       notes: '',
     };
-    reviewMainTab = 'steps';
+    reviewMainTab = 'info';
     reviewSelectedStepIdx = 0;
     reviewSelectedMatIdx = 0;
     moduleContent.innerHTML = `<div class="notice" data-state="confirmado"><strong>Evento confirmado</strong><p>Ya está disponible en los eventos próximos de ${escapeHtml(activeDI.name)}.</p></div>`;

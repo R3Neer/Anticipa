@@ -75,6 +75,13 @@ function renderHelpEditor(event, initialIndex = 0) {
   const cancel = byId('help-editor-cancel');
   const preview = byId('help-editor-preview');
   let editing = null;
+  const answerHint = document.createElement('p');
+  answerHint.className = 'field-hint';
+  answerHint.setAttribute('aria-live', 'polite');
+  answer.after(answerHint);
+  answer.addEventListener('input', () => {
+    answerHint.textContent = longSentenceHint(answer.value);
+  });
 
   previewStep.value = String(initialIndex);
   const scopeStepId = () =>
@@ -140,6 +147,7 @@ function renderHelpEditor(event, initialIndex = 0) {
     title.value = '';
     answer.value = '';
     source.value = '';
+    answerHint.textContent = '';
     title.setCustomValidity('');
   }
 

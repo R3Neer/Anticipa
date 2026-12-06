@@ -26,6 +26,19 @@ function formatAnswer(f) {
       document.createTextNode(activeTopic.answer),
     );
     a.append(d);
+  } else if (f === 'image') {
+    const photo = placePhoto(activeTopic);
+    const fig = document.createElement('figure');
+    fig.className = 'image-answer';
+    const img = document.createElement('img');
+    img.src = photo.src;
+    img.alt = photo.alt;
+    const cap = document.createElement('figcaption');
+    cap.textContent = activeTopic.answer;
+    const note = document.createElement('small');
+    note.textContent = 'Foto: ' + photo.alt + '.';
+    fig.append(img, cap, note);
+    a.append(fig);
   } else if (f === 'steps') {
     const ol = document.createElement('ol');
     activeTopic.answer.split(/(?<=[.!?])\s+/).forEach((line) => {
@@ -38,6 +51,56 @@ function formatAnswer(f) {
     a.append(ol);
   }
 }
+
+/* Foto del lugar (simulada): el mediador aporta fotos con el material del
+   evento. En el prototipo se eligen ilustraciones locales por palabra clave. */
+const placePhotos = [
+  [/baño|aseo/, 'aseo', 'los aseos'],
+  [/autobús|autobus|volvemos|vuelta|regreso/, 'autobus', 'el autobús de la excursión'],
+  [/velázquez|entramos en el museo|puerta del museo|museo del prado/, 'museo', 'la Puerta de Velázquez del museo'],
+  [/cuadros|salas/, 'sala', 'una sala del museo con cuadros'],
+  [/descanso|comemos|comida|comer/, 'descanso', 'la zona de descanso con bancos y mesa'],
+  [/parque|estanque|luces/, 'parque', 'el parque'],
+  [/biblioteca|libros/, 'biblioteca', 'la biblioteca'],
+  [/centro|bancos|entrada/, 'entrada', 'la entrada del centro con los bancos'],
+];
+function placePhoto(topic) {
+  const step = selectedEvent.steps[stepIndex];
+  const texts = [
+    topic.title + ' ' + topic.answer,
+    step.title + ' ' + step.where,
+    selectedEvent.name,
+  ].map((t) => t.toLowerCase());
+  for (const text of texts) {
+    const hit = placePhotos.find(([re]) => re.test(text));
+    if (hit) return {src: 'img/fotos/' + hit[1] + '.svg', alt: hit[2]};
+  }
+  return {src: 'img/fotos/entrada.svg', alt: 'el punto de encuentro'};
+}
+
+/* Texto original simulado del documento que aportó el mediador. */
+function originalDocument(topic) {
+  const step = selectedEvent.steps[stepIndex];
+  if (topic.reliability === 'alta' && topic.editedBy)
+    return 'Respuesta escrita por ' + activeDI.tutorName + ', tu mediadora.';
+  const doc = /hora|horario/i.test(topic.source)
+    ? 'Horario de la actividad'
+    : /circular/i.test(topic.source)
+      ? 'Circular de la excursión'
+      : 'Ficha del evento «' + selectedEvent.name + '»';
+  return doc + ' · Paso ' + (stepIndex + 1) + ': ' + step.title + '.';
+}
+
+function reliabilityOf(topic, reviewed) {
+  if (topic.unknown && !reviewed) return 'ninguna';
+  if (reviewed) return 'alta';
+  return 'media';
+}
+const reliabilityTexts = {
+  alta: 'Muy fiable. Tu mediador la ha comprobado.',
+  media: 'Sacada del plan. Puede tener algún error.',
+  ninguna: 'No sabemos la respuesta. No nos la inventamos.',
+};
 
 function showAnswer(topic, includeInTheme = false) {
   stopSpeech();
@@ -70,6 +133,8 @@ function showAnswer(topic, includeInTheme = false) {
     title: activeTopic.title,
     answer: activeTopic.answer,
     source: activeTopic.source,
+    unknown: Boolean(topic.unknown),
+    flagged: oldRecord?.flagged && oldRecord.answer === activeTopic.answer,
     themeIds,
     seenAnswer: activeTopic.answer,
     diId: activeDI.id,
@@ -78,9 +143,10 @@ function showAnswer(topic, includeInTheme = false) {
     step: stepIndex + 1,
     stepId: stepKey(selectedEvent.steps[stepIndex], stepIndex),
     reviewed:
-      Boolean(reviewedAnswer) ||
-      (oldRecord?.reviewed && oldRecord.answer === activeTopic.answer) ||
-      false,
+      !(oldRecord?.flagged && oldRecord.answer === activeTopic.answer) &&
+      (Boolean(reviewedAnswer) ||
+        (oldRecord?.reviewed && oldRecord.answer === activeTopic.answer) ||
+        false),
   });
   savePrototypeState();
   updateNotifications();
@@ -88,12 +154,25 @@ function showAnswer(topic, includeInTheme = false) {
 
   byId('answer-heading').textContent = activeTopic.title;
   byId('answer-content').textContent = activeTopic.answer;
-  byId('answer-source').textContent = activeTopic.source;
-  byId('original-source').textContent =
-    '«' + activeTopic.answer + '» — ' + activeTopic.source;
-  byId('reliability').textContent = reviewedAnswer
-    ? 'Revisada por tu mediador.'
-    : 'Información extraída del plan.';
+  const level = reliabilityOf(activeTopic, Boolean(reviewedAnswer));
+  activeTopic.reliability = level;
+  activeTopic.editedBy = Boolean(corrected);
+  byId('answer-source-box').dataset.level = level;
+  byId('reliability-text').textContent = reliabilityTexts[level];
+  byId('answer-source').textContent =
+    level === 'ninguna'
+      ? 'Tu pregunta ha llegado a ' + activeDI.tutorName + '. Te avisaremos cuando conteste.'
+      : 'Sale de: ' + activeTopic.source;
+  byId('original-box').hidden = level === 'ninguna';
+  byId('original-box').open = false;
+  byId('original-doc').textContent = originalDocument(activeTopic);
+  byId('original-source').textContent = '«' + activeTopic.answer + '»';
+  const flagged = Boolean(records.get(key)?.flagged);
+  byId('report-answer').hidden = level === 'ninguna';
+  byId('report-answer').setAttribute('aria-pressed', String(flagged));
+  byId('report-status').textContent = flagged
+    ? 'Has avisado a ' + activeDI.tutorName + '. Lo va a revisar.'
+    : '';
   byId('answer-change').hidden = !changed;
   byId('answer-change').textContent = changed
     ? 'Tu mediador actualizó esta respuesta. Antes: ' + oldRecord.seenAnswer
@@ -103,7 +182,7 @@ function showAnswer(topic, includeInTheme = false) {
   byId('help-response').hidden = false;
   byId('help-workspace').setAttribute('data-answer', '');
   const preferred =
-    activeDI.profile.format === 'image' ? 'visual' : activeDI.profile.format;
+    activeDI.profile.format;
   formatAnswer(preferred);
   renderHelpView();
   byId('answer-heading').focus();
@@ -362,7 +441,8 @@ byId('ask-form').onsubmit = (event) => {
       known || {
         id: ownId,
         title,
-        answer: 'Todavía no hay una respuesta.\nPregunta a tu mediador.',
+        answer: 'Todavía no sabemos la respuesta.\nSe la hemos preguntado a tu mediador.',
+        unknown: true,
         source: 'Pregunta libre de ' + activeDI.name + '.',
       },
     true,
@@ -433,4 +513,17 @@ byId('words').onclick = () => {
       'Todas las palabras de esta respuesta son <strong>sencillas</strong> y fáciles de entender.';
   }
   infoEl.hidden = false;
+};
+
+byId('report-answer').onclick = () => {
+  if (!activeTopic) return;
+  const record = records.get(questionKey(activeTopic));
+  if (!record) return;
+  record.flagged = true;
+  record.reviewed = false;
+  savePrototypeState();
+  updateNotifications();
+  byId('report-answer').setAttribute('aria-pressed', 'true');
+  byId('report-status').textContent =
+    'Has avisado a ' + activeDI.tutorName + '. Lo va a revisar.';
 };

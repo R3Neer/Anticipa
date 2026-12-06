@@ -26,6 +26,33 @@ function initDiaryFaces() {
     )
     .join('');
 
+  byId('diary-missed-options').replaceChildren(
+    ...missedOptions.map(([label, term]) => {
+      const wrap = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.name = 'missed';
+      input.value = label;
+      const icon = document.createElement('span');
+      icon.className = 'missed-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      putPicto(icon, term);
+      const text = document.createElement('span');
+      text.textContent = label;
+      wrap.append(input, icon, text);
+      return wrap;
+    }),
+  );
+  // «Nada» es excluyente con el resto de opciones.
+  byId('diary-missed-options').addEventListener('change', (event) => {
+    const input = event.target;
+    if (input.name !== 'missed' || !input.checked) return;
+    document.querySelectorAll('input[name="missed"]').forEach((other) => {
+      if (other === input) return;
+      if (input.value === missedNothing || other.value === missedNothing)
+        other.checked = false;
+    });
+  });
   byId('diary-rating-options')
     .querySelectorAll('input')
     .forEach((inp) => {
@@ -33,10 +60,20 @@ function initDiaryFaces() {
     });
 }
 
+const missedNothing = 'Nada, lo sabía todo';
+const missedOptions = [
+  ['Dónde comer', 'comer'],
+  ['Si había baño', 'baño'],
+  ['A qué hora volvía', 'reloj'],
+  ['Qué tenía que llevar', 'mochila'],
+  ['Quién venía', 'grupo de personas'],
+  ['Qué íbamos a hacer', 'actividad'],
+  [missedNothing, 'bien'],
+];
 const diaryTitles = [
   '¿Cómo te ha ido?',
   '¿Cómo te has sentido?',
-  'Tu diario',
+  '¿Qué te habría gustado saber antes?',
   'Resumen de tu diario',
 ];
 const diarySections = [
@@ -57,6 +94,10 @@ function readDiaryDraft() {
       document.querySelectorAll('input[name="feeling"]:checked'),
       (input) => input.value,
     ),
+    missed: Array.from(
+      document.querySelectorAll('input[name="missed"]:checked'),
+      (input) => input.value,
+    ),
     note: byId('diary-text').value,
   };
 }
@@ -71,6 +112,7 @@ function loadDiaryDraft() {
   const draft = diaryDrafts.get(key) || {
     rating: saved?.rating || 'Bien',
     feelings: saved?.feelings?.split(', ') || [],
+    missed: saved?.missed || [],
     note: saved?.note || '',
   };
   document.querySelectorAll('input[name="rating"]').forEach((input) => {
@@ -78,6 +120,9 @@ function loadDiaryDraft() {
   });
   document.querySelectorAll('input[name="feeling"]').forEach((input) => {
     input.checked = draft.feelings.includes(input.value);
+  });
+  document.querySelectorAll('input[name="missed"]').forEach((input) => {
+    input.checked = (draft.missed || []).includes(input.value);
   });
   byId('diary-text').value = draft.note;
 }
@@ -132,7 +177,7 @@ if (!supportsFieldSizing) {
 
 function renderDiary() {
   loadDiaryDraft();
-  const {rating, feelings, note} = readDiaryDraft();
+  const {rating, feelings, missed, note} = readDiaryDraft();
   byId('diary-title').textContent = diaryTitles[diaryIndex];
   document.querySelectorAll('.diary-phases li').forEach((phase, index) => {
     if (index === diaryIndex) phase.setAttribute('aria-current', 'step');
@@ -147,6 +192,8 @@ function renderDiary() {
   byId('summary-rating').textContent = rating;
   byId('summary-feelings').textContent =
     feelings.join(', ') || 'Sin emociones anotadas';
+  byId('summary-missed').textContent =
+    missed.join(', ') || 'Sin marcar';
   byId('summary-note').textContent = diaryNotePreview(note);
   byId('prev').setAttribute('aria-disabled', String(diaryIndex === 0));
   byId('next').setAttribute('aria-disabled', 'false');

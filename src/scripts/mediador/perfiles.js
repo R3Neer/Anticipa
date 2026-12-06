@@ -33,6 +33,7 @@ function openStandaloneAddDI() {
             <option value="facil">Lectura fácil (Texto)</option>
             <option value="visual">Pictogramas</option>
             <option value="audio">Audio</option>
+            <option value="image">Imágenes</option>
           </select>
         </div>
         <div>
@@ -103,6 +104,7 @@ function renderProfileSettings() {
           <button type="button" class="action" data-p-fmt="audio" aria-pressed="${p.format === 'audio'}">Audio</button>
           <button type="button" class="action" data-p-fmt="facil" aria-pressed="${p.format === 'facil'}">Texto</button>
           <button type="button" class="action" data-p-fmt="visual" aria-pressed="${p.format === 'visual'}">Picto</button>
+          <button type="button" class="action" data-p-fmt="image" aria-pressed="${p.format === 'image'}">Imágenes</button>
         </div>
       </div>
       <div class="setting-row">

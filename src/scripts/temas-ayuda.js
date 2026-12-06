@@ -3,12 +3,12 @@ function defaultHelpThemes(event, index) {
   const nextStepTitle = event.steps[index + 1]?.title || 'Terminar el evento';
   const bathAns =
     event.bath ||
-    'Todavía no sabemos dónde hay un baño. Pregunta a tu acompañante.';
+    'Todavía no sabemos dónde hay un baño. Se lo hemos preguntado a tu mediador.';
   const bringAns =
     event.bring ||
     (event.id === 'prado'
       ? 'Lleva agua y comida.'
-      : 'Pregunta a tu acompañante qué debes llevar.');
+      : 'Todavía no sabemos qué tienes que llevar. Se lo hemos preguntado a tu mediador.');
 
   const rawThemes = [
     {
@@ -53,8 +53,9 @@ function defaultHelpThemes(event, index) {
           title: '¿Dónde hay un baño?',
           answer: bathAns,
           source: event.bath
-            ? 'Dato completado por Laura.'
+            ? 'Dato completado por tu mediador.'
             : 'Sin información confirmada.',
+          unknown: !event.bath,
         },
       ],
     },
@@ -68,7 +69,8 @@ function defaultHelpThemes(event, index) {
           title: '¿A qué hora es?',
           answer: s.time
             ? `Este paso es a las ${s.time} (${s.dayCue.toLowerCase()}).`
-            : 'Todavía no sabemos la hora.',
+            : 'Todavía no sabemos la hora. Se lo hemos preguntado a tu mediador.',
+          unknown: !s.time,
           source:
             event.steps[index].time !== undefined
               ? 'Hora actualizada por tu mediador.'
@@ -111,6 +113,7 @@ function defaultHelpThemes(event, index) {
           title: '¿Qué tengo que llevar?',
           answer: bringAns,
           source: 'Circular del evento.',
+          unknown: !event.bring && event.id !== 'prado',
         },
       ],
     },

@@ -380,12 +380,14 @@ function moveStep(offset) {
         name: selectedEvent.name,
         rating: byId('summary-rating').textContent,
         feelings: byId('summary-feelings').textContent,
+        missed: readDiaryDraft().missed,
         note: readDiaryDraft().note,
       };
       const changed =
         !previous ||
         entry.rating !== previous.rating ||
         entry.feelings !== previous.feelings ||
+        String(entry.missed) !== String(previous.missed) ||
         entry.note !== previous.note;
       diaries.set(key, {
         ...entry,

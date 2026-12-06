@@ -3,6 +3,15 @@ const accountCard = byId('account-card');
 const accountToggle = byId('account-toggle');
 function setAccount(open) {
   accountCard.hidden = !open;
+  if (!open) {
+    // Al cerrar el menú se cancela la confirmación de salida pendiente.
+    const btn = byId('logout-btn');
+    if (btn?.dataset.confirm === 'true') {
+      btn.dataset.confirm = 'false';
+      btn.textContent = 'Cerrar sesión';
+      byId('logout-note')?.remove();
+    }
+  }
   accountToggle.setAttribute('aria-expanded', String(open));
 }
 accountToggle.addEventListener('click', () => setAccount(accountCard.hidden));
@@ -125,6 +134,26 @@ function loginAs(role, diId = 'carlos', tutorName = 'Laura') {
 }
 
 byId('logout-btn').onclick = () => {
+  const btn = byId('logout-btn');
+  // Para la persona con DI, salir le obliga a pedir paso al mediador otra vez:
+  // se pide confirmación para evitar salidas sin querer.
+  if (currentSession?.role === 'di' && btn.dataset.confirm !== 'true') {
+    btn.dataset.confirm = 'true';
+    btn.textContent = 'Sí, quiero salir';
+    let note = byId('logout-note');
+    if (!note) {
+      note = document.createElement('p');
+      note.id = 'logout-note';
+      note.className = 'field-hint';
+      note.setAttribute('role', 'status');
+      btn.parentElement.after(note);
+    }
+    note.textContent = 'Para volver a entrar, tu mediador tendrá que darte paso.';
+    return;
+  }
+  btn.dataset.confirm = 'false';
+  btn.textContent = 'Cerrar sesión';
+  byId('logout-note')?.remove();
   endLoginSession(currentSession);
   currentSession = null;
   applyParticipantTextSize();

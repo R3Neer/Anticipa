@@ -189,7 +189,7 @@
                 <ol class="phase-list diary-phases" aria-label="Pasos del diario">
                   <li aria-current="step"><button type="button" data-diary-step="0">1. Valoración</button></li>
                   <li><button type="button" data-diary-step="1">2. Emociones</button></li>
-                  <li><button type="button" data-diary-step="2">3. Tu diario</button></li>
+                  <li><button type="button" data-diary-step="2">3. Saber antes</button></li>
                   <li><button type="button" data-diary-step="3">4. Resumen</button></li>
                 </ol>
                 <h3 id="diary-title" tabindex="-1">¿Cómo te ha ido?</h3>
@@ -221,19 +221,31 @@
                 </fieldset>
 
                 <div id="diary-notes" hidden>
+                  <fieldset class="diary-field diary-missed">
+                    <legend
+                      >Elige lo que no sabías y te habría ayudado saber.
+                      (Puedes elegir varias)</legend
+                    >
+                    <div
+                      class="diary-missed-grid"
+                      id="diary-missed-options"
+                    ></div>
+                  </fieldset>
                   <label for="diary-text"
-                    >Tu diario personal (para ti y para tu mediador)</label
+                    >¿Quieres contar algo más? (para ti y para tu
+                    mediador)</label
                   >
                   <textarea
                     id="diary-text"
-                    rows="4"
-                    placeholder="Escribe aquí lo que quieras recordar o contar..."
+                    rows="2"
+                    placeholder="Escribe aquí lo que quieras contar..."
                   ></textarea>
                 </div>
 
                 <dl class="diary-summary" id="diary-summary" hidden>
                   <div><dt>Valoración</dt><dd id="summary-rating"></dd></div>
                   <div><dt>Emociones</dt><dd id="summary-feelings"></dd></div>
+                  <div><dt>Quería saber antes</dt><dd id="summary-missed"></dd></div>
                   <div><dt>Nota</dt><dd id="summary-note"></dd></div>
                 </dl>
                 <p class="status" id="diary-status" role="status"></p>

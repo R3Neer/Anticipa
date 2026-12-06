@@ -17,7 +17,7 @@
   --accent-hover: #24483b;
   --selected: #dfe9e3;
   --keyline: #315b4b;
-  --border: #9eb0a6;
+  --border: #778980;
   --focus: #2b7de9;
   --warning-bg: #f9efda;
   --warning-ink: #594319;
@@ -621,4 +621,36 @@ summary:hover {
   border-color: var(--accent);
   box-shadow: inset 0 -3px var(--keyline);
   font-weight: 800;
+}
+
+/* ---- Errores de formulario ---- */
+.field-error {
+  margin: 0.25rem 0 0;
+  color: #9e1f22;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.field-error::before {
+  content: '⚠ ';
+}
+[aria-invalid='true'] {
+  border-color: #b3261e !important;
+  box-shadow: 0 0 0 2px #f6d5d3;
+}
+.form-error-summary {
+  margin: 0 0 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--small-radius);
+  background: #fde8e8;
+  color: #8f1f21;
+  font-weight: 700;
+}
+.field-hint {
+  margin: 0.25rem 0 0;
+  color: var(--warning-ink);
+  font-size: 0.88rem;
+}
+.undo-btn {
+  min-height: 34px;
+  margin-left: 0.4rem;
 }

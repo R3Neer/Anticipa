@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#e7ecef"/><rect y="290" width="640" height="70" fill="#b9c3c9"/>
+<g fill="#fff" stroke="#55707f" stroke-width="4"><rect x="130" y="80" width="150" height="210"/><rect x="360" y="80" width="150" height="210"/></g>
+<circle cx="265" cy="190" r="6" fill="#55707f"/><circle cx="495" cy="190" r="6" fill="#55707f"/>
+<g fill="#2b5d8a"><circle cx="205" cy="125" r="13"/><rect x="190" y="142" width="30" height="50" rx="6"/><circle cx="435" cy="125" r="13"/><polygon points="435,142 410,195 460,195"/></g>
+<rect x="245" y="30" width="150" height="34" rx="5" fill="#315b4b"/><text x="320" y="54" font-family="sans-serif" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">ASEOS</text></svg>

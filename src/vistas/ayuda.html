@@ -125,6 +125,9 @@
                 <button class="action" type="button" data-format="steps"
                   >Paso a paso</button
                 >
+                <button class="action" type="button" data-format="image"
+                  >Imágenes</button
+                >
               </div>
               <button
                 class="action"
@@ -139,16 +142,30 @@
               <p id="word-info" hidden></p>
             </div>
 
-            <div class="answer-source">
-              <h3>Fuente de dónde sale</h3>
-              <p id="reliability"></p>
+            <div class="answer-source" id="answer-source-box">
+              <h3>¿De dónde sale?</h3>
+              <p class="reliability" id="reliability">
+                <span class="reliability-meter" aria-hidden="true"
+                  ><i></i><i></i><i></i
+                ></span>
+                <span id="reliability-text"></span>
+              </p>
               <p id="answer-source"></p>
-              <details style="margin-top: 0.4rem">
-                <summary>Ver fragmento original</summary>
+              <details id="original-box" style="margin-top: 0.4rem">
+                <summary>Ver el texto original</summary>
+                <p class="original-doc" id="original-doc"></p>
                 <p style="margin-top: 0.4rem"
                   ><mark id="original-source"></mark
                 ></p>
               </details>
+              <div class="actions report-actions">
+                <button class="action" id="report-answer" type="button"
+                  ><svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 22V4h12l-1.5 4L16 12H4"></path></svg
+                  ><span>Creo que está mal</span></button
+                >
+              </div>
+              <p class="status" id="report-status" role="status"></p>
             </div>
           </section>
         </div>

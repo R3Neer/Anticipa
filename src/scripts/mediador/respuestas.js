@@ -48,6 +48,8 @@ function renderAnswersDetail(ev) {
                 ([key, r], idx) => `
         <article class="record">
           <p><strong>Pregunta:</strong> ${escapeHtml(r.title)} <small>(Paso ${r.step})</small> ${!r.reviewed ? `<span class="notif-badge" style="margin-left:.4rem;">Por revisar</span>` : ''}</p>
+          ${r.flagged ? `<p class="answer-flag" data-kind="flag">⚑ ${escapeHtml(activeDI.name)} avisa de que esta respuesta puede estar mal.</p>` : ''}
+          ${r.unknown && !corrections.has(key) ? `<p class="answer-flag" data-kind="unknown">? El sistema no encontró la respuesta en el material. Escríbela tú.</p>` : ''}
           <div class="answer-edit-box">
             <label for="ans-ta-${idx}" style="margin-top:0;">Respuesta:</label>
             <textarea id="ans-ta-${idx}" data-ans-key="${escapeHtml(key)}" rows="2">${escapeHtml(r.answer)}</textarea>
@@ -62,9 +64,31 @@ function renderAnswersDetail(ev) {
     ${evRecords.length ? `<div class="actions" style="margin-top:.85rem;"><button type="button" class="action primary" id="ans-save-all">Guardar cambios</button></div>` : ''}
   `;
   byId('ans-back').onclick = renderAnswersEvents;
+  // Aviso de Lectura Fácil mientras se escribe (no impide guardar).
+  moduleContent.querySelectorAll('[data-ans-key]').forEach((ta) => {
+    const hint = document.createElement('p');
+    hint.className = 'field-hint';
+    hint.setAttribute('aria-live', 'polite');
+    ta.after(hint);
+    const update = () => (hint.textContent = longSentenceHint(ta.value));
+    ta.addEventListener('input', update);
+    update();
+  });
   const saveBtn = byId('ans-save-all');
   if (saveBtn) {
     saveBtn.onclick = () => {
+      const list = byId('ans-list');
+      clearFieldErrors(list);
+      const empty = [...moduleContent.querySelectorAll('[data-ans-key]')].filter(
+        (ta) => !ta.value.trim(),
+      );
+      empty.forEach((ta) =>
+        setFieldError(ta, `Escribe una respuesta. Si no la sabes, di a ${activeDI.name} a quién puede preguntar.`),
+      );
+      if (empty.length) {
+        showErrorSummary(list, empty.length);
+        return;
+      }
       moduleContent.querySelectorAll('[data-ans-key]').forEach((ta) => {
         const key = ta.dataset.ansKey;
         const val = ta.value.trim();
@@ -78,6 +102,7 @@ function renderAnswersDetail(ev) {
           record.answer = val;
         }
         record.reviewed = true;
+        record.flagged = false;
       });
       savePrototypeState();
       updateNotifications();

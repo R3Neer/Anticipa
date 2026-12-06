@@ -336,11 +336,6 @@ dialog::backdrop {
     border-left: 0.65rem solid transparent;
   }
 }
-@media (max-width: 56rem) {
-  .topic-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 36rem) {
   .diary-rating-bar {
     grid-template-columns: repeat(2, 1fr);

@@ -207,6 +207,24 @@ function showHelpSection(section, themeId = null) {
   byId('help-questions-title').focus();
 }
 
+// Reparte las tarjetas en columnas x filas para que llenen el espacio:
+// 4 -> 2x2, 8 -> 4x2, etc. Con la respuesta abierta hay 2 columnas.
+function applyTopicGrid(count) {
+  const answerOpen = byId('help-workspace').hasAttribute('data-answer');
+  let cols;
+  if (answerOpen) cols = Math.min(count, 2);
+  else if (count <= 3) cols = count;
+  else if (count === 4) cols = 2;
+  else if (count <= 6) cols = 3;
+  else if (count <= 8) cols = 4;
+  else if (count === 9) cols = 3;
+  else cols = 4;
+  cols = Math.max(cols, 1);
+  const grid = byId('help-topics');
+  grid.style.setProperty('--topic-cols', cols);
+  grid.style.setProperty('--topic-rows', Math.max(Math.ceil(count / cols), 1));
+}
+
 function renderHelpView() {
   const themes = buildHelpThemes();
   const mine = helpSection === 'mine';
@@ -234,6 +252,7 @@ function renderHelpView() {
       : 'Elige un tema';
 
   if (!mine && !theme) {
+    applyTopicGrid(themes.length);
     byId('help-topics').replaceChildren(
       ...themes.map((item) =>
         helpCard(item.title, item.term, () =>
@@ -255,6 +274,7 @@ function renderHelpView() {
             ),
         ),
       ];
+  applyTopicGrid(questions.length);
   byId('help-topics').replaceChildren(
     ...questions.map((question) => {
       const item = helpCard(

@@ -72,9 +72,6 @@
 .diary-phases button:focus-visible {
   outline-offset: -5px;
 }
-#summary-note {
-  overflow-wrap: anywhere;
-}
 @media (min-width: 46.001rem) {
   .guided-body {
     container-type: size;
@@ -89,6 +86,29 @@
   #diary-rating .diary-field {
     margin-block-start: clamp(0.65rem, 8cqh, 4.25rem);
   }
+
+  /* Reparte solo el espacio sobrante: el contenido conserva su altura. */
+  #diary-view:has(:is(#diary-feelings, #diary-missed, #diary-summary):not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+  }
+  #diary-view:has(:is(#diary-feelings, #diary-missed, #diary-summary):not([hidden])) .diary-window {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+  }
+  #diary-view:has(:is(#diary-feelings, #diary-missed, #diary-summary):not([hidden])) .diary-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  }
+  #diary-view :is(#diary-feelings, #diary-missed, #diary-summary) {
+    grid-row: 3;
+  }
+  #diary-status {
+    grid-row: 5;
+  }
 }
 @media (min-width: 46.001rem) and (max-height: 48rem) {
   .diary-phases {
@@ -96,6 +116,9 @@
   }
   #diary-view h3 {
     margin-top: 0.85rem;
+  }
+  #diary-view:has(:is(#diary-feelings, #diary-missed, #diary-summary):not([hidden])) h3 {
+    margin-top: 0.45rem;
   }
   #diary-rating .diary-field {
     margin-bottom: 0;
@@ -151,7 +174,7 @@
   }
   #diary-notes::before {
     content: '';
-    flex: 0 15 var(--diary-offset);
+    flex: 0 15 calc(var(--diary-offset) + clamp(0.4rem, 2.5cqh, 1rem));
     min-block-size: 0.6rem;
   }
   #diary-notes label {
@@ -220,6 +243,7 @@
   gap: clamp(0.25rem, 1.3vw, 0.65rem);
 }
 .diary-rating-bar label {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -241,10 +265,13 @@
   width: min(100%, 2.85rem);
   height: clamp(1.7rem, 7vw, 2.85rem);
 }
-.diary-rating-bar input[type='radio'] {
-  accent-color: var(--accent);
-  width: 1.05rem;
-  height: 1.05rem;
+.diary-rating-bar .diary-choice-state {
+  font-size: clamp(0.66rem, 2.8vw, 0.77rem);
+}
+.diary-rating-bar label:has(:focus-visible),
+.diary-missed-grid label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .diary-emotions-grid {
@@ -274,7 +301,7 @@
 
 .diary-summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
 }
 .diary-summary > div {
@@ -294,6 +321,9 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+.diary-summary-note {
+  grid-column: 1 / -1;
+}
 
 @media (min-width: 46.001rem) and (max-height: 42rem) {
   #diary-view .diary-face-box {
@@ -301,11 +331,6 @@
   }
   #diary-rating .diary-field {
     margin-top: clamp(0.35rem, 5cqh, 1.5rem);
-  }
-  #diary-rating .diary-rating-bar label {
-    flex-direction: row;
-    flex-wrap: wrap;
-    min-height: 3.25rem;
   }
   #diary-rating .diary-rating-bar svg {
     width: 1.65rem;
@@ -348,16 +373,12 @@
 .diary-missed-grid label:has(:checked) {
   background: var(--selected);
 }
-.diary-missed-grid label:has(:focus-visible) {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
 .diary-choice-state {
   visibility: hidden;
   font-size: 0.77rem;
   color: var(--accent);
 }
-.diary-missed-grid label:has(:checked) .diary-choice-state {
+.paper-choice:has(:checked) .diary-choice-state {
   visibility: visible;
 }
 .missed-icon {

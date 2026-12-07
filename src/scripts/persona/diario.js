@@ -7,7 +7,8 @@ function initDiaryFaces() {
     <label class="paper-choice">
       ${emotionSVGs[r]}
       <span>${r}</span>
-      <input type="radio" name="rating" value="${r}" ${r === 'Bien' ? 'checked' : ''}>
+      <input class="sr-only" type="radio" name="rating" value="${r}" ${r === 'Bien' ? 'checked' : ''}>
+      <span class="diary-choice-state" aria-hidden="true">Elegido</span>
     </label>
   `,
     )

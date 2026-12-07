@@ -1,8 +1,9 @@
 /* DATOS INICIALES */
-records.set('carlos:prado:paso-1:bath', {
+records.set(demoBathQuestionKey, {
   id: 'bath',
   title: '¿Dónde hay un baño?',
-  answer: 'Todavía no sabemos dónde hay un baño. Pregunta a tu acompañante.',
+  answer: demoBathAnswer,
+  consulted: false,
   seenAnswer: null,
   source: 'Sin información confirmada.',
   diId: 'carlos',

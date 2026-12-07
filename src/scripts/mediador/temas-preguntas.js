@@ -269,6 +269,7 @@ function renderHelpEditor(event, initialIndex = 0) {
       const previousThemeId = editing.themeId;
       const current = event.helpQuestions.find((question) => question.id === editing.id);
       if (!current) return;
+      if (current.answer !== fields.answer) current.unreadEdit = true;
       Object.assign(current, fields);
       updatePublishedQuestionRecords(event, current, previousThemeId);
     } else {

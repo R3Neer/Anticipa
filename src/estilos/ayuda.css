@@ -86,6 +86,11 @@
   border-radius: 0.85rem;
   font-size: clamp(0.95rem, 1.5vw, 1.3rem);
 }
+.topic-grid .change-count {
+  position: absolute;
+  inset-block-start: 0.4rem;
+  inset-inline-end: 0.4rem;
+}
 .topic-grid .topic-icon {
   box-shadow: var(--picto-shadow);
   flex: 1 1 0;

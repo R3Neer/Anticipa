@@ -120,7 +120,10 @@ function showAnswer(topic, includeInTheme = false) {
   const corrected = corrections.get(key);
   const reviewedAnswer = corrected || published;
   const previousAnswer = seenQuestionAnswer(selectedEvent, key, oldRecord);
-  const changed = oldRecord && reviewedAnswer && previousAnswer !== reviewedAnswer.answer;
+  const changed = reviewedAnswer && (oldRecord
+    ? previousAnswer !== reviewedAnswer.answer
+    : published?.unreadEdit);
+  if (published?.unreadEdit) published.unreadEdit = false;
   const themeIds = [
     ...new Set(
       [
@@ -140,6 +143,7 @@ function showAnswer(topic, includeInTheme = false) {
     unknown: Boolean(topic.unknown),
     flagged: oldRecord?.flagged && oldRecord.answer === activeTopic.answer,
     themeIds,
+    consulted: true,
     seenAnswer: activeTopic.answer,
     diId: activeDI.id,
     eventId: selectedEvent.id,
@@ -179,7 +183,7 @@ function showAnswer(topic, includeInTheme = false) {
     : '';
   byId('answer-change').hidden = !changed;
   byId('answer-change').textContent = changed
-    ? previousAnswer === null
+    ? previousAnswer == null
       ? 'Tu mediador ha respondido a esta pregunta.'
       : 'Tu mediador actualizó esta respuesta. Antes: ' + previousAnswer
     : '';
@@ -374,17 +378,29 @@ function renderHelpView() {
   const mine = helpSection === 'mine';
   const history = questionsForStep(selectedEvent, stepIndex);
   const currentStepId = stepKey(selectedEvent.steps[stepIndex], stepIndex);
-  const updated = new Set(
-    pendingAnswerChanges(selectedEvent, currentStepId).map(([key]) => key),
-  );
+  const updatedHistory = new Set();
+  const updatedTopics = new Set();
+  for (const [key, record] of pendingAnswerChanges(selectedEvent, currentStepId)) {
+    (wasQuestionConsulted(record) ? updatedHistory : updatedTopics).add(key);
+  }
+  const themeCounts = new Map(themes.map((item) => [
+    item.id,
+    item.questions.filter((question) => updatedTopics.has(questionKey(question))).length,
+  ]));
   const theme = themes.find((item) => item.id === activeThemeId);
 
   byId('help-tab-themes').setAttribute('aria-pressed', String(!mine));
   byId('help-tab-mine').setAttribute('aria-pressed', String(mine));
   renderPendingBadge(
     byId('help-tab-mine'),
-    mine ? 0 : updated.size,
+    mine ? 0 : updatedHistory.size,
     'respuestas actualizadas',
+  );
+  renderPendingBadge(byId('help-tab-themes'), mine ? updatedTopics.size : 0, 'respuestas actualizadas');
+  renderPendingBadge(
+    byId('help-all-themes'),
+    !mine && theme ? updatedTopics.size - themeCounts.get(theme.id) : 0,
+    'respuestas actualizadas en otros temas',
   );
   byId('help-all-themes').hidden = !theme || mine;
   byId('other-topic').parentElement.hidden = mine;
@@ -398,11 +414,14 @@ function renderHelpView() {
   if (!mine && !theme) {
     applyTopicGrid(themes.length);
     byId('help-topics').replaceChildren(
-      ...themes.map((item) =>
-        helpCard(item.title, item.term, () =>
+      ...themes.map((item) => {
+        const card = helpCard(item.title, item.term, () =>
           showHelpSection('themes', item.id),
-        ),
-      ),
+        );
+        card.firstElementChild.dataset.themeId = item.id;
+        renderPendingBadge(card.firstElementChild, themeCounts.get(item.id), 'respuestas actualizadas');
+        return card;
+      }),
     );
     return;
   }
@@ -432,7 +451,7 @@ function renderHelpView() {
         'aria-pressed',
         String(activeTopic?.id === question.id),
       );
-      if (mine && updated.has(questionKey(question)))
+      if ((mine ? updatedHistory : updatedTopics).has(questionKey(question)))
         renderPendingBadge(button, 1, 'respuesta actualizada');
       return item;
     }),

@@ -1,5 +1,7 @@
 const planBaselines = new Map();
 const prototypeStateKey = 'anticipa_prototype_v1';
+const demoBathQuestionKey = 'carlos:prado:paso-1:bath';
+const demoBathAnswer = 'Todavía no sabemos dónde hay un baño. Pregunta a tu acompañante.';
 
 function eventKey(event) {
   return activeDI.id + ':' + event.id;
@@ -100,16 +102,25 @@ function questionsForStep(event, index) {
     (record) =>
       record.diId === activeDI.id &&
       record.eventId === event.id &&
-      questionStepId(event, record) === stepId,
+      questionStepId(event, record) === stepId &&
+      wasQuestionConsulted(record),
   );
 }
 
+function wasQuestionConsulted(record) {
+  return record.consulted ?? (record.seenAnswer !== null);
+}
+
+function questionRecordKey(event, stepId, questionId) {
+  return [eventKey(event), stepId, questionId].join(':');
+}
+
 function questionKey(topic) {
-  return [
-    eventKey(selectedEvent),
+  return questionRecordKey(
+    selectedEvent,
     stepKey(selectedEvent.steps[stepIndex], stepIndex),
     topic.id,
-  ].join(':');
+  );
 }
 
 function questionStepId(event, record) {
@@ -124,22 +135,35 @@ function latestQuestionReview(event, key, record) {
 
 function seenQuestionAnswer(event, key, record) {
   if (!record) return undefined;
+  if (!wasQuestionConsulted(record)) return null;
   if (record.seenAnswer !== undefined) return record.seenAnswer;
   // En registros antiguos ya corregidos no quedó guardada la respuesta original.
   return latestQuestionReview(event, key, record) ? null : record.answer;
 }
 
 function pendingAnswerChanges(event, stepId) {
-  return [...records].filter(([key, record]) => {
-    if (
-      record.diId !== activeDI.id ||
-      record.eventId !== event.id ||
-      (stepId !== undefined && questionStepId(event, record) !== stepId)
-    )
-      return false;
+  const eventRecords = [...records].filter(([, record]) =>
+    record.diId === activeDI.id && record.eventId === event.id,
+  );
+  const pending = eventRecords.filter(([key, record]) => {
+    if (stepId !== undefined && questionStepId(event, record) !== stepId) return false;
     const latest = latestQuestionReview(event, key, record);
     return latest && seenQuestionAnswer(event, key, record) !== latest.answer;
   });
+  for (const question of event.helpQuestions ?? []) {
+    if (!question.unreadEdit ||
+        eventRecords.some(([, record]) => record.id === question.id && wasQuestionConsulted(record))) {
+      continue;
+    }
+    // Una pregunta de todo el evento tiene un solo punto de entrada en el arco.
+    const themeStep = event.helpTopics?.find((theme) => theme.id === question.themeId)?.stepId;
+    const target = question.stepId ?? themeStep ?? stepKey(event.steps[0], 0);
+    if (stepId !== undefined && stepId !== target) continue;
+    const key = questionRecordKey(event, target, question.id);
+    if (!pending.some(([pendingKey]) => pendingKey === key))
+      pending.push([key, {id: question.id, stepId: target, consulted: false}]);
+  }
+  return pending;
 }
 
 function pendingEventChanges(event) {
@@ -196,6 +220,11 @@ function restorePrototypeState() {
     for (const [target, values] of maps) {
       target.clear();
       for (const [key, value] of values) target.set(key, value);
+    }
+    const demo = records.get(demoBathQuestionKey);
+    if (demo && demo.consulted === undefined &&
+        (demo.seenAnswer == null || demo.seenAnswer === demoBathAnswer)) {
+      demo.consulted = false;
     }
     // Las versiones anteriores guardaban el paso sin el campo «Con quién».
     for (const user of diUsers) {

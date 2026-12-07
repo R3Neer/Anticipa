@@ -334,9 +334,10 @@ function syncPrototypeView() {
   if (!byId('help-screen').hidden) {
     refreshAnswerBadges();
     renderHelpView();
-    if (focused?.questionId) {
-      [...byId('help-topics').querySelectorAll('[data-question-id]')]
-        .find((button) => button.dataset.questionId === focused.questionId)
+    if (focused?.questionId || focused?.themeId) {
+      const field = focused.questionId ? 'questionId' : 'themeId';
+      [...byId('help-topics').querySelectorAll('[data-question-id], [data-theme-id]')]
+        .find((button) => button.dataset[field] === focused[field])
         ?.focus({preventScroll: true});
     }
   } else if (isShowingDiary()) {

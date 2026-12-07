@@ -152,7 +152,7 @@ onTutorSubmit('login', async (data, current) => {
   }
   loginAs('tutor', activeDI.id, account.name);
   resetTutorAuthForms();
-  byId('tutor-title').focus();
+  byId('module-title').focus();
 });
 
 onTutorSubmit('register', (data) => {

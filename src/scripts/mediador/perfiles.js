@@ -1,7 +1,6 @@
 /* VISTA LIMPIA INDEPENDIENTE PARA AÑADIR USUARIO DI */
 function openStandaloneAddDI() {
   byId('tutor-di-selector').hidden = true;
-  byId('tutor').querySelector('.screen-head').hidden = true;
   byId('tutor').querySelector('.workspace').hidden = true;
 
   let standSection = byId('standalone-add-di-view');
@@ -80,7 +79,6 @@ function openStandaloneAddDI() {
 
   const exitStandalone = () => {
     standSection.hidden = true;
-    byId('tutor').querySelector('.screen-head').hidden = false;
     byId('tutor').querySelector('.workspace').hidden = false;
     if (currentSession?.role === 'tutor')
       byId('tutor-di-selector').hidden = false;

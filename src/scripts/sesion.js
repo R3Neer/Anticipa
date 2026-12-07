@@ -92,11 +92,10 @@ byId('brand-escape-hatch').onclick = () => {
   } else {
     const stSec = byId('standalone-add-di-view');
     if (stSec) stSec.hidden = true;
-    byId('tutor').querySelector('.screen-head').hidden = false;
     byId('tutor').querySelector('.workspace').hidden = false;
     byId('tutor-di-selector').hidden = false;
     showModule('create');
-    byId('tutor-title').focus();
+    byId('module-title').focus();
   }
 };
 
@@ -161,7 +160,6 @@ function loginAs(role, diId = 'carlos', tutorName = 'Laura') {
     byId('persona').hidden = true;
     byId('tutor').hidden = false;
     byId('tutor-di-selector').hidden = false;
-    byId('tutor-title').textContent = `Espacio de ${tutorName}`;
     byId('header-avatar').textContent = tutorName.charAt(0).toUpperCase();
     byId('header-username').textContent = tutorName;
     byId('account-name').textContent = tutorName;
@@ -200,7 +198,6 @@ byId('logout-btn').onclick = () => {
   stopSpeech();
   const stSec = byId('standalone-add-di-view');
   if (stSec) stSec.hidden = true;
-  byId('tutor').querySelector('.screen-head').hidden = false;
   byId('tutor').querySelector('.workspace').hidden = false;
   byId('main').hidden = true;
   byId('person-title').hidden = true;

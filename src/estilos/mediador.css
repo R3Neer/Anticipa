@@ -207,6 +207,12 @@
   background: var(--field-surface);
   overflow: visible;
 }
+@media (min-width: 46.001rem) {
+  .profile-preview {
+    position: sticky;
+    inset-block-start: 0;
+  }
+}
 .profile-step.activity {
   align-items: stretch;
   gap: 0.55rem;

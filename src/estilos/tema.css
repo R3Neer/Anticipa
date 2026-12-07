@@ -48,7 +48,6 @@
   --paper-sheet-shadow: 0 1px 3px rgb(52 37 59 / 10%), 0 5px 12px -6px rgb(52 37 59 / 21%);
   --paper-seated-shadow: inset 0 1px 3px rgb(52 37 59 / 15%);
   --paper-open-clip: inset(-2rem round var(--small-radius));
-  --paper-rolled-left: inset(-2rem calc(100% + 2rem) -2rem -2rem round var(--small-radius));
   --paper-rolled-up: inset(-2rem -2rem calc(100% + 2rem) -2rem round var(--small-radius));
   --paper-inset-shadow: inset 0 1px 3px rgb(52 37 59 / 13%);
   --choice-hover-shadow: 0 1px 3px rgb(52 37 59 / 16%);

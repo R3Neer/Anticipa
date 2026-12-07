@@ -128,12 +128,12 @@ for (const btn of document.querySelectorAll('[data-filter]')) {
       return;
     }
     const firstEv = activeDI.events.find((e) => e.kind === filter);
-    eventPanelPointer.roll(() => {
+    eventPanelPointer.change(() => {
       eventFilter = filter;
       eventRail.scrollTop = 0;
       if (firstEv) selectEvent(firstEv, {refreshList: true});
       else refreshEvents();
-    }, {list, panelChanges: Boolean(firstEv && firstEv !== selectedEvent)});
+    }, {list, panelChanges: Boolean(firstEv && firstEv !== selectedEvent), heading: byId('event-title')});
   });
 }
 
@@ -145,7 +145,7 @@ list.addEventListener('click', (e) => {
     eventPanelPointer.cancelPending();
     return;
   }
-  eventPanelPointer.roll(() => selectEvent(event));
+  eventPanelPointer.change(() => selectEvent(event), {heading: byId('event-title')});
 });
 
 function stepDetails(event = selectedEvent, index = stepIndex) {
@@ -487,7 +487,7 @@ byId('ack-change').onclick = () => {
 };
 
 byId('past-plan-toggle').onclick = () => {
-  eventPanelPointer.roll(() => {
+  eventPanelPointer.change(() => {
     reviewingPastPlan = !reviewingPastPlan;
     renderStep();
     const heading = isShowingDiary() ? 'diary-title' : 'step-heading';

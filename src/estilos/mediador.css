@@ -38,8 +38,14 @@
 #module-content > .phase-list {
   margin-block-start: 0;
 }
-#module-panel:has(> #module-content > .wizard-window) {
+#module-panel:has(#module-content > .wizard-window) {
   --notice-width: 100%;
+}
+.module-sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
 }
 
 /* La tarjeta se apoya sobre el panel; la selección encaja en su superficie. */

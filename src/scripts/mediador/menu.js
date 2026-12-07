@@ -30,7 +30,7 @@ function showModule(moduleId, {animate = false} = {}) {
     return;
   }
   if (animate && previous && previous.dataset.module !== moduleId) {
-    modulePanelPointer.roll(() => renderModule(moduleId));
+    modulePanelPointer.change(() => renderModule(moduleId));
     return;
   }
   modulePanelPointer.cancel();

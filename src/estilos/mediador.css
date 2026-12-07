@@ -54,7 +54,7 @@
 #module-status:not(:empty) {
   box-shadow: var(--paper-sheet-shadow);
 }
-#tutor :where(.answer-edit-box, .unified-dropzone, .review-main-tabs, .step-ai-box),
+#tutor :where(.answer-edit-box, .unified-dropzone, .step-ai-box),
 #module-content > .phase-list > li {
   box-shadow: var(--paper-inset-shadow);
 }
@@ -505,19 +505,12 @@
   color: var(--accent);
 }
 
-/* Sub-pestañas limpias en Revisión (Pasos | Materiales | Comprobaciones) */
 .review-main-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.45rem;
+  --segment-count: 3;
+  --segment-height: 40px;
   margin-block: 0.5rem 0.85rem;
-  background: var(--surface-soft);
-  padding: 0.3rem;
-  border-radius: 0.75rem;
 }
 .review-main-tabs button {
-  min-height: 40px;
-  font-weight: 700;
   font-size: 0.92rem;
 }
 

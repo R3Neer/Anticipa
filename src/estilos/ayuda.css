@@ -57,7 +57,20 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden auto;
+  padding: 0.2rem;
+}
+.help-sections {
+  flex-shrink: 0;
+}
+.help-sections .change-count {
+  margin-inline-start: 0.25rem;
+}
+.help-question-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
 }
 .help-question-list {
   flex: 1;

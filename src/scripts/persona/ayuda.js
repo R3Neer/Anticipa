@@ -114,6 +114,7 @@ const reliabilityTexts = {
 
 function showAnswer(topic, includeInTheme = false) {
   stopSpeech();
+  const changedQuestion = activeTopic?.id !== topic.id;
   const key = questionKey(topic);
   const oldRecord = records.get(key);
   const published = publishedHelpQuestion(
@@ -195,7 +196,7 @@ function showAnswer(topic, includeInTheme = false) {
   answerWords.open = false;
   renderWordExplanations(activeTopic);
 
-  openAnswerPanel();
+  openAnswerPanel(changedQuestion);
   answerPanel.scrollTop = 0;
   formatAnswer(activeDI.profile.format);
   renderHelpView();
@@ -339,8 +340,16 @@ async function closeQuestionAndRestoreFocus() {
   if (await dismissQuestionPanel()) questionTrigger.focus();
 }
 
-function openAnswerPanel() {
-  if (!answerPanel.hidden && !answerPanel.inert) return;
+function openAnswerPanel(changedQuestion) {
+  if (!answerPanel.hidden && !answerPanel.inert) {
+    if (changedQuestion && !eventReducedMotion.matches && answerMotion?.playState !== 'running') {
+      answerMotion = answerPanel.animate(
+        [{translate: '0 -4px', opacity: 0.75}, {translate: '0px', opacity: 1}],
+        {duration: 150, easing: 'ease-out'},
+      );
+    }
+    return;
+  }
 
   const start = answerPanel.hidden ? answerRolledUp : getComputedStyle(answerPanel).clipPath;
   answerMotion?.cancel();
@@ -388,13 +397,31 @@ function resetHelpSelection() {
   closeQuestionPanel();
 }
 
-function showHelpSection(section, themeId = null) {
+const helpQuestionPage = byId('help-question-page');
+const helpQuestionList = helpQuestionPage.querySelector('.help-question-list');
+let helpSectionMotion;
+
+function showHelpSection(section, themeId = null, {focusHeading = true} = {}) {
+  const sectionChanged = section !== helpSection;
+  const themeChanged = themeId !== activeThemeId;
+  const forward = sectionChanged ? section === 'mine' : Boolean(themeId);
+  const offset = forward ? '14px' : '-14px';
+  helpSectionMotion?.cancel();
   stopSpeech();
   helpSection = section;
   activeThemeId = themeId;
   resetHelpSelection();
   renderHelpView();
-  byId('help-questions-title').focus();
+  if (sectionChanged || themeChanged) {
+    helpQuestionList.scrollTop = 0;
+    if (!eventReducedMotion.matches) {
+      helpSectionMotion = helpQuestionPage.animate(
+        [{translate: offset, opacity: 0.65}, {translate: '0px', opacity: 1}],
+        {duration: 170, easing: 'ease-out'},
+      );
+    }
+  }
+  if (focusHeading) byId('help-questions-title').focus({preventScroll: true});
 }
 
 function renderHelpView() {
@@ -493,6 +520,7 @@ function openHelp() {
   helpSection = 'themes';
   activeThemeId = null;
   resetHelpSelection();
+  helpQuestionList.scrollTop = 0;
   for (const section of eventSheet) section.inert = true;
   helpScreen.hidden = false;
   helpTrigger.setAttribute('aria-expanded', 'true');
@@ -517,6 +545,7 @@ function closeHelp(returnToStep = true) {
 
   const finish = () => {
     helpMotion = null;
+    helpSectionMotion?.cancel();
     hideAnswer();
     helpScreen.hidden = true;
     helpScreen.inert = false;
@@ -542,8 +571,8 @@ function closeHelp(returnToStep = true) {
 
 helpTrigger.onclick = openHelp;
 byId('help-list').onclick = () => closeHelp();
-byId('help-tab-themes').onclick = () => showHelpSection('themes');
-byId('help-tab-mine').onclick = () => showHelpSection('mine');
+byId('help-tab-themes').onclick = () => showHelpSection('themes', null, {focusHeading: false});
+byId('help-tab-mine').onclick = () => showHelpSection('mine', null, {focusHeading: false});
 byId('help-all-themes').onclick = () => showHelpSection('themes');
 
 questionTrigger.onclick = openQuestionPanel;
@@ -558,6 +587,7 @@ eventReducedMotion.addEventListener('change', () => {
   questionMotion?.finish();
   helpMotion?.finish();
   answerMotion?.finish();
+  helpSectionMotion?.finish();
 });
 function repositionOpenQuestionPanel() {
   if (questionPanel.open) positionQuestionPanel();

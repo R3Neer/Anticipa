@@ -10,6 +10,26 @@
   background-image: var(--paper-grain);
 }
 
+.paper-segments {
+  display: grid;
+  grid-template-columns: repeat(var(--segment-count, 2), minmax(0, 1fr));
+  gap: 0.45rem;
+  padding: 0.3rem;
+  background: var(--surface-soft);
+  border-radius: 0.75rem;
+  box-shadow: var(--paper-inset-shadow);
+}
+.paper-segments > .action {
+  min-inline-size: 0;
+  min-block-size: var(--segment-height, var(--button-min-size));
+  padding-inline: 0.45rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.paper-segments > .action[aria-pressed='true']:enabled {
+  box-shadow: var(--paper-seated-shadow);
+}
+
 /* El triángulo conecta la selección con su panel. */
 .workspace:has(> .panel-pointer) {
   position: relative;

@@ -225,7 +225,7 @@ function renderCreateReview() {
     </div>
 
     <!-- Pestañas principales: Pasos (con aviso si algún paso requiere revisión IA) y Materiales -->
-    <div class="review-main-tabs" role="group" aria-label="Apartados de revisión">
+    <div class="paper-segments review-main-tabs" role="group" aria-label="Apartados de revisión">
       <button type="button" class="action" data-rev-tab="info" aria-pressed="${reviewMainTab === 'info'}">
         <span>Falta o se contradice</span>
         ${pendingInfo ? `<span class="notif-badge" title="Datos por resolver">${pendingInfo}</span>` : ''}

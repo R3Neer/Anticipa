@@ -1,12 +1,12 @@
 /* ================= LECTURA EN VOZ ALTA ================= */
 let currentSpeech = null;
 function stopSpeech(msg = '') {
-  if (currentSpeech && 'speechSynthesis' in window)
-    window.speechSynthesis.cancel();
-  setBtnLabel(byId('listen'), 'Audio');
-  setBtnLabel(byId('answer-audio'), 'Audio');
-  if (currentSpeech?.status) currentSpeech.status.textContent = msg;
+  const speech = currentSpeech;
   currentSpeech = null;
+  if (!speech) return;
+  window.speechSynthesis.cancel();
+  setBtnLabel(speech.button, 'Audio');
+  speech.status.textContent = msg;
 }
 
 function speak(text, button, status) {
@@ -22,11 +22,16 @@ function speak(text, button, status) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'es-ES';
   u.rate = 0.85;
-  currentSpeech = {button, status};
+  const speech = {button, status};
+  currentSpeech = speech;
   setBtnLabel(button, 'Detener');
   status.textContent = 'Leyendo...';
-  u.onend = () => stopSpeech('');
-  u.onerror = () => stopSpeech('No se pudo reproducir el audio.');
+  u.onend = () => {
+    if (currentSpeech === speech) stopSpeech();
+  };
+  u.onerror = () => {
+    if (currentSpeech === speech) stopSpeech('No se pudo reproducir el audio.');
+  };
   window.speechSynthesis.speak(u);
 }
 

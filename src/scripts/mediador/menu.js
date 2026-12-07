@@ -25,6 +25,7 @@ window.addEventListener('resize', updateModuleBubblePointer);
 
 function showModule(moduleId) {
   const previous = selectedModuleButton();
+  if (previous?.dataset.module === 'profile') stopSpeech();
   if (previous && previous.dataset.module !== moduleId) modulePanelPointer.move();
 
   document.querySelectorAll('[data-module]').forEach((button) => {

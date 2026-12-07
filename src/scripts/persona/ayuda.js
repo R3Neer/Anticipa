@@ -17,38 +17,43 @@ function formatAnswer(f) {
   const a = byId('adapted');
   a.replaceChildren();
   byId('answer-content').hidden = !['facil', 'audio'].includes(f);
+  const content = adaptedAnswer(f, activeTopic, f === 'image' ? placePhoto(activeTopic) : null);
+  if (content) a.append(content);
+}
 
-  if (f === 'visual') {
+function adaptedAnswer(format, topic, photo) {
+  if (format === 'visual') {
     const d = document.createElement('div');
     d.className = 'visual-answer';
     d.append(
-      slot(topicTerms[activeTopic.id] || 'preguntar'),
-      document.createTextNode(activeTopic.answer),
+      slot(topicTerms[topic.id] || 'preguntar'),
+      document.createTextNode(topic.answer),
     );
-    a.append(d);
-  } else if (f === 'image') {
-    const photo = placePhoto(activeTopic);
+    return d;
+  }
+  if (format === 'image') {
     const fig = document.createElement('figure');
     fig.className = 'image-answer';
     const img = document.createElement('img');
     img.src = photo.src;
     img.alt = photo.alt;
     const cap = document.createElement('figcaption');
-    cap.textContent = activeTopic.answer;
+    cap.textContent = topic.answer;
     const note = document.createElement('small');
     note.textContent = 'Foto: ' + photo.alt + '.';
     fig.append(img, cap, note);
-    a.append(fig);
-  } else if (f === 'steps') {
+    return fig;
+  }
+  if (format === 'steps') {
     const ol = document.createElement('ol');
-    activeTopic.answer.split(/(?<=[.!?])\s+/).forEach((line) => {
+    topic.answer.split(/(?<=[.!?])\s+/).forEach((line) => {
       const cleanLine = line.trim();
       if (!cleanLine) return;
       const li = document.createElement('li');
       li.textContent = cleanLine;
       ol.append(li);
     });
-    a.append(ol);
+    return ol;
   }
 }
 

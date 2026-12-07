@@ -113,10 +113,13 @@ function populateDISelector() {
   updateNotifications();
 }
 
+function participantTextSize(size) {
+  return size === 'muy-grande' ? '115%' : size === 'grande' ? '105%' : '';
+}
+
 function applyParticipantTextSize() {
   const size = currentSession?.role === 'di' ? activeDI.profile.textSize : null;
-  document.documentElement.style.fontSize =
-    size === 'muy-grande' ? '115%' : size === 'grande' ? '105%' : '';
+  document.documentElement.style.fontSize = participantTextSize(size);
 }
 
 function switchActiveDI(userId) {

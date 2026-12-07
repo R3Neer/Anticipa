@@ -219,13 +219,13 @@ function renderCreateReview() {
       <li aria-current="step">Revisión</li>
     </ol>
 
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
+    <div class="review-heading">
       <h3>Revisión · ${escapeHtml(draft.name || 'Nuevo evento')}</h3>
-      <span style="font-size:.88rem;color:var(--sub);"><strong>${escapeHtml(draft.date || 'Sin fecha')}</strong> · ${escapeHtml(draft.who || 'Sin acompañante')}</span>
+      <span class="review-event-meta"><strong>${escapeHtml(draft.date || 'Sin fecha')}</strong> · ${escapeHtml(draft.who || 'Sin acompañante')}</span>
     </div>
 
     <!-- Pestañas principales: Pasos (con aviso si algún paso requiere revisión IA) y Materiales -->
-    <div class="review-main-tabs" role="group" aria-label="Apartados de revisión" style="grid-template-columns: repeat(3, 1fr);">
+    <div class="review-main-tabs" role="group" aria-label="Apartados de revisión">
       <button type="button" class="action" data-rev-tab="info" aria-pressed="${reviewMainTab === 'info'}">
         <span>Falta o se contradice</span>
         ${pendingInfo ? `<span class="notif-badge" title="Datos por resolver">${pendingInfo}</span>` : ''}
@@ -249,7 +249,7 @@ function renderCreateReview() {
           .map((s, i) => {
             const needsDot = s.aiNeedsReview && !s.aiResolved;
             return `
-            <button type="button" class="action" data-rev-step="${i}" aria-pressed="${i === reviewSelectedStepIdx}" style="min-height:38px;padding:.35rem .7rem;">
+            <button type="button" class="action review-option-action" data-rev-step="${i}" aria-pressed="${i === reviewSelectedStepIdx}">
               <span>Paso ${i + 1}: ${escapeHtml(s.title || 'Sin título')}</span>
               ${needsDot ? `<span class="notif-badge" title="Este paso requiere revisión IA">!</span>` : ''}
             </button>
@@ -259,9 +259,9 @@ function renderCreateReview() {
       </div>
 
       <div class="review-compact-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="review-step-heading">
           <strong>Paso ${reviewSelectedStepIdx + 1} · ${escapeHtml(activeSt.type === 'transporte' ? 'Transporte' : 'Actividad')}</strong>
-          <span style="font-weight:750;color:var(--accent);">${escapeHtml(activeSt.start)} – ${escapeHtml(activeSt.end)}</span>
+          <span class="review-step-time">${escapeHtml(activeSt.start)} – ${escapeHtml(activeSt.end)}</span>
         </div>
         <p><strong>Título:</strong> ${escapeHtml(activeSt.title || '—')}</p>
         <p><strong>Lugar / Ruta:</strong> ${escapeHtml(activeSt.type === 'transporte' ? `${activeSt.origin || 'Origen'} → ${activeSt.dest || 'Destino'}` : activeSt.place || '—')}</p>
@@ -271,17 +271,17 @@ function renderCreateReview() {
             ? `
           <div class="step-ai-box" data-resolved="${String(activeSt.aiResolved)}">
             <strong>${activeSt.aiResolved ? '✓ Revisión IA aplicada en este paso (editable)' : '✦ Revisión IA sugerida para este paso'}</strong>
-            <label for="step-ai-input" style="margin-top:.15rem;">Sugerencia / detalle del paso</label>
-            <input id="step-ai-input" value="${escapeHtml(activeSt.aiNote)}" style="background:#fff;min-height:38px;">
-            <div class="actions" style="margin-top:.25rem;">
-              <button type="button" class="action primary" id="btn-apply-step-ai" style="min-height:36px;font-size:.88rem;">
+            <label for="step-ai-input" class="review-step-note-label">Sugerencia / detalle del paso</label>
+            <input id="step-ai-input" value="${escapeHtml(activeSt.aiNote)}" class="review-step-note">
+            <div class="actions review-note-actions">
+              <button type="button" class="action primary review-compact-action" id="btn-apply-step-ai">
                 ${activeSt.aiResolved ? 'Guardar cambio de este paso' : 'Aplicar sugerencia IA a este paso'}
               </button>
             </div>
           </div>
         `
             : `
-          <p style="font-size:.88rem;color:var(--sub);margin-top:.25rem;">Sin revisiones IA pendientes en este paso.</p>
+          <p class="review-note-empty">Sin revisiones IA pendientes en este paso.</p>
         `
         }
       </div>
@@ -293,7 +293,7 @@ function renderCreateReview() {
         ${allMaterials
           .map(
             (m, i) => `
-          <button type="button" class="action" data-rev-mat="${i}" aria-pressed="${i === reviewSelectedMatIdx}" style="min-height:38px;padding:.35rem .7rem;">
+          <button type="button" class="action review-option-action" data-rev-mat="${i}" aria-pressed="${i === reviewSelectedMatIdx}">
             ${m.type === 'Enlace web' ? '🔗' : '📄'} ${escapeHtml(m.title)}
           </button>
         `,
@@ -302,20 +302,20 @@ function renderCreateReview() {
       </div>
 
       <div class="review-compact-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;">
+        <div class="review-material-heading">
           <strong>${escapeHtml(activeMat.title)}</strong>
           <span class="type-pill" data-kind="${activeMat.type === 'Enlace web' ? 'link' : 'file'}">${escapeHtml(activeMat.type)}</span>
         </div>
         <p><strong>Dirección / Origen:</strong> ${escapeHtml(activeMat.ref)}</p>
         <p><strong>Detalle:</strong> ${escapeHtml(activeMat.extra || 'Sin notas adicionales.')}</p>
-        <div class="actions" style="margin-top:.35rem;">
-          <button type="button" class="action" id="rev-edit-mat-btn" style="min-height:36px;font-size:.88rem;">Editar materiales</button>
-          ${!activeMat.isCover ? `<button type="button" class="action" id="rev-del-active-mat" style="min-height:36px;font-size:.88rem;border-color:#c94a4a;color:#9e2a2b;">Quitar este material</button>` : ''}
+        <div class="actions review-material-actions">
+          <button type="button" class="action review-compact-action" id="rev-edit-mat-btn">Editar materiales</button>
+          ${!activeMat.isCover ? `<button type="button" class="action action-danger review-compact-action" id="rev-del-active-mat">Quitar este material</button>` : ''}
         </div>
       </div>
     </div>
 
-    <div class="actions" style="margin-top: auto;padding-top:.75rem;">
+    <div class="actions review-footer-actions">
       <button type="button" class="action" id="r-back">Anterior</button>
       <button type="button" class="action primary" id="r-confirm">${pendingInfo && draft.confirmWarned ? 'Confirmar igualmente' : 'Confirmar evento'}</button>
     </div>

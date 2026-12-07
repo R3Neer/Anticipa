@@ -123,7 +123,7 @@
 #module-content label {
   display: block;
   font-weight: 700;
-  margin-top: 0.45rem;
+  margin-top: var(--module-label-gap, 0.45rem);
   margin-bottom: 0.2rem;
 }
 .step-builder-card {
@@ -592,14 +592,6 @@ dialog::backdrop {
 }
 
 /* ---- Revisión: lo que falta o se contradice ---- */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
 .checks-intro {
   margin: 0.2rem 0 0.7rem;
   color: var(--sub);
@@ -722,4 +714,224 @@ dialog::backdrop {
 }
 .step-time-alert .action {
   min-height: 34px;
+}
+
+/* Eventos y ajustes */
+.module-description {
+  color: var(--sub);
+}
+.event-card-heading {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.5rem;
+}
+.event-card-btn .event-alert-label {
+  color: var(--event-alert-ink);
+  font-weight: 750;
+  margin-top: 0.35rem;
+}
+.adjust-event-scroll {
+  max-height: 25.5rem;
+}
+.adjust-step-actions {
+  margin-top: 0.55rem;
+}
+.adjust-event-form {
+  display: grid;
+  gap: 0.75rem;
+}
+.event-card-btn.event-card-alert,
+.event-card-btn.event-card-alert:hover {
+  border-color: var(--badge-bg);
+  background: var(--event-alert-bg);
+}
+
+/* Solicitud de acceso y alta de la persona */
+.add-di-form {
+  display: grid;
+  gap: 1.1rem;
+}
+.add-di-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+.add-di-actions {
+  margin-top: 0.5rem;
+}
+.add-di-status {
+  font-weight: 700;
+  color: var(--accent);
+}
+.standalone-add-di {
+  height: auto;
+  min-height: 34rem;
+}
+.access-request .access-request-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+}
+.access-request-options {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+.access-request .access-request-option {
+  font-size: 1.2rem;
+  font-weight: 700;
+  min-width: 64px;
+}
+
+/* Datos y materiales del evento */
+.create-steps-scroll {
+  max-height: 17.5rem;
+}
+.create-data-actions {
+  margin-top: 0.75rem;
+}
+.remove-step-action {
+  min-height: 34px;
+  padding: 0.2rem 0.55rem;
+}
+.create-material-scroll {
+  max-height: 24.5rem;
+}
+.cover-description {
+  font-size: 0.88rem;
+  color: var(--sub);
+  margin-bottom: 0.45rem;
+}
+.cover-preview {
+  margin-top: 0.35rem;
+  font-size: 0.88rem;
+  color: var(--accent);
+  font-weight: 650;
+}
+.material-title-label {
+  --module-label-gap: 0.25rem;
+}
+.browse-material-action {
+  min-height: 42px;
+}
+.material-file-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.84rem;
+  color: var(--sub);
+}
+.add-material-action {
+  margin-top: 0.55rem;
+}
+.material-list {
+  display: grid;
+  gap: 0.45rem;
+}
+.material-record {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+}
+.material-description {
+  min-width: 0;
+}
+.material-record-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.material-address {
+  color: var(--sub);
+  display: block;
+  margin-top: 0.2rem;
+  overflow-wrap: anywhere;
+}
+.material-note {
+  display: block;
+  margin-top: 0.15rem;
+}
+.remove-material-action {
+  min-height: 34px;
+  flex-shrink: 0;
+}
+
+/* Respuestas */
+.answer-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.85rem;
+}
+.answer-review-badge {
+  margin-left: 0.4rem;
+}
+.answer-label {
+  --module-label-gap: 0;
+}
+
+/* Revisión del evento */
+.review-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.review-event-meta {
+  font-size: 0.88rem;
+  color: var(--sub);
+}
+.action.review-option-action {
+  min-height: 38px;
+  padding: 0.35rem 0.7rem;
+}
+.review-step-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.review-step-time {
+  font-weight: 750;
+  color: var(--accent);
+}
+.review-step-note-label {
+  --module-label-gap: 0.15rem;
+}
+.review-step-note {
+  --field-min-height: 38px;
+}
+.review-note-actions {
+  margin-top: 0.25rem;
+}
+.review-note-empty {
+  font-size: 0.88rem;
+  color: var(--sub);
+  margin-top: 0.25rem;
+}
+.review-material-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.review-material-actions {
+  margin-top: 0.35rem;
+}
+.action.review-compact-action {
+  min-height: 36px;
+  font-size: 0.88rem;
+}
+.review-footer-actions {
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.material-actions,
+.save-answers-actions {
+  margin-top: 0.85rem;
 }

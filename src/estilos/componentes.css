@@ -1,0 +1,80 @@
+/* Superficies del área de trabajo */
+.rail,
+.panel {
+  background: var(--surface);
+  border: 2px solid var(--keyline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow4);
+}
+
+/* Indicador de pasos */
+.phase-list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  list-style: none;
+  flex-shrink: 0;
+}
+.phase-list li {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  text-align: center;
+  padding: 0.6rem 0.9rem;
+  font-weight: 650;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 50%,
+    calc(100% - 14px) 100%,
+    0 100%,
+    14px 50%
+  );
+}
+.phase-list li:first-child {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 50%,
+    calc(100% - 14px) 100%,
+    0 100%
+  );
+  border-radius: 0.6rem 0 0 0.6rem;
+}
+.phase-list li:last-child {
+  border-radius: 0 0.6rem 0.6rem 0;
+}
+.phase-list li[aria-current] {
+  background: var(--success-pill);
+  color: var(--ink);
+  font-weight: 800;
+}
+.phase-list small {
+  display: block;
+  font-weight: 400;
+  color: var(--sub);
+  font-size: 0.78rem;
+}
+
+/* GLOBO DE NOTIFICACIÓN (BADGE) */
+.notif-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding-inline: 0.3rem;
+  border-radius: 999px;
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+.change-count {
+  margin-inline-start: 0.35rem;
+  flex-shrink: 0;
+}

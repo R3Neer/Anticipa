@@ -82,8 +82,7 @@ function renderAccessRequests() {
       name.textContent = `${user.name} quiere entrar`;
 
       const hint = document.createElement('p');
-      hint.style.margin = '0.25rem 0 0';
-      hint.style.fontSize = '0.95rem';
+      hint.className = 'access-request-hint';
       hint.textContent = `Pídele a ${user.name} el número que aparece en su pantalla y púlsalo para confirmar:`;
       info.append(name, hint);
 
@@ -91,18 +90,12 @@ function renderAccessRequests() {
       const options = challenge?.options || [];
 
       const choicesWrap = document.createElement('div');
-      choicesWrap.style.display = 'flex';
-      choicesWrap.style.gap = '0.65rem';
-      choicesWrap.style.flexWrap = 'wrap';
-      choicesWrap.style.marginTop = '0.5rem';
+      choicesWrap.className = 'access-request-options';
 
       options.forEach((num) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'action primary';
-        btn.style.fontSize = '1.2rem';
-        btn.style.fontWeight = '700';
-        btn.style.minWidth = '64px';
+        btn.className = 'action primary access-request-option';
         btn.textContent = String(num);
         btn.setAttribute(
           'aria-label',

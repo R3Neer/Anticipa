@@ -8,9 +8,7 @@ function openStandaloneAddDI() {
   if (!standSection) {
     standSection = document.createElement('section');
     standSection.id = 'standalone-add-di-view';
-    standSection.className = 'panel';
-    standSection.style.height = 'auto';
-    standSection.style.minHeight = '34rem';
+    standSection.className = 'panel standalone-add-di';
     byId('tutor').append(standSection);
   }
   standSection.hidden = false;
@@ -25,16 +23,16 @@ function openStandaloneAddDI() {
         <h2>Crear cuenta nueva</h2>
         <button type="button" class="action" id="close-standalone-di">← Volver</button>
       </div>
-      <p style="color:var(--sub);">Escribe un nombre y elige cómo prefiere ver la información.</p>
+      <p class="module-description">Escribe un nombre y elige cómo prefiere ver la información.</p>
       
-      <form id="f-standalone-di" method="post" style="display:grid;gap:1.1rem;">
+      <form id="f-standalone-di" method="post" class="add-di-form">
         <div>
-          <label for="s-di-name" style="display:block;margin-bottom:.35rem;font-weight:600;">Nombre</label>
+          <label for="s-di-name" class="add-di-label">Nombre</label>
           <input id="s-di-name" name="username" autocomplete="username" required placeholder="Ejemplo: Javier">
         </div>
 
         <div>
-          <span id="s-fmt-label" style="display:block;margin-bottom:.35rem;font-weight:600;">¿Cómo prefiere las respuestas?</span>
+          <span id="s-fmt-label" class="add-di-label">¿Cómo prefiere las respuestas?</span>
           <div class="pill-toggle-group" role="group" aria-labelledby="s-fmt-label">
             <button type="button" class="action" data-s-fmt="facil" aria-pressed="true">Texto fácil</button>
             <button type="button" class="action" data-s-fmt="visual" aria-pressed="false">Pictogramas</button>
@@ -44,7 +42,7 @@ function openStandaloneAddDI() {
         </div>
 
         <div>
-          <span id="s-size-label" style="display:block;margin-bottom:.35rem;font-weight:600;">Tamaño de la letra</span>
+          <span id="s-size-label" class="add-di-label">Tamaño de la letra</span>
           <div class="pill-toggle-group" role="group" aria-labelledby="s-size-label">
             <button type="button" class="action" data-s-size="normal" aria-pressed="false">Normal</button>
             <button type="button" class="action" data-s-size="grande" aria-pressed="true">Grande</button>
@@ -52,11 +50,11 @@ function openStandaloneAddDI() {
           </div>
         </div>
 
-        <div class="actions" style="margin-top:.5rem;">
+        <div class="actions add-di-actions">
           <button type="submit" class="action primary">Guardar cuenta</button>
         </div>
       </form>
-      <p role="status" id="s-di-status" style="font-weight:700;color:var(--accent);"></p>
+      <p role="status" id="s-di-status" class="add-di-status"></p>
     </div>
   `;
 

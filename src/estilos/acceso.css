@@ -1,0 +1,170 @@
+/* ================= PANTALLAS DE LOGIN Y REGISTRO ================= */
+body:has(#auth-screen:not([hidden])) header.top {
+  display: none;
+}
+
+.auth-screen {
+  flex: 1;
+  min-height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.auth-card {
+  width: min(100%, 31rem);
+  background: var(--surface);
+  border: 2px solid var(--keyline);
+  border-radius: var(--radius);
+  padding: clamp(1.4rem, 3vw, 2.1rem);
+  box-shadow: var(--shadow4);
+}
+.auth-card h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin-bottom: 0.35rem;
+}
+.auth-card .sub {
+  color: var(--sub);
+  margin-bottom: 1.15rem;
+}
+.auth-form {
+  display: grid;
+  gap: 0.9rem;
+}
+.auth-form label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.action.auth-link {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  text-decoration: underline;
+}
+#tutor-auth-error:not(:empty),
+#tutor-auth-status:not(:empty) {
+  margin-bottom: 0.9rem;
+}
+#tutor-demo-mail {
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--small-radius);
+  background: var(--surface-soft);
+}
+#tutor-demo-mail summary {
+  cursor: pointer;
+}
+.waiting-box {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+}
+.waiting-box .action {
+  justify-self: start;
+}
+.login-error {
+  color: var(--auth-error-ink);
+}
+
+.auth-intro {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+.auth-intro > svg {
+  display: block;
+  margin: 0 auto 0.65rem;
+}
+.auth-intro h1 {
+  font-size: 1.85rem;
+  letter-spacing: -0.02em;
+}
+.auth-intro .sub {
+  margin: 0 auto;
+  max-width: 32ch;
+  font-size: 1.02rem;
+  color: var(--auth-muted-ink);
+  line-height: 1.45;
+}
+.auth-form label[for='di-username-input'] {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+#di-username-input {
+  font-size: 1.1rem;
+  padding: 0.85rem;
+}
+#form-login-di > .action.primary {
+  display: flex;
+  gap: 0.55rem;
+  font-size: 1.1rem;
+  padding: 0.9rem 1.2rem;
+  width: 100%;
+}
+#di-waiting-box {
+  text-align: center;
+}
+#waiting-title {
+  margin-bottom: 0.35rem;
+}
+#di-challenge-number {
+  display: inline-block;
+  min-width: 150px;
+  margin: 0.75rem auto 1rem;
+  padding: 0.65rem 1.5rem;
+  background: var(--auth-code-bg);
+  color: var(--auth-code-ink);
+  border: 3px solid var(--auth-code-ink);
+  border-radius: 18px;
+  font-size: 3.25rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.challenge-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: var(--auth-secondary-bg);
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.challenge-hint svg {
+  color: var(--auth-code-ink);
+}
+#btn-cancel-wait {
+  gap: 0.45rem;
+}
+.auth-tutor-entry {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--auth-divider);
+  text-align: center;
+}
+#tab-login-tutor {
+  gap: 0.5rem;
+  width: 100%;
+  background: var(--auth-secondary-bg);
+  color: var(--auth-secondary-ink);
+  border: 1px solid var(--auth-secondary-border);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.auth-back {
+  margin-bottom: 1rem;
+}
+#tab-login-di {
+  font-size: 0.85rem;
+  padding: 0.4rem 0.8rem;
+}

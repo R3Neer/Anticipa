@@ -14,8 +14,8 @@ function renderCreateData() {
       </div>
       <h3>Pasos (máximo 4 pasos iniciales)</h3>
       <div class="notice step-time-alert" id="steps-time-alert" role="status" hidden></div>
-      <div class="scroll-box" id="steps-container" style="max-height:17.5rem;"></div>
-      <div class="actions" style="margin-top: .75rem;">
+      <div class="scroll-box create-steps-scroll" id="steps-container"></div>
+      <div class="actions create-data-actions">
         <button type="button" class="action" id="add-step-btn">+ Añadir paso</button>
         <button type="submit" class="action primary">Siguiente: Material</button>
       </div>
@@ -30,7 +30,7 @@ function renderCreateData() {
       <div class="step-builder-card">
         <div class="step-builder-head">
           <strong>Paso ${idx + 1}</strong>
-          ${draft.steps.length > 1 ? `<button type="button" class="action" data-del-step="${idx}" style="min-height:34px;padding:.2rem .55rem;">Quitar</button>` : ''}
+          ${draft.steps.length > 1 ? `<button type="button" class="action remove-step-action" data-del-step="${idx}">Quitar</button>` : ''}
         </div>
         <div class="form-grid">
           <div>
@@ -256,10 +256,10 @@ function renderCreateMaterial() {
       <li aria-current="step">Material</li>
       <li>Revisión</li>
     </ol>
-    <div class="scroll-box" style="max-height: 24.5rem;">
+    <div class="scroll-box create-material-scroll">
       <div class="step-builder-card">
         <h3>Imagen o pictograma principal del evento</h3>
-        <p style="font-size:.88rem;color:var(--sub);margin-bottom:.45rem;">Esta imagen aparecerá en la tarjeta del evento para que la persona lo identifique rápido.</p>
+        <p class="cover-description">Esta imagen aparecerá en la tarjeta del evento para que la persona lo identifique rápido.</p>
         <div class="form-grid">
           <div>
             <label for="m-cover-file">Subir imagen / pictograma (PNG, JPG)</label>
@@ -270,24 +270,24 @@ function renderCreateMaterial() {
             <input id="m-cover-term" value="${escapeHtml(draft.coverTerm)}" placeholder="Ej.: museo, piscina, excursión...">
           </div>
         </div>
-        <div id="m-cover-preview" style="margin-top:.35rem;font-size:.88rem;color:var(--accent);font-weight:650;">
+        <div id="m-cover-preview" class="cover-preview">
           ${draft.coverImg ? '✓ Imagen personalizada cargada' : ''}
         </div>
       </div>
 
       <div class="step-builder-card">
         <h3>Añade material adicional</h3>
-        <label for="m-title" style="margin-top:.25rem;">Título del recurso</label>
+        <label for="m-title" class="material-title-label">Título del recurso</label>
         <input id="m-title" placeholder="Ej.: Circular de la excursión o Mapa del museo">
 
         <label for="m-unified-ref">Archivo, ruta de tu ordenador o enlace web</label>
         <div class="unified-dropzone" id="m-dropzone">
           <div class="dropzone-top">
             <input type="text" id="m-unified-ref" placeholder="Arrastra un archivo aquí, pega una URL (https://...) o ruta (C:\... /Users/...)">
-            <button type="button" class="action" id="m-browse-btn" style="min-height:42px;">Examinar archivo</button>
+            <button type="button" class="action browse-material-action" id="m-browse-btn">Examinar archivo</button>
             <input type="file" id="m-hidden-file" hidden>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:.84rem;color:var(--sub);">
+          <div class="material-file-info">
             <span>Puedes soltar el archivo directamente en este recuadro.</span>
             <span id="m-detected-badge" class="type-pill" hidden></span>
           </div>
@@ -295,12 +295,12 @@ function renderCreateMaterial() {
 
         <label for="m-extra">Información adicional para el análisis de IA</label>
         <textarea id="m-extra" rows="2" placeholder="Contexto sobre horarios, comida o normas..."></textarea>
-        <button type="button" class="action" id="m-add-btn" style="margin-top:.55rem;">+ Añadir material</button>
+        <button type="button" class="action add-material-action" id="m-add-btn">+ Añadir material</button>
       </div>
 
-      <div id="m-list" style="display:grid; gap:.45rem;"></div>
+      <div id="m-list" class="material-list"></div>
     </div>
-    <div class="actions" style="margin-top: .85rem;">
+    <div class="actions material-actions">
       <button type="button" class="action" id="m-back">Anterior</button>
       <button type="button" class="action primary" id="m-next">Siguiente: Revisión</button>
     </div>
@@ -392,16 +392,16 @@ function renderCreateMaterial() {
     byId('m-list').innerHTML = draft.materials
       .map(
         (m, i) => `
-      <div class="record" style="display:flex;justify-content:space-between;align-items:center;gap:.65rem;">
-        <div style="min-width:0;">
-          <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;">
+      <div class="record material-record">
+        <div class="material-description">
+          <div class="material-record-title">
             <strong>${escapeHtml(m.title)}</strong>
             <span class="type-pill" data-kind="${m.type === 'Enlace web' ? 'link' : 'file'}">${m.type === 'Enlace web' ? '🔗 Enlace web' : '📄 Archivo'}</span>
           </div>
-          <small style="color:var(--sub);display:block;margin-top:.2rem;overflow-wrap:anywhere;">Dirección: ${escapeHtml(m.ref)}</small>
-          ${m.extra ? `<small style="display:block;margin-top:.15rem;">Nota IA: ${escapeHtml(m.extra)}</small>` : ''}
+          <small class="material-address">Dirección: ${escapeHtml(m.ref)}</small>
+          ${m.extra ? `<small class="material-note">Nota IA: ${escapeHtml(m.extra)}</small>` : ''}
         </div>
-        <button type="button" class="action" data-rm-mat="${i}" style="min-height:34px;flex-shrink:0;">Quitar</button>
+        <button type="button" class="action remove-material-action" data-rm-mat="${i}">Quitar</button>
       </div>
     `,
       )

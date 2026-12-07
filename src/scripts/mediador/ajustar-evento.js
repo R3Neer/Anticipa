@@ -2,20 +2,20 @@
 function renderAdjustEvents() {
   const activeEvents = activeDI.events.filter((e) => e.kind === 'pendientes');
   moduleContent.innerHTML = `
-    <p style="color:var(--sub);">Selecciona un evento activo para modificar sus pasos o resolver las incidencias del plan.</p>
+    <p class="module-description">Selecciona un evento activo para modificar sus pasos o resolver las incidencias del plan.</p>
     <div class="active-events-grid">
       ${activeEvents
         .map((ev) => {
           const alert = eventAlerts.get(`${activeDI.id}:${ev.id}`);
           const hasPendingAlert = alert && !alert.resolved;
           return `
-          <button type="button" class="event-card-btn" data-adj-ev="${ev.id}" style="${hasPendingAlert ? 'border-color:#d9383a;background:#fff8f8;' : ''}">
-            <div style="width:100%;display:flex;justify-content:space-between;align-items:start;gap:.5rem;">
+          <button type="button" class="event-card-btn${hasPendingAlert ? ' event-card-alert' : ''}" data-adj-ev="${ev.id}">
+            <div class="event-card-heading">
               <strong>${escapeHtml(ev.name)}</strong>
               ${hasPendingAlert ? `<span class="notif-badge" title="Incidencia detectada">!</span>` : ''}
             </div>
             <span>${escapeHtml(ev.date)} · ${ev.steps.length} pasos</span>
-            ${hasPendingAlert ? `<small style="color:#b82e2e;font-weight:750;margin-top:.35rem;">⚠ ${escapeHtml(alert.title)}</small>` : ''}
+            ${hasPendingAlert ? `<small class="event-alert-label">⚠ ${escapeHtml(alert.title)}</small>` : ''}
           </button>
         `;
         })
@@ -45,14 +45,14 @@ function renderAdjustDetail(ev, selectedIndex) {
 
     ${adjustEventSections('data')}
 
-    <div class="scroll-box" style="max-height: 25.5rem;">
+    <div class="scroll-box adjust-event-scroll">
       ${
         hasPendingAlert
           ? `
         <div class="notice" id="adj-alert-box">
           <strong>⚠ Notificación: ${escapeHtml(alert.title)}</strong>
           <p>${escapeHtml(alert.detail)}</p>
-          <div class="actions" style="margin-top:.55rem;">
+          <div class="actions adjust-step-actions">
             <button type="button" class="action primary" id="btn-apply-alert">Aplicar ajuste sugerido (${escapeHtml(alert.suggestedTime)})</button>
           </div>
         </div>
@@ -67,7 +67,7 @@ function renderAdjustDetail(ev, selectedIndex) {
             : ''
       }
 
-      <form id="f-adjust-event" novalidate style="display:grid;gap:.75rem;">
+      <form id="f-adjust-event" novalidate class="adjust-event-form">
         <div>
           <label for="adj-step-select">Paso a modificar</label>
           <select id="adj-step-select">

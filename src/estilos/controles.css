@@ -1,0 +1,105 @@
+/* BOTONES Y ENTRADAS */
+.action,
+.entry,
+summary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-min-size);
+  min-width: var(--button-min-size);
+  padding: 0.5rem 0.85rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.96rem;
+  line-height: 1.2;
+  text-align: center;
+  font-weight: 650;
+  border: 1px solid var(--keyline);
+  border-radius: var(--small-radius);
+  box-shadow: var(--button-shadow);
+  cursor: pointer;
+}
+.action:not(:disabled):not([aria-disabled='true']):hover,
+.entry:hover,
+summary:hover {
+  background: var(--selected);
+}
+
+.action.primary {
+  background: var(--accent);
+  color: var(--text-button);
+  border-color: var(--accent);
+  box-shadow: var(--primary-button-shadow);
+}
+.action.primary:not(:disabled):not([aria-disabled='true']):hover {
+  background: var(--accent-hover);
+  color: var(--text-button);
+}
+.action:active,
+.entry:active {
+  transform: translateY(1px);
+}
+.action:disabled,
+.action[aria-disabled='true'] {
+  background: var(--surface-soft);
+  color: var(--sub);
+  cursor: default;
+  box-shadow: none;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.action.action-danger {
+  border-color: var(--danger-border);
+  color: var(--danger-ink);
+}
+
+/* Campos */
+textarea,
+input:not([type='radio']):not([type='checkbox']),
+select {
+  width: 100%;
+  max-width: 100%;
+  min-height: var(--field-min-height);
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--keyline);
+  border-radius: var(--small-radius);
+  background: var(--field-surface);
+  color: var(--ink);
+}
+
+/* ---- Errores de formulario ---- */
+.field-error {
+  margin: 0.25rem 0 0;
+  color: var(--field-error-ink);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.field-error::before {
+  content: '⚠ ';
+}
+[aria-invalid='true'] {
+  border-color: var(--field-error-border) !important;
+  box-shadow: var(--field-error-shadow);
+}
+.form-error-summary {
+  margin: 0 0 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--small-radius);
+  background: var(--form-error-bg);
+  color: var(--form-error-ink);
+  font-weight: 700;
+}
+.field-hint {
+  margin: 0.25rem 0 0;
+  color: var(--warning-ink);
+  font-size: 0.88rem;
+}
+.undo-btn {
+  min-height: 34px;
+  margin-left: 0.4rem;
+}

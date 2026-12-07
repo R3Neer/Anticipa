@@ -12,7 +12,7 @@ function renderAnswersEvents() {
           ).length;
           return `
           <button type="button" class="event-card-btn" data-ans-ev="${ev.id}">
-            <div style="width:100%;display:flex;justify-content:space-between;align-items:start;gap:.5rem;">
+            <div class="event-card-heading">
               <strong>${escapeHtml(ev.name)}</strong>
               ${unreviewed ? `<span class="notif-badge" title="Consultas pendientes de revisión">${unreviewed}</span>` : ''}
             </div>
@@ -36,7 +36,7 @@ function renderAnswersDetail(ev) {
     ([, r]) => r.diId === activeDI.id && r.eventId === ev.id,
   );
   moduleContent.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;">
+    <div class="answer-panel-heading">
       <h3>${escapeHtml(ev.name)}</h3>
       <button type="button" class="action" id="ans-back">Volver</button>
     </div>
@@ -47,11 +47,11 @@ function renderAnswersDetail(ev) {
               .map(
                 ([key, r], idx) => `
         <article class="record">
-          <p><strong>Pregunta:</strong> ${escapeHtml(r.title)} <small>(Paso ${r.step})</small> ${!r.reviewed ? `<span class="notif-badge" style="margin-left:.4rem;">Por revisar</span>` : ''}</p>
+          <p><strong>Pregunta:</strong> ${escapeHtml(r.title)} <small>(Paso ${r.step})</small> ${!r.reviewed ? `<span class="notif-badge answer-review-badge">Por revisar</span>` : ''}</p>
           ${r.flagged ? `<p class="answer-flag" data-kind="flag">⚑ ${escapeHtml(activeDI.name)} avisa de que esta respuesta puede estar mal.</p>` : ''}
           ${r.unknown && !corrections.has(key) ? `<p class="answer-flag" data-kind="unknown">? El sistema no encontró la respuesta en el material. Escríbela tú.</p>` : ''}
           <div class="answer-edit-box">
-            <label for="ans-ta-${idx}" style="margin-top:0;">Respuesta:</label>
+            <label for="ans-ta-${idx}" class="answer-label">Respuesta:</label>
             <textarea id="ans-ta-${idx}" data-ans-key="${escapeHtml(key)}" rows="2">${escapeHtml(r.answer)}</textarea>
           </div>
         </article>
@@ -61,7 +61,7 @@ function renderAnswersDetail(ev) {
           : '<p>Aún no se han hecho consultas en este evento.</p>'
       }
     </div>
-    ${evRecords.length ? `<div class="actions" style="margin-top:.85rem;"><button type="button" class="action primary" id="ans-save-all">Guardar cambios</button></div>` : ''}
+    ${evRecords.length ? `<div class="actions save-answers-actions"><button type="button" class="action primary" id="ans-save-all">Guardar cambios</button></div>` : ''}
   `;
   byId('ans-back').onclick = renderAnswersEvents;
   // Aviso de Lectura Fácil mientras se escribe (no impide guardar).

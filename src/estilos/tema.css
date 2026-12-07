@@ -45,6 +45,8 @@
   --paper-cut: #dfd4c6;
   --paper-cut-shadow: #53404e;
   --picto-shadow: 0 2px 4px rgb(52 37 59 / 18%);
+  --paper-sheet-shadow: 0 1px 3px rgb(52 37 59 / 10%), 0 5px 12px -6px rgb(52 37 59 / 21%);
+  --paper-seated-shadow: inset 0 1px 3px rgb(52 37 59 / 15%);
   --paper-inset-shadow: inset 0 1px 3px rgb(52 37 59 / 13%);
   --choice-hover-shadow: 0 1px 3px rgb(52 37 59 / 16%);
   --phase-shadow-raised: drop-shadow(0 3px 3px rgb(52 37 59 / 20%));

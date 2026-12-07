@@ -143,6 +143,25 @@ const profileSettings = {
   },
 };
 
+const profileExamples = [
+  {
+    id: 'arrival',
+    topic: 'place',
+    question: '¿Qué hago si llego antes que mi grupo?',
+    brief: 'Espera a Laura en los bancos de la entrada de la biblioteca. Entraréis juntos.',
+    detail: 'Los bancos están junto a la puerta principal. Si llueve, espera bajo el techo de la entrada.',
+    photo: {src: 'img/fotos/biblioteca.svg', alt: 'la biblioteca'},
+  },
+  {
+    id: 'reading',
+    topic: 'what',
+    question: '¿Qué hacemos en la sala de lectura?',
+    brief: 'Laura leerá un cuento. Luego podrás elegir un libro para mirar.',
+    detail: 'Nos sentaremos alrededor de la mesa grande. Si quieres que te ayuden a elegir, puedes pedirle ayuda a Laura.',
+    photo: {src: 'img/fotos/sala.svg', alt: 'la sala de lectura'},
+  },
+];
+
 function profileChoices(field) {
   const {label, options} = profileSettings[field];
   return `
@@ -178,23 +197,29 @@ function renderProfileSettings() {
       </div>
 
       <section class="panel profile-preview" aria-labelledby="profile-preview-heading">
-        <h3 id="profile-preview-heading">Vista previa</h3>
-        <div class="profile-sample" id="profile-sample">
-          <article class="activity profile-step" aria-labelledby="profile-example-step">
-            <div class="profile-step-heading">
-              <div id="profile-step-picto"></div>
-              <h4 id="profile-example-step">Llegamos a la biblioteca</h4>
-            </div>
-            <dl class="facts">
-              <div><dt>Cuándo</dt><dd>A las 10:00.</dd></div>
-              <div><dt>Dónde</dt><dd>En la entrada de la biblioteca.</dd></div>
-            </dl>
-          </article>
-          <div class="profile-answer">
-            <h4>¿Dónde nos encontramos?</h4>
-            <div id="profile-example-answer"></div>
-            <button type="button" class="action" id="profile-preview-audio" hidden>Audio</button>
-            <p class="status" id="profile-audio-status" role="status"></p>
+        <div class="profile-preview-content">
+          <h3 id="profile-preview-heading">Vista previa</h3>
+          <div class="profile-sample" id="profile-sample">
+            <article class="activity profile-step" aria-labelledby="profile-example-step">
+              <div class="profile-step-heading">
+                <div id="profile-step-picto"></div>
+                <h4 id="profile-example-step">Llegamos a la biblioteca</h4>
+              </div>
+              <dl class="facts">
+                <div><dt>Cuándo</dt><dd>El jueves a las <strong>10:00</strong>, después del desayuno.</dd></div>
+                <div><dt>Dónde</dt><dd>En la entrada de la biblioteca, al lado de los bancos.</dd></div>
+                <div><dt>Con quién</dt><dd>Con Laura y tu grupo de clase.</dd></div>
+              </dl>
+            </article>
+            ${profileExamples.map(({id, question}) => `
+              <article class="profile-answer" aria-labelledby="profile-question-${id}">
+                <h4 id="profile-question-${id}">${question}</h4>
+                <div id="profile-answer-${id}"></div>
+                <button type="button" class="action" id="profile-audio-${id}"
+                  aria-labelledby="profile-audio-${id} profile-question-${id}" hidden>Audio</button>
+                <p class="status" id="profile-audio-status-${id}" role="status"></p>
+              </article>
+            `).join('')}
           </div>
         </div>
       </section>
@@ -224,18 +249,14 @@ function renderProfilePreview() {
   sample.style.fontSize = participantTextSize(textSize);
   byId('profile-step-picto').hidden = visual === 'no';
 
-  const brief = 'Nos encontramos en la entrada de la biblioteca.';
-  const answer = detail === 'amplio'
-    ? brief + ' Espera junto a la puerta hasta que llegue tu grupo. Entraréis juntos.'
-    : brief;
-  const adapted = adaptedAnswer(format, {id: 'place', answer}, {
-    src: 'img/fotos/biblioteca.svg',
-    alt: 'la biblioteca',
-  });
-  const answerBox = byId('profile-example-answer');
-  answerBox.replaceChildren(adapted || answer);
+  for (const example of profileExamples) {
+    const {id, topic, brief, photo} = example;
+    const answer = detail === 'amplio' ? brief + ' ' + example.detail : brief;
+    const adapted = adaptedAnswer(format, {id: topic, answer}, photo);
+    byId('profile-answer-' + id).replaceChildren(adapted || answer);
 
-  const audio = byId('profile-preview-audio');
-  audio.hidden = format !== 'audio';
-  audio.onclick = () => speak(answer, audio, byId('profile-audio-status'));
+    const audio = byId('profile-audio-' + id);
+    audio.hidden = format !== 'audio';
+    audio.onclick = () => speak(answer, audio, byId('profile-audio-status-' + id));
+  }
 }

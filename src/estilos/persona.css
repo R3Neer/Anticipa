@@ -136,7 +136,7 @@
   box-shadow: none;
   translate: 0 1px;
 }
-.arc-station[aria-current]::before {
+.sky-arc:not([data-weather-travelling]) .arc-station[aria-current]::before {
   content: none;
 }
 @media (hover: hover) {
@@ -145,9 +145,32 @@
     translate: 0 0.5px;
   }
 }
-.arc-station svg {
+.arc-weather {
+  position: absolute;
+  top: var(--arc-y);
+  left: var(--arc-x);
+  z-index: 3;
+  display: grid;
+  place-items: center;
   inline-size: 1.9rem;
   block-size: 1.9rem;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.arc-weather svg {
+  grid-area: 1 / 1;
+  inline-size: 100%;
+  block-size: 100%;
+  scale: var(--weather-scale, 1);
+}
+.arc-weather::after {
+  content: '';
+  grid-area: 1 / 1;
+  inline-size: 0.38rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: calc(1 - var(--weather-scale, 1));
 }
 #arc-stations .change-count {
   position: absolute;

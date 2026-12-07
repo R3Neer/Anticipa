@@ -219,7 +219,6 @@ a {
   background: var(--account-bg);
   border-radius: var(--radius);
   box-shadow: var(--shadow16);
-  transform-origin: calc(100% - var(--account-anchor, 2rem)) top;
 }
 .account-card::before {
   content: '';

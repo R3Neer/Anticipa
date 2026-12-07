@@ -1,6 +1,9 @@
 const panelPointerVertical = matchMedia('(max-width: 46rem)');
 const panelPointerReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const openPanelClip = 'inset(-2rem round 0.95rem)';
+const openPaper = 'var(--paper-open-clip)';
+const paperRolledLeft = 'var(--paper-rolled-left)';
+const paperRolledUp = 'var(--paper-rolled-up)';
+const panelRollDuration = 300;
 
 function createPanelPointer(pointer, panel, selectedButton) {
   let transition;
@@ -36,38 +39,29 @@ function createPanelPointer(pointer, panel, selectedButton) {
     if (transition?.render) cancel();
   }
 
-  function foldedPanelClip() {
-    const lip = 'calc(100% - 0.5rem)';
-    if (panelPointerVertical.matches) {
-      const center = pointer.offsetLeft + pointer.offsetWidth / 2;
-      return `inset(0 calc(100% - ${center + 14}px) ${lip} ${center - 14}px round 0.65rem)`;
-    }
-
-    const center = parseFloat(getComputedStyle(pointer).top);
-    return `inset(${center - 14}px ${lip} calc(100% - ${center + 14}px) 0 round 0.65rem)`;
-  }
-
   function pieces(list, panelChanges) {
     const parts = [];
     if (panelChanges) {
       parts.push({
         element: panel,
-        closed: {clipPath: foldedPanelClip(), opacity: 0.15},
-        open: {clipPath: openPanelClip, opacity: 1},
+        closed: {clipPath: paperRolledLeft},
+        open: {clipPath: openPaper},
       }, {
         element: pointer,
-        closed: {scale: panelPointerVertical.matches ? '1 0' : '0 1'},
-        open: {scale: '1'},
+        closed: {translate: panelPointerVertical.matches ? '0 -2.25rem' : '-2.25rem 0', opacity: 0},
+        open: {translate: '0px', opacity: 1},
+        hold: 0.78,
+        settle: [{translate: '0px', opacity: 1, offset: 0.22}],
       });
     }
     if (list) {
       parts.push({
         element: list,
-        closed: {scale: '1 0.04', opacity: 0.15},
-        open: {scale: '1', opacity: 1, translate: '0px'},
+        closed: {clipPath: paperRolledUp, translate: '0px'},
+        open: {clipPath: openPaper, translate: '0px'},
         settle: [
-          {scale: '1 1.015', opacity: 1, translate: '0px 2px', offset: 0.78},
-          {scale: '1 0.997', opacity: 1, translate: '0px -1px', offset: 0.91},
+          {clipPath: openPaper, translate: '0px 2px', offset: 0.78},
+          {clipPath: openPaper, translate: '0px -1px', offset: 0.91},
         ],
       });
     }
@@ -83,22 +77,23 @@ function createPanelPointer(pointer, panel, selectedButton) {
     }
 
     // Conserva la pose visible si hay una selección nueva durante el pliegue.
-    const outgoing = pieces(list, panelChanges).map(({element, open, closed}) => {
+    const outgoing = pieces(list, panelChanges).map(({element, open, closed, hold}) => {
       const style = getComputedStyle(element);
       const current = Object.fromEntries(
         Object.entries(open).map(([property, value]) => [
           property, style[property] === 'none' ? value : style[property],
         ]),
       );
-      return {element, current, closed};
+      const keyframes = hold ? [current, {...current, offset: hold}, closed] : [current, closed];
+      return {element, keyframes};
     });
     clearAnimations();
 
     const folding = {
       render,
-      animations: outgoing.map(({element, current, closed}) =>
-        element.animate([current, closed], {
-          duration: 210, easing: 'ease-in', fill: 'both',
+      animations: outgoing.map(({element, keyframes}) =>
+        element.animate(keyframes, {
+          duration: panelRollDuration, easing: 'ease-in', fill: 'both',
         }),
       ),
     };
@@ -114,7 +109,7 @@ function createPanelPointer(pointer, panel, selectedButton) {
     const unfolding = {
       animations: pieces(list, panelChanges).map(({element, closed, open, settle = []}) =>
         element.animate([closed, ...settle, open], {
-          duration: 350, easing: 'cubic-bezier(0.2, 0.75, 0.3, 1)',
+          duration: panelRollDuration, easing: 'ease-out',
         }),
       ),
     };

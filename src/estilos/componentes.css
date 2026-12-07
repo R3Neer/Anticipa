@@ -14,6 +14,10 @@
 .workspace:has(> .panel-pointer) {
   position: relative;
 }
+.workspace:has(> .panel-pointer) > :is(.rail, .module-navigation) {
+  position: relative;
+  z-index: 4;
+}
 .panel-pointer {
   position: absolute;
   grid-area: 1 / 2 / 2 / 3;

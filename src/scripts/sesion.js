@@ -4,44 +4,45 @@ const accountToggle = byId('account-toggle');
 const accountReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let accountMotion;
 
+function hideAccountCard() {
+  accountCard.hidden = true;
+  const btn = byId('logout-btn');
+  if (btn?.dataset.confirm === 'true') {
+    btn.dataset.confirm = 'false';
+    btn.textContent = 'Cerrar sesión';
+    byId('logout-note')?.remove();
+  }
+}
+
 function setAccount(open) {
   const wasOpen = accountToggle.getAttribute('aria-expanded') === 'true';
   if (wasOpen === open) return;
 
-  const hidden = {transform: 'translateY(-0.45rem) scaleY(0.9)', opacity: 0};
-  const visible = {transform: 'none', opacity: 1};
-  const current = accountMotion ? getComputedStyle(accountCard) : null;
-  const start = current
-    ? {transform: current.transform, opacity: current.opacity}
-    : open ? hidden : visible;
+  const start = accountMotion
+    ? getComputedStyle(accountCard).clipPath
+    : open ? paperRolledUp : openPaper;
   accountMotion?.cancel();
   accountMotion = undefined;
   accountCard.inert = !open;
   accountToggle.setAttribute('aria-expanded', String(open));
-  if (!open) {
-    // Al cerrar el menú se cancela la confirmación de salida pendiente.
-    const btn = byId('logout-btn');
-    if (btn?.dataset.confirm === 'true') {
-      btn.dataset.confirm = 'false';
-      btn.textContent = 'Cerrar sesión';
-      byId('logout-note')?.remove();
-    }
-  }
   if (open) accountCard.style.setProperty('--account-anchor', accountToggle.offsetWidth / 2 + 'px');
   if (accountReducedMotion.matches) {
-    accountCard.hidden = !open;
+    if (open) accountCard.hidden = false;
+    else hideAccountCard();
     return;
   }
   if (open) accountCard.hidden = false;
-  const animation = accountCard.animate([start, open ? visible : hidden], {
-    duration: open ? 195 : 160,
+  const animation = accountCard.animate([
+    {clipPath: start}, {clipPath: open ? openPaper : paperRolledUp},
+  ], {
+    duration: 220,
     easing: open ? 'ease-out' : 'ease-in',
     fill: 'both',
   });
   accountMotion = animation;
   animation.finished.then(() => {
     if (accountMotion !== animation) return;
-    accountCard.hidden = !open;
+    if (!open) hideAccountCard();
     accountMotion = undefined;
     animation.cancel();
   }, () => {});

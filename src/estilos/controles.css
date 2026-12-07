@@ -171,19 +171,19 @@ select {
       transition: rotate var(--picker-duration) ease;
     }
     select:not([multiple])::picker(select) {
-      --picker-rolled: inset(-0.2rem -0.75rem calc(100% - 0.35rem) round 0.35rem);
-      clip-path: var(--picker-rolled);
+      clip-path: var(--paper-rolled-up);
       transition:
-        clip-path var(--picker-duration) ease,
+        clip-path var(--picker-duration) ease-in,
         display var(--picker-duration) allow-discrete,
         overlay var(--picker-duration) allow-discrete;
     }
     select:not([multiple]):open::picker(select) {
-      clip-path: inset(-1rem round 0.35rem);
+      clip-path: var(--paper-open-clip);
+      transition-timing-function: ease-out;
     }
     @starting-style {
       select:not([multiple]):open::picker(select) {
-        clip-path: var(--picker-rolled);
+        clip-path: var(--paper-rolled-up);
       }
     }
   }

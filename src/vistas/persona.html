@@ -64,34 +64,12 @@
                 >Excursión al Museo del Prado</h2
               >
               <button class="action" id="past-plan-toggle" type="button" hidden>Ver cambios</button>
-              <button class="action" id="overview" type="button"
-                ><svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
-                  <line x1="8" y1="6" x2="21" y2="6"></line>
-                  <line x1="8" y1="12" x2="21" y2="12"></line>
-                  <line x1="8" y1="18" x2="21" y2="18"></line>
-                  <circle
-                    cx="4"
-                    cy="6"
-                    r="1.5"
-                    fill="currentColor"
-                    stroke="none"
-                  ></circle>
-                  <circle
-                    cx="4"
-                    cy="12"
-                    r="1.5"
-                    fill="currentColor"
-                    stroke="none"
-                  ></circle>
-                  <circle
-                    cx="4"
-                    cy="18"
-                    r="1.5"
-                    fill="currentColor"
-                    stroke="none"
-                  ></circle></svg
-                ><span>Ver todo el plan</span></button
-              >
+              <button class="action" id="overview" type="button" popovertarget="plan-menu">
+                Ver todo el plan <span class="plan-chevron" aria-hidden="true">▾</span>
+              </button>
+              <nav class="plan-menu" id="plan-menu" popover aria-label="Todo el plan">
+                <ol id="plan-list"></ol>
+              </nav>
             </div>
 
             <div
@@ -186,7 +164,7 @@
                         <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg
                       ><span class="btn-label">Audio</span></button
                     >
-                    <button class="action" id="help-open" type="button"
+                    <button class="action" id="help-open" type="button" aria-controls="help-screen" aria-expanded="false"
                       ><svg
                         class="btn-svg"
                         viewBox="0 0 24 24"
@@ -302,10 +280,12 @@
                   <polyline points="12 5 19 12 12 19"></polyline></svg
               ></button>
             </footer>
+            <div class="event-help-layer">
+              <template id="vista-ayuda"></template>
+            </div>
           </section>
         </div>
 
-        <template id="vista-ayuda"></template>
       </section>
     </template>
   </body>

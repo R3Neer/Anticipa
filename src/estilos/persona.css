@@ -19,6 +19,74 @@
   font-size: clamp(1.15rem, 2.2vw, 1.45rem);
   line-height: 1.2;
 }
+.plan-chevron {
+  display: inline-block;
+}
+#overview:has(+ :popover-open) .plan-chevron {
+  rotate: 180deg;
+}
+.plan-menu {
+  position: fixed;
+  inset: var(--plan-top) auto auto var(--plan-left);
+  inline-size: var(--plan-width);
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--small-radius);
+  box-shadow: var(--tile-shadow);
+}
+.plan-menu::before {
+  content: '';
+  position: absolute;
+  inset: auto auto calc(100% - 1px) var(--plan-arrow);
+  inline-size: 1.05rem;
+  block-size: 0.65rem;
+  background: inherit;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  translate: -50% 0;
+}
+#plan-list {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  max-block-size: var(--plan-height);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.7rem;
+}
+#plan-list button {
+  inline-size: 100%;
+  justify-content: start;
+  text-align: start;
+}
+#plan-list button[aria-current] {
+  background: var(--selected);
+  box-shadow: var(--paper-inset-shadow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plan-chevron {
+    transition: rotate var(--control-motion);
+  }
+  .plan-menu {
+    clip-path: var(--paper-rolled-up);
+    transition:
+      clip-path var(--control-motion),
+      display var(--control-motion) allow-discrete,
+      overlay var(--control-motion) allow-discrete;
+  }
+  .plan-menu:popover-open {
+    clip-path: var(--paper-open-clip);
+  }
+  @starting-style {
+    .plan-menu:popover-open {
+      clip-path: var(--paper-rolled-up);
+    }
+  }
+}
+
 .guided-body {
   flex: 1;
   display: flex;

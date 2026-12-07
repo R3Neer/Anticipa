@@ -62,8 +62,7 @@ byId('brand-escape-hatch').onclick = () => {
   eventPanelPointer.cancel();
   setAccount(false);
   stopSpeech();
-  const planDlg = byId('plan-dialog');
-  if (planDlg && planDlg.open) planDlg.close();
+  closePlanMenu();
 
   if (!currentSession) {
     byId('tab-login-di').click();
@@ -201,6 +200,7 @@ byId('logout-btn').onclick = () => {
   modulePanelPointer.cancel();
   applyParticipantTextSize();
   setAccount(false);
+  closePlanMenu();
   closeHelp(false);
   stopSpeech();
   const stSec = byId('standalone-add-di-view');

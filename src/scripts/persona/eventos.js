@@ -110,6 +110,8 @@ function refreshEvents() {
 
 function selectEvent(event, {refreshList = false} = {}) {
   if (!event) return;
+  closeHelp(false);
+  closePlanMenu();
   reviewingPastPlan = false;
   selectedEvent = event;
   rememberEvent(event);
@@ -127,6 +129,8 @@ for (const btn of document.querySelectorAll('[data-filter]')) {
       eventPanelPointer.cancelPending();
       return;
     }
+    closeHelp(false);
+    closePlanMenu();
     const firstEv = activeDI.events.find((e) => e.kind === filter);
     eventPanelPointer.change(() => {
       eventFilter = filter;
@@ -141,10 +145,14 @@ list.addEventListener('click', (e) => {
   const entry = e.target.closest('[data-event]');
   if (!entry) return;
   const event = activeDI.events.find((item) => item.id === entry.dataset.event);
-  if (!event || event === selectedEvent) {
+  if (!event) return;
+  closePlanMenu();
+  if (event === selectedEvent) {
     eventPanelPointer.cancelPending();
+    closeHelp();
     return;
   }
+  closeHelp(false);
   eventPanelPointer.change(() => selectEvent(event), {heading: byId('event-title')});
 });
 
@@ -541,33 +549,70 @@ function moveStep(offset) {
 byId('prev').addEventListener('click', () => moveStep(-1));
 byId('next').addEventListener('click', () => moveStep(1));
 
-/* DIÁLOGO TODO EL PLAN */
-byId('overview').onclick = () => {
-  const l = byId('plan-list');
-  l.replaceChildren(
-    ...selectedEvent.steps.map((st, i) => {
-      const b = document.createElement('button');
-      b.className = 'action';
-      b.textContent =
-        i +
-        1 +
-        '. ' +
-        st.title +
-        ' · ' +
-        (plannedTime(selectedEvent, i) || 'Por confirmar');
-      const id = stepKey(st, i);
-      const count =
-        pendingPlanChanges(selectedEvent).filter(
-          (change) => change.stepId === id,
-        ).length + pendingAnswerChanges(selectedEvent, id).length;
-      renderPendingBadge(b, count);
-      b.onclick = () => {
-        byId('plan-dialog').close();
-        if (!isShowingDiary()) goToStep(i);
-      };
-      return b;
-    }),
-  );
-  byId('plan-dialog').showModal();
-};
-byId('plan-close').onclick = () => byId('plan-dialog').close();
+/* Desplegable «Todo el plan» */
+const planMenu = byId('plan-menu');
+const planTrigger = byId('overview');
+
+function closePlanMenu() {
+  if (planMenu.matches(':popover-open')) planMenu.hidePopover();
+}
+
+function positionPlanMenu() {
+  const anchor = planTrigger.getBoundingClientRect();
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const viewportWidth = document.documentElement.clientWidth;
+  const gutter = 0.75 * rem;
+  const width = Math.min(23 * rem, viewportWidth - 2 * gutter);
+  const left = Math.max(gutter, Math.min(anchor.right - width, viewportWidth - gutter - width));
+  const top = anchor.bottom + 0.65 * rem;
+  const arrow = Math.min(width - gutter, Math.max(gutter, anchor.left + anchor.width / 2 - left));
+
+  planMenu.style.setProperty('--plan-left', left + 'px');
+  planMenu.style.setProperty('--plan-top', top + 'px');
+  planMenu.style.setProperty('--plan-width', width + 'px');
+  planMenu.style.setProperty('--plan-height', Math.max(0, window.innerHeight - top - gutter) + 'px');
+  planMenu.style.setProperty('--plan-arrow', arrow + 'px');
+}
+
+planMenu.addEventListener('beforetoggle', (event) => {
+  if (event.newState !== 'open') return;
+  if (!selectedEvent || isShowingDiary()) {
+    event.preventDefault();
+    return;
+  }
+
+  if (window.innerHeight - planTrigger.getBoundingClientRect().bottom < 160) {
+    planTrigger.scrollIntoView({block: 'center', behavior: 'instant'});
+  }
+  positionPlanMenu();
+  const changes = pendingPlanChanges(selectedEvent);
+  const items = selectedEvent.steps.map((step, index) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.className = 'action';
+    button.type = 'button';
+    const time = plannedTime(selectedEvent, index) || 'Por confirmar';
+    button.textContent = `${index + 1}. ${step.title} · ${time}`;
+    if (index === stepIndex) button.setAttribute('aria-current', 'step');
+
+    const id = stepKey(step, index);
+    const count = changes.filter((change) => change.stepId === id).length
+      + pendingAnswerChanges(selectedEvent, id).length;
+    renderPendingBadge(button, count);
+    button.onclick = () => {
+      closePlanMenu();
+      goToStep(index);
+      byId('step-heading').focus({preventScroll: true});
+    };
+    item.append(button);
+    return item;
+  });
+  byId('plan-list').replaceChildren(...items);
+});
+
+function syncPlanMenuPosition() {
+  if (planMenu.matches(':popover-open')) positionPlanMenu();
+}
+
+window.addEventListener('resize', syncPlanMenuPosition);
+window.addEventListener('scroll', syncPlanMenuPosition, {capture: true, passive: true});

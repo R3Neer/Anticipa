@@ -7,18 +7,17 @@ function getAllQuestionsFlat() {
   return buildHelpThemes().flatMap((th) => th.questions);
 }
 
-function formatAnswer(f) {
+const answerFormat = byId('answer-format');
+
+function formatAnswer(preferred) {
   if (!activeTopic) return;
-  document
-    .querySelectorAll('[data-format]')
-    .forEach((b) =>
-      b.setAttribute('aria-pressed', String(b.dataset.format === f)),
-    );
-  const a = byId('adapted');
-  a.replaceChildren();
-  byId('answer-content').hidden = !['facil', 'audio'].includes(f);
-  const content = adaptedAnswer(f, activeTopic, f === 'image' ? placePhoto(activeTopic) : null);
-  if (content) a.append(content);
+  answerFormat.value = preferred;
+  if (!answerFormat.value) answerFormat.value = 'facil';
+  const format = answerFormat.value;
+  byId('answer-content').hidden = format !== 'facil';
+  const photo = format === 'image' ? placePhoto(activeTopic) : null;
+  const content = adaptedAnswer(format, activeTopic, photo);
+  byId('adapted').replaceChildren(...(content ? [content] : []));
 }
 
 function adaptedAnswer(format, topic, photo) {
@@ -191,9 +190,8 @@ function showAnswer(topic, includeInTheme = false) {
 
   byId('help-response').hidden = false;
   byId('help-workspace').setAttribute('data-answer', '');
-  const preferred =
-    activeDI.profile.format;
-  formatAnswer(preferred);
+  byId('help-response').scrollTop = 0;
+  formatAnswer(activeDI.profile.format);
   renderHelpView();
   byId('answer-heading').focus();
 }
@@ -355,24 +353,6 @@ function showHelpSection(section, themeId = null) {
   byId('help-questions-title').focus();
 }
 
-// Reparte las tarjetas en columnas x filas para que llenen el espacio:
-// 4 -> 2x2, 8 -> 4x2, etc. Con la respuesta abierta hay 2 columnas.
-function applyTopicGrid(count) {
-  const answerOpen = byId('help-workspace').hasAttribute('data-answer');
-  let cols;
-  if (answerOpen) cols = Math.min(count, 2);
-  else if (count <= 3) cols = count;
-  else if (count === 4) cols = 2;
-  else if (count <= 6) cols = 3;
-  else if (count <= 8) cols = 4;
-  else if (count === 9) cols = 3;
-  else cols = 4;
-  cols = Math.max(cols, 1);
-  const grid = byId('help-topics');
-  grid.style.setProperty('--topic-cols', cols);
-  grid.style.setProperty('--topic-rows', Math.max(Math.ceil(count / cols), 1));
-}
-
 function renderHelpView() {
   const themes = buildHelpThemes();
   const mine = helpSection === 'mine';
@@ -412,7 +392,6 @@ function renderHelpView() {
       : 'Elige un tema';
 
   if (!mine && !theme) {
-    applyTopicGrid(themes.length);
     byId('help-topics').replaceChildren(
       ...themes.map((item) => {
         const card = helpCard(item.title, item.term, () =>
@@ -437,7 +416,6 @@ function renderHelpView() {
             ),
         ),
       ];
-  applyTopicGrid(questions.length);
   byId('help-topics').replaceChildren(
     ...questions.map((question) => {
       const item = helpCard(
@@ -458,34 +436,67 @@ function renderHelpView() {
   );
 }
 
+const helpScreen = byId('help-screen');
+const helpTrigger = byId('help-open');
+const eventSheet = eventPanel.querySelectorAll(
+  ':scope > :is(.event-top-bar, .guided-body, .main-actions)',
+);
+let helpMotion;
+
 function openHelp() {
   stopSpeech();
+  closePlanMenu();
   helpSection = 'themes';
   activeThemeId = null;
   resetHelpSelection();
-  byId('event-workspace').hidden = true;
-  byId('help-screen').hidden = false;
-  byId('help-title').textContent = 'Ayuda sobre Paso ' + (stepIndex + 1);
+  for (const section of eventSheet) section.inert = true;
+  helpScreen.hidden = false;
+  helpTrigger.setAttribute('aria-expanded', 'true');
+  byId('help-title').textContent = 'Ayuda sobre el paso ' + (stepIndex + 1);
   renderHelpView();
-  byId('main').scrollTop = 0;
-  byId('help-title').focus();
+  byId('help-title').focus({preventScroll: true});
+  if (!eventReducedMotion.matches) {
+    helpMotion = helpScreen.animate(
+      [{transform: 'translateY(-100%)'}, {transform: 'none'}],
+      {duration: 220, easing: 'ease-out'},
+    );
+  }
 }
 
-function closeHelp(restoreFocus = true) {
-  if (byId('help-screen').hidden) return;
+function closeHelp(returnToStep = true) {
+  if (helpScreen.hidden) return;
+  const transform = getComputedStyle(helpScreen).transform;
+  helpMotion?.cancel();
   closeQuestionPanel();
   stopSpeech();
-  byId('help-screen').hidden = true;
-  byId('event-workspace').hidden = false;
-  renderArc(stepDetails(), selectedEvent.steps.length);
-  if (restoreFocus) byId('help-open').focus();
+  helpTrigger.setAttribute('aria-expanded', 'false');
+
+  const finish = () => {
+    helpMotion = null;
+    helpScreen.hidden = true;
+    helpScreen.inert = false;
+    for (const section of eventSheet) section.inert = false;
+    if (returnToStep) {
+      renderStep();
+      helpTrigger.focus({preventScroll: true});
+    }
+  };
+
+  if (!returnToStep || eventReducedMotion.matches) {
+    finish();
+    return;
+  }
+
+  helpScreen.inert = true;
+  helpMotion = helpScreen.animate(
+    [{transform}, {transform: 'translateY(-100%)'}],
+    {duration: 170, easing: 'ease-in'},
+  );
+  helpMotion.onfinish = finish;
 }
 
-byId('help-open').onclick = openHelp;
-byId('help-list').onclick = () => {
-  closeHelp(false);
-  byId('events').querySelector('[aria-pressed="true"]')?.focus();
-};
+helpTrigger.onclick = openHelp;
+byId('help-list').onclick = () => closeHelp();
 byId('help-tab-themes').onclick = () => showHelpSection('themes');
 byId('help-tab-mine').onclick = () => showHelpSection('mine');
 byId('help-all-themes').onclick = () => showHelpSection('themes');
@@ -498,7 +509,9 @@ questionPanel.addEventListener('cancel', (event) => {
   closeQuestionAndRestoreFocus();
 });
 eventReducedMotion.addEventListener('change', () => {
-  if (eventReducedMotion.matches) questionMotion?.finish();
+  if (!eventReducedMotion.matches) return;
+  questionMotion?.finish();
+  helpMotion?.finish();
 });
 function repositionOpenQuestionPanel() {
   if (questionPanel.open) positionQuestionPanel();
@@ -534,9 +547,7 @@ byId('ask-form').onsubmit = async (event) => {
   );
 };
 
-document
-  .querySelectorAll('[data-format]')
-  .forEach((b) => (b.onclick = () => formatAnswer(b.dataset.format)));
+answerFormat.addEventListener('change', () => formatAnswer(answerFormat.value));
 byId('answer-close').onclick = () => {
   const questionId = activeTopic?.id;
   stopSpeech();
@@ -547,7 +558,6 @@ byId('answer-close').onclick = () => {
   ].find((button) => button.dataset.questionId === questionId);
   (question || byId('help-questions-title')).focus();
 };
-byId('answer-text').onclick = () => formatAnswer('facil');
 byId('answer-audio').onclick = () => {
   if (activeTopic)
     speak(activeTopic.answer, byId('answer-audio'), byId('answer-status'));

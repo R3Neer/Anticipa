@@ -368,16 +368,6 @@
   font-weight: 650;
 }
 
-#plan-list {
-  display: grid;
-  gap: 0.55rem;
-  margin: 0.85rem 0;
-}
-#plan-list button {
-  justify-content: start;
-  text-align: left;
-}
-
 .credits {
   padding: 0.55rem 0 0.75rem;
   color: var(--sub);
@@ -418,8 +408,7 @@
   }
 }
 @media (max-width: 36rem) {
-  .source-options,
-  .help-workspace[data-answer] {
+  .source-options {
     grid-template-columns: 1fr;
   }
   .event-panel .main-actions {

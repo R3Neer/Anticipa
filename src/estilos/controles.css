@@ -35,16 +35,41 @@ summary:hover {
   background: var(--accent-hover);
   color: var(--text-button);
 }
-.action:active,
-.entry:active {
-  transform: translateY(1px);
-}
 .action:disabled,
 .action[aria-disabled='true'] {
   background: var(--surface-soft);
   color: var(--sub);
   cursor: default;
+  box-shadow: var(--paper-inset-shadow);
+}
+
+/* La sombra y el desplazamiento se reducen juntos al bajar una pieza. */
+:is(.action, .entry)[aria-pressed]:where(:enabled:not([aria-disabled='true'])),
+.paper-choice:has(input:enabled) {
+  box-shadow: var(--tile-shadow);
+}
+@media (hover: hover) {
+  :is(button, .entry, summary):hover:not(
+    .arc-station, [data-diary-step], :active, :disabled,
+    [aria-disabled='true'], [aria-pressed='true']
+  ),
+  .paper-choice:has(input:enabled:not(:checked)):hover:not(:active) {
+    box-shadow: var(--choice-hover-shadow);
+    translate: 0 0.5px;
+  }
+}
+:is(.action, .entry)[aria-pressed='true']:not(:disabled, [aria-disabled='true']),
+:is(button, .entry, summary):active:not(
+  .arc-station, [data-diary-step], :disabled, [aria-disabled='true']
+),
+.paper-choice:has(input:enabled:checked),
+.paper-choice:has(input:enabled):active {
   box-shadow: none;
+  translate: 0 1px;
+}
+button[aria-pressed='true']:enabled:not([aria-disabled='true']) {
+  background: var(--selected);
+  font-weight: 800;
 }
 .actions {
   display: flex;

@@ -26,7 +26,7 @@
   text-align: center;
   padding: 0.6rem 0.9rem;
   font-weight: 650;
-  clip-path: polygon(
+  --phase-shape: polygon(
     0 0,
     calc(100% - 14px) 0,
     100% 50%,
@@ -34,9 +34,10 @@
     0 100%,
     14px 50%
   );
+  clip-path: var(--phase-shape);
 }
 .phase-list li:first-child {
-  clip-path: polygon(
+  --phase-shape: polygon(
     0 0,
     calc(100% - 14px) 0,
     100% 50%,
@@ -51,7 +52,6 @@
 .phase-list li[aria-current] {
   background: var(--selected);
   color: var(--ink);
-  box-shadow: var(--selection-inset);
   font-weight: 800;
 }
 .phase-list small {
@@ -76,6 +76,7 @@
   font-weight: 800;
   line-height: 1;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  text-shadow: 0 1px 2px rgb(82 14 29 / 62%);
 }
 .change-count {
   margin-inline-start: 0.35rem;
@@ -84,12 +85,14 @@
 
 @media (forced-colors: active) {
   .action,
-  .entry {
+  .entry,
+  .brand {
     border: 1px solid ButtonText;
   }
   .phase-list li[aria-current],
   .action[aria-pressed='true'],
-  .entry[aria-pressed='true'] {
+  .entry[aria-pressed='true'],
+  .arc-station[aria-current] {
     outline: 3px double Highlight;
     outline-offset: -5px;
   }

@@ -172,13 +172,21 @@ function setBtnLabel(button, text) {
 function renderArc(step, count) {
   const arcEl = document.querySelector('.sky-arc');
   const w = arcEl?.clientWidth || 544;
-  const h = arcEl?.clientHeight || 137.6;
-  const insetX = 3;
-  const insetY = 3;
-  const rx = Math.max(10, w / 2 - insetX);
-  const ry = Math.max(10, h - insetY);
+  const h = arcEl?.clientHeight || 192;
+  const insetX = 25;
+  const topClearance = 36;
+  const bottomClearance = parseFloat(
+    getComputedStyle(arcEl).getPropertyValue('--arc-end-clearance'),
+  );
+  const rx = Math.max(1, w / 2 - insetX);
+  const ry = Math.max(1, h - topClearance - bottomClearance);
   const cx = w / 2;
-  const cy = h;
+  const cy = h - bottomClearance;
+  byId('arc-cutout').setAttribute('viewBox', `0 0 ${w} ${h}`);
+  byId('arc-cut-path').setAttribute(
+    'd',
+    `M ${cx - rx} ${cy} A ${rx} ${ry} 0 0 1 ${cx + rx} ${cy}`,
+  );
 
   const arcPoints = Array.from({length: count}, (_, index) => {
     const angle = count > 1 ? (Math.PI * index) / (count - 1) : Math.PI / 2;
@@ -186,21 +194,18 @@ function renderArc(step, count) {
     const py = cy - Math.sin(angle) * ry;
     return [(px / w) * 100, (py / h) * 100];
   });
-  const setPoint = (el, [x, y]) => {
-    el.style.setProperty('--arc-x', x + '%');
-    el.style.setProperty('--arc-y', y + '%');
-  };
   const focusedStep = document.activeElement?.dataset.arcStep;
   const planChanges = pendingPlanChanges(selectedEvent);
   const answerChanges = pendingAnswerChanges(selectedEvent);
-  const stops = arcPoints.map((point, index) => {
+  const stops = arcPoints.map(([x, y], index) => {
     const li = document.createElement('li');
-    setPoint(li, point);
+    li.style.setProperty('--arc-x', x + '%');
+    li.style.setProperty('--arc-y', y + '%');
     li.toggleAttribute('data-completed', index < stepIndex);
-    li.toggleAttribute('data-current', index === stepIndex);
 
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'arc-station';
     button.dataset.arcStep = index;
     const eventStep = selectedEvent.steps[index];
     const id = stepKey(eventStep, index);
@@ -215,6 +220,7 @@ function renderArc(step, count) {
     if (forecast) button.title = forecast;
     if (index === stepIndex) {
       button.setAttribute('aria-current', 'step');
+      button.append(weatherIcon(stepWeatherIcon(step)));
       if (
         planChanges.some(
           (change) => change.stepId === id && change.field === 'forecast',
@@ -236,13 +242,6 @@ function renderArc(step, count) {
   stations.replaceChildren(...stops);
   if (focusedStep !== undefined)
     stops[Number(focusedStep)]?.firstElementChild.focus({preventScroll: true});
-  const marker = byId('arc-marker');
-  marker.replaceChildren(weatherIcon(stepWeatherIcon(step)));
-  setPoint(marker, arcPoints[stepIndex]);
-  byId('timeline').style.setProperty(
-    '--arc-position',
-    arcPoints[stepIndex][0] + '%',
-  );
 }
 
 const arc = document.querySelector('.sky-arc');

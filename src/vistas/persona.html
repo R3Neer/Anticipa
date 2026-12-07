@@ -115,13 +115,23 @@
                   >
                 </div>
 
-                <!-- Barra de progreso en arco con puntos centrados y pictograma en el centro -->
+                <!-- Recorrido recortado en la hoja con una ficha por paso -->
                 <div class="timeline" id="timeline">
                   <div class="sky-arc">
-                    <div class="arc-shape" aria-hidden="true"></div>
-                    <div class="arc-fill" aria-hidden="true"></div>
+                    <svg class="arc-cutout" id="arc-cutout" aria-hidden="true">
+                      <defs>
+                        <filter id="arc-inner-shadow" x="-25%" y="-50%" width="150%" height="200%">
+                          <feOffset in="SourceAlpha" dy="2" result="shifted" />
+                          <feGaussianBlur in="shifted" stdDeviation="2.5" result="soft" />
+                          <feComposite in="SourceAlpha" in2="soft" operator="out" result="edge" />
+                          <feFlood class="arc-shadow-ink" flood-opacity="0.35" result="ink" />
+                          <feComposite in="ink" in2="edge" operator="in" result="shadow" />
+                          <feComposite in="shadow" in2="SourceGraphic" operator="over" />
+                        </filter>
+                      </defs>
+                      <path id="arc-cut-path" filter="url(#arc-inner-shadow)" />
+                    </svg>
                     <ol id="arc-stations" aria-label="Pasos del plan"></ol>
-                    <span class="arc-marker" id="arc-marker" aria-hidden="true"></span>
                   </div>
                   <!-- Imagen del paso centrada bajo el arco -->
                   <figure

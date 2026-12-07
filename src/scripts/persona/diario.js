@@ -4,7 +4,7 @@ function initDiaryFaces() {
   byId('diary-rating-options').innerHTML = ratings
     .map(
       (r, i) => `
-    <label>
+    <label class="paper-choice">
       ${emotionSVGs[r]}
       <span>${r}</span>
       <input type="radio" name="rating" value="${r}" ${i === 2 ? 'checked' : ''}>
@@ -17,7 +17,7 @@ function initDiaryFaces() {
   byId('diary-emotions-options').innerHTML = emotions
     .map(
       (em) => `
-    <label>
+    <label class="paper-choice">
       <input type="checkbox" name="feeling" value="${em}">
       ${emotionSVGs[em]}
       <span>${em}</span>
@@ -29,6 +29,7 @@ function initDiaryFaces() {
   byId('diary-missed-options').replaceChildren(
     ...missedOptions.map(([label, term]) => {
       const wrap = document.createElement('label');
+      wrap.className = 'paper-choice';
       const input = document.createElement('input');
       input.type = 'checkbox';
       input.name = 'missed';

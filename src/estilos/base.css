@@ -131,11 +131,12 @@ a {
   font-weight: 800;
   letter-spacing: -0.04em;
   text-transform: uppercase;
-  background: transparent;
+  background: var(--field-surface);
   border: 0;
   padding: 0.25rem 0.45rem;
   border-radius: 0.65rem;
   color: var(--ink);
+  box-shadow: var(--button-shadow);
   cursor: pointer;
 }
 .brand > svg {
@@ -298,7 +299,6 @@ main.frame {
   position: absolute;
   top: -0.45rem;
   right: -0.35rem;
-  border: 2px solid var(--surface);
 }
 
 /* LISTA DE EVENTOS LATERAL Y FILTROS CON SVG */
@@ -340,10 +340,6 @@ main.frame {
   font-weight: 800;
   color: var(--ink);
 }
-.entry[aria-pressed='true'] {
-  background: var(--selected);
-  box-shadow: inset 4px 0 var(--selection-mark), var(--tile-shadow);
-}
 .event-preview-thumb {
   width: 3.4rem;
   height: 3.4rem;
@@ -356,6 +352,7 @@ main.frame {
   overflow: hidden;
   flex-shrink: 0;
   background: var(--visual-bg);
+  box-shadow: var(--picto-shadow);
 }
 .event-preview-thumb .picto-slot {
   width: 100%;
@@ -397,9 +394,4 @@ main.frame {
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.event-filter [aria-pressed='true'] {
-  background: var(--selected);
-  box-shadow: var(--selection-inset);
-  font-weight: 800;
 }

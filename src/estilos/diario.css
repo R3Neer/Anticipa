@@ -25,23 +25,44 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   padding: 0;
+  clip-path: none;
+  filter: var(--phase-shadow-raised);
+}
+.diary-phases li,
+.diary-phases li[aria-current] {
+  background: transparent;
 }
 .diary-phases button {
   min-height: calc(var(--button-min-size) + 1.2rem);
   padding: 1rem clamp(0.65rem, 2.4vw, 1.9rem);
   border: 0;
-  background: transparent;
+  background: var(--surface-soft);
+  border-radius: inherit;
+  clip-path: var(--phase-shape);
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
-.diary-phases li:not([aria-current]):focus-within {
+.diary-phases li[aria-current] > button,
+.diary-phases button:focus-visible {
   background: var(--selected);
 }
 @media (hover: hover) {
-  .diary-phases li:not([aria-current]):hover {
+  .diary-phases li:not([aria-current]):hover:not(:has(> button:active)) {
+    filter: var(--phase-shadow-hover);
+    translate: 0 0.5px;
+  }
+  .diary-phases li:not([aria-current]):hover > button {
     background: var(--selected);
   }
+}
+.diary-phases li[aria-current],
+.diary-phases li:has(> button:active) {
+  filter: none;
+  translate: 0 1px;
+}
+.diary-phases li:has(> button:active) > button {
+  background: var(--selected);
 }
 .diary-phases button:focus-visible {
   outline-offset: -5px;
@@ -147,7 +168,7 @@
   .diary-phases li,
   .diary-phases li:first-child,
   .diary-phases li:last-child {
-    clip-path: none;
+    --phase-shape: none;
     border-radius: 0.5rem;
   }
   .diary-phases li:last-child {
@@ -198,7 +219,6 @@
 }
 .diary-rating-bar label:has(:checked) {
   background: var(--selected);
-  box-shadow: var(--selection-inset);
 }
 .diary-rating-bar svg {
   width: 2.85rem;
@@ -225,11 +245,9 @@
   cursor: pointer;
   font-weight: 700;
   background: var(--field-surface);
-  box-shadow: var(--tile-shadow);
 }
 .diary-emotions-grid label:has(:checked) {
   background: var(--selected);
-  box-shadow: var(--selection-inset);
 }
 .diary-emotions-grid svg {
   width: 2.2rem;
@@ -298,11 +316,9 @@
   line-height: 1.2;
   background: var(--field-surface);
   cursor: pointer;
-  box-shadow: var(--tile-shadow);
 }
 .diary-missed-grid label:has(:checked) {
   background: var(--selected);
-  box-shadow: var(--selection-inset);
 }
 .missed-icon {
   /* .arasaac-picto usa position:absolute; el contenedor debe ser su referencia */
@@ -314,6 +330,9 @@
   place-items: center;
   font-size: 0.55rem;
   overflow: hidden;
+  border-radius: 0.35rem;
+  background: var(--visual-bg);
+  box-shadow: var(--picto-shadow);
 }
 .missed-icon img {
   width: 100%;

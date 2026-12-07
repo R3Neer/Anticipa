@@ -60,8 +60,10 @@
   align-self: center;
 }
 
-/* 1. BARRA DE PROGRESO EN ARCO CON PUNTOS HUECOS CENTRADOS E IMAGEN CENTRADA */
+/* Recorte del papel y fichas del recorrido */
 .timeline {
+  --arc-end-clearance: 16px;
+  --arc-art-height: clamp(4rem, 12dvh, 7.2rem);
   width: min(calc(100% - 1.75rem), 42rem);
   margin: clamp(0.35rem, 1.8dvh, 1rem) auto 0;
   display: flex;
@@ -70,76 +72,85 @@
 }
 .sky-arc {
   position: relative;
-  height: clamp(4.5rem, 15dvh, 8.6rem);
+  height: clamp(10rem, 23dvh, 13.2rem);
   width: min(100%, 34rem);
   margin-inline: auto;
 }
-.arc-shape {
+.arc-cutout {
   position: absolute;
   inset: 0;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  border: 5px solid var(--border);
-  border-bottom: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
 }
-.arc-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  border: 6px solid var(--accent);
-  border-bottom: 0;
-  clip-path: inset(0 calc(100% - var(--arc-position, 25%)) 0 0);
+.arc-cutout path {
+  fill: none;
+  stroke: var(--paper-cut);
+  stroke-width: 18px;
+  stroke-linecap: round;
+}
+.arc-shadow-ink {
+  flood-color: var(--paper-cut-shadow);
 }
 #arc-stations {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-#arc-stations li,
-.arc-marker {
+#arc-stations li {
   position: absolute;
   top: var(--arc-y);
   left: var(--arc-x);
   transform: translate(-50%, -50%);
-}
-/* Puntos con el centro vacío (anillos) centrados sobre el trazo del arco */
-#arc-stations li {
-  width: 0.95rem;
-  height: 0.95rem;
-  margin-top: 2.5px;
-  border-radius: 50%;
-  border: 3px solid var(--keyline);
-  background: var(--surface);
   z-index: 2;
 }
-#arc-stations li[data-completed] {
-  border-color: var(--accent);
-  background: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--surface);
-}
-.arc-marker {
-  display: grid;
-  place-items: center;
-  width: clamp(2.6rem, 6dvh, 3.35rem);
-  aspect-ratio: 1;
-  margin-top: 2.5px;
-  pointer-events: none;
+#arc-stations li:focus-within,
+#arc-stations li[data-pending] {
   z-index: 3;
 }
-#arc-stations li[data-pending] {
-  z-index: 4;
-}
-#arc-stations li[data-current] {
-  border-color: transparent;
-  background: transparent;
-}
-#arc-stations button {
-  position: absolute;
-  inset: -0.4rem;
+.arc-station {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--button-min-size);
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
+}
+.arc-station::before {
+  content: '';
+  width: 14px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--field-surface);
+  box-shadow: var(--picto-shadow);
+}
+#arc-stations li[data-completed] .arc-station::before {
+  background: var(--accent);
+}
+.arc-station[aria-current]::before,
+.arc-station:active::before {
+  box-shadow: none;
+  translate: 0 1px;
+}
+.arc-station[aria-current]::before {
+  background: var(--accent);
+}
+@media (hover: hover) {
+  .arc-station:not([aria-current]):hover:not(:active)::before {
+    box-shadow: var(--choice-hover-shadow);
+    translate: 0 0.5px;
+  }
+}
+.arc-station svg {
+  position: absolute;
+  inset-block-end: calc(50% + 0.5rem);
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
 }
 #arc-stations .change-count {
   position: absolute;
@@ -147,9 +158,16 @@
   left: 60%;
   pointer-events: none;
 }
-.arc-marker svg {
-  width: 100%;
-  height: 100%;
+@media (forced-colors: active) {
+  .arc-cutout path {
+    stroke: GrayText;
+  }
+  .arc-station::before {
+    border: 1px solid ButtonText;
+  }
+  #arc-stations li[data-completed] .arc-station::before {
+    border-style: dashed;
+  }
 }
 svg[data-weather='sun'] {
   color: #885100;
@@ -172,12 +190,12 @@ svg[data-weather='snow'] {
 }
 /* Pictograma centrado horizontalmente bajo el arco */
 .arc-center-art {
-  width: 11.5rem;
-  height: clamp(4rem, 12dvh, 7.2rem);
-  margin: -3.3rem auto 0;
+  width: min(11.5rem, calc(100% - 5.25rem));
+  height: var(--arc-art-height);
+  margin: calc(-1 * (var(--arc-art-height) + var(--arc-end-clearance))) auto 0;
   background: #ffffff;
   border-radius: var(--radius);
-  box-shadow: var(--tile-shadow);
+  box-shadow: var(--picto-shadow);
   padding: 6px;
   display: flex;
   align-items: center;
@@ -272,6 +290,7 @@ svg[data-weather='snow'] {
   font-size: 1.08rem;
   line-height: 1.45;
   background: var(--paper-note);
+  box-shadow: var(--paper-inset-shadow);
   padding: 1.15rem 1.5rem;
   border-radius: 0.9rem;
 }
@@ -346,9 +365,6 @@ svg[data-weather='snow'] {
 }
 
 @media (min-width: 46rem) and (max-height: 48rem) {
-  .sky-arc {
-    height: clamp(4.5rem, 14dvh, 8.6rem);
-  }
   .activity {
     gap: 0.65rem;
     margin-top: clamp(0.9rem, 2.4dvh, 1.2rem);

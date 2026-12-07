@@ -2,11 +2,11 @@ const panelPointerVertical = matchMedia('(max-width: 46rem)');
 const panelPointerReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const openPaper = 'var(--paper-open-clip)';
 const paperRolledUp = 'var(--paper-rolled-up)';
-const paperChangeDuration = 200;
+const paperLanding = {duration: 160, easing: 'cubic-bezier(0.2, 0, 0.2, 1)'};
 
 function createPanelPointer(pointer, panel, selectedButton) {
   const sheet = panel.querySelector('[data-panel-sheet]');
-  const footer = panel.querySelector('.main-actions');
+  const details = panel.querySelectorAll(':scope > :is(.event-top-bar, .main-actions)');
   let transition;
 
   function update() {
@@ -29,12 +29,11 @@ function createPanelPointer(pointer, panel, selectedButton) {
     if (!current) return;
     transition = undefined;
     current.view?.skipTransition();
-    current.animations?.forEach((animation) => animation.cancel());
-    for (const [element] of current.parts) {
-      element.style.removeProperty('view-transition-name');
-      element.removeAttribute('data-paper-part');
+    current.animations.forEach((animation) => animation.cancel());
+    if (current.list && current.view) {
+      current.list.style.removeProperty('view-transition-name');
+      document.documentElement.removeAttribute('data-paper-list-transition');
     }
-    document.documentElement.removeAttribute('data-paper-transition');
   }
 
   function cancel() {
@@ -46,7 +45,20 @@ function createPanelPointer(pointer, panel, selectedButton) {
     if (transition && !transition.applied) cancel();
   }
 
-  function change(render, {list, panelChanges = true, heading} = {}) {
+  function landSheet() {
+    const start = {translate: '0 -4px'};
+    const end = {translate: '0 0'};
+
+    return [
+      sheet.animate([
+        {...start, boxShadow: 'var(--paper-sheet-shadow)', borderRadius: 'var(--small-radius)'},
+        {...end, boxShadow: getComputedStyle(sheet).boxShadow, borderRadius: 'var(--small-radius)'},
+      ], paperLanding),
+      ...[pointer, ...details].map((element) => element.animate([start, end], paperLanding)),
+    ];
+  }
+
+  function change(render, {list, panelChanges = true} = {}) {
     cancel();
     if (panelPointerReducedMotion.matches || !panel.getClientRects().length) {
       render();
@@ -54,59 +66,40 @@ function createPanelPointer(pointer, panel, selectedButton) {
       return;
     }
 
-    const parts = [];
-    if (panelChanges) {
-      parts.push([sheet, 'sheet'], [pointer, 'tab']);
-      if (footer) parts.push([footer, 'detail']);
-      if (heading) parts.push([heading, 'detail']);
-    }
-    if (list) parts.push([list, 'list']);
-
-    const current = {render, parts, applied: false};
+    const current = {render, list, animations: [], applied: false};
     transition = current;
     const apply = () => {
       current.applied = true;
       render();
       update();
+      if (panelChanges) current.animations.push(...landSheet());
     };
     const cleanup = () => {
       if (transition === current) clearTransition();
     };
 
-    if (document.startViewTransition && CSS.supports('view-transition-class', 'paper-sheet')) {
-      // Los recortes del navegador evitan duplicar el DOM y conservan el texto y su escala.
-      const capture = (side) => {
-        parts.forEach(([element, kind], index) => {
-          element.dataset.paperPart = kind;
-          element.style.viewTransitionName = `paper-${side}-${index}`;
-        });
-      };
-      document.documentElement.setAttribute('data-paper-transition', '');
-      capture('old');
-      const view = document.startViewTransition(() => {
+    // Solo la lista conserva una captura anterior para su pliegue de salida.
+    if (list && document.startViewTransition && CSS.supports('view-transition-class', 'paper-list')) {
+      document.documentElement.setAttribute('data-paper-list-transition', '');
+      list.style.viewTransitionName = 'paper-list-old';
+      current.view = document.startViewTransition(() => {
         if (transition !== current) return;
         apply();
-        capture('new');
+        list.style.viewTransitionName = 'paper-list-new';
       });
-      current.view = view;
-      view.ready.catch(() => {});
-      view.finished.then(cleanup, cleanup);
+      current.view.ready.catch(() => {});
+      current.view.finished.then(cleanup, cleanup);
       return;
     }
 
-    // Los navegadores sin capturas pueden mostrar la entrada sobre el mismo panel.
     apply();
-    current.animations = parts.map(([element, kind]) => {
-      const start = kind === 'list'
-        ? {clipPath: paperRolledUp}
-        : {opacity: 0, translate: kind === 'tab'
-          ? panelPointerVertical.matches ? '0 -6px' : '-6px 0'
-          : '8px 0'};
-      const end = kind === 'list' ? {clipPath: openPaper} : {opacity: 1, translate: '0px'};
-      return element.animate([start, end], {
-        duration: paperChangeDuration, easing: 'ease-out',
-      });
-    });
+    if (list) {
+      current.animations.push(list.animate([
+        {clipPath: paperRolledUp},
+        {clipPath: openPaper, translate: '0 2px', offset: 0.8},
+        {clipPath: openPaper, translate: '0 0'},
+      ], {duration: 200, easing: 'ease-out'}));
+    }
     Promise.allSettled(current.animations.map((animation) => animation.finished)).then(cleanup);
   }
 

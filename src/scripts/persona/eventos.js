@@ -137,7 +137,7 @@ for (const btn of document.querySelectorAll('[data-filter]')) {
       eventRail.scrollTop = 0;
       if (firstEv) selectEvent(firstEv, {refreshList: true});
       else refreshEvents();
-    }, {list, panelChanges: Boolean(firstEv && firstEv !== selectedEvent), heading: byId('event-title')});
+    }, {list, panelChanges: Boolean(firstEv && firstEv !== selectedEvent)});
   });
 }
 
@@ -153,7 +153,7 @@ list.addEventListener('click', (e) => {
     return;
   }
   closeHelp(false);
-  eventPanelPointer.change(() => selectEvent(event), {heading: byId('event-title')});
+  eventPanelPointer.change(() => selectEvent(event));
 });
 
 function stepDetails(event = selectedEvent, index = stepIndex) {

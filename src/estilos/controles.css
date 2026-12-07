@@ -133,6 +133,9 @@ select {
   select:not([multiple])::picker(select) {
     appearance: base-select;
   }
+  select:not([multiple]) {
+    align-items: center;
+  }
   select:not([multiple])::picker(select) {
     border: 0;
     border-radius: var(--small-radius);
@@ -141,7 +144,11 @@ select {
     color: var(--ink);
     box-shadow: var(--tile-shadow);
     margin-block: 0.25rem;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline;
+    max-block-size: stretch;
     max-inline-size: calc(100vw - 1rem);
+    overflow-y: auto;
   }
   select:not([multiple]) option {
     padding: 0.55rem 0.65rem;
@@ -152,13 +159,7 @@ select {
     background: var(--selected);
     color: var(--ink);
   }
-  select:not([multiple]):open::picker-icon {
-    rotate: 180deg;
-  }
   @media (prefers-reduced-motion: no-preference) {
-    select:not([multiple])::picker-icon {
-      transition: rotate var(--control-motion);
-    }
     select:not([multiple])::picker(select) {
       --picker-rolled: inset(-0.2rem -0.75rem calc(100% - 0.35rem) round 0.35rem);
       clip-path: var(--picker-rolled);

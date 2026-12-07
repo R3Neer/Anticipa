@@ -10,6 +10,21 @@
   background-image: var(--paper-grain);
 }
 
+/* Hojas que se abren encima del panel */
+.paper-dialog {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow16);
+  width: min(90vw, 36rem);
+  max-height: 85dvh;
+  padding: 1.4rem;
+}
+.paper-dialog::backdrop {
+  background: var(--dialog-scrim, rgb(40 38 56 / 52%));
+}
+
 /* Indicador de pasos */
 .phase-list {
   display: grid;

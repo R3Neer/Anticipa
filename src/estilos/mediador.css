@@ -232,18 +232,6 @@
   font-weight: 650;
 }
 
-dialog {
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: var(--shadow16);
-  width: min(90vw, 36rem);
-  max-height: 85vh;
-  padding: 1.4rem;
-}
-dialog::backdrop {
-  background: rgb(40 38 56 / 52%);
-}
 #plan-list {
   display: grid;
   gap: 0.55rem;

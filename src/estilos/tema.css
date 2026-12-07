@@ -54,6 +54,7 @@
   --account-bg: var(--surface);
   --button-min-size: 44px;
   --field-min-height: 42px;
+  --control-motion: 150ms ease-out;
   --field-surface: #fffdf8;
   --primary-button-shadow: 0 3px 7px rgb(34 37 56 / 23%), 0 7px 12px -5px rgb(34 37 56 / 30%);
   --danger-ink: #842e45;

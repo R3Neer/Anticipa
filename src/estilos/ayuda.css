@@ -103,6 +103,9 @@
 #other-topic {
   min-width: 14rem;
 }
+#other-topic[aria-expanded='true'] {
+  opacity: 0;
+}
 .ask-panel {
   position: fixed;
   inset: auto var(--ask-right, 1rem) var(--ask-bottom, 1rem) var(--ask-left, 1rem);
@@ -112,13 +115,9 @@
   margin: 0;
   overflow-y: auto;
   padding: clamp(0.85rem, 2vw, 1.25rem);
-  background: var(--surface);
-  color: var(--ink);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow16);
 }
 .ask-panel::backdrop {
-  background: rgb(32 45 42 / 12%);
+  --dialog-scrim: rgb(40 38 56 / 12%);
 }
 .help-close {
   flex-shrink: 0;
@@ -146,12 +145,6 @@
 }
 .ask-form .action {
   justify-self: start;
-}
-.ask-form .action:disabled {
-  color: var(--sub);
-  background: var(--surface);
-  box-shadow: none;
-  cursor: default;
 }
 
 .help-response {

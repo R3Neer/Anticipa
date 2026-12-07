@@ -135,6 +135,14 @@
   box-shadow: none;
   translate: 0 1px;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .arc-station::before {
+    transition:
+      background-color var(--control-motion),
+      box-shadow var(--control-motion),
+      translate var(--control-motion);
+  }
+}
 .sky-arc:not([data-weather-travelling]) .arc-station[aria-current]::before {
   content: none;
 }

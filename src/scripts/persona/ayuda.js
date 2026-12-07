@@ -208,7 +208,11 @@ function helpCard(label, iconTerm, activate) {
 const questionDrafts = new Map();
 const questionPanel = byId('ask-panel');
 const questionInput = byId('free-question');
+const questionTrigger = byId('other-topic');
+const questionPanelBelow = 'translateY(calc(100% + var(--ask-bottom, 0px)))';
 let openedQuestionKey;
+let questionMotion;
+let questionClosing = false;
 
 function updateQuestionSubmit() {
   byId('ask-submit').disabled = !questionInput.value.trim();
@@ -237,8 +241,36 @@ function positionQuestionPanel() {
   );
 }
 
-function openQuestionPanel() {
-  if (questionPanel.open) return;
+function cancelQuestionMotion() {
+  const previous = questionMotion;
+  questionMotion = undefined;
+  previous?.cancel();
+}
+
+async function animateQuestionPart(element, keyframes, duration, easing) {
+  cancelQuestionMotion();
+  const animation = element.animate(keyframes, {duration, easing, fill: 'both'});
+  questionMotion = animation;
+  try {
+    await animation.finished;
+  } catch {
+    return false;
+  }
+  if (questionMotion !== animation) return false;
+  cancelQuestionMotion();
+  return true;
+}
+
+async function openQuestionPanel() {
+  if (questionPanel.open || questionMotion) return;
+  if (!eventReducedMotion.matches) {
+    const pressed = await animateQuestionPart(questionTrigger, [
+      {transform: 'none', opacity: 1},
+      {transform: 'translateY(5px) scale(0.82)', opacity: 1, offset: 0.4},
+      {transform: 'translateY(12px) scale(0.04)', opacity: 0},
+    ], 175, 'ease-in');
+    if (!pressed) return;
+  }
   const theme = buildHelpThemes().find((item) => item.id === activeThemeId);
   openedQuestionKey = questionKey({id: 'draft:' + (theme?.id || 'themes')});
   questionInput.value = questionDrafts.get(openedQuestionKey) || '';
@@ -248,22 +280,49 @@ function openQuestionPanel() {
   updateQuestionSubmit();
 
   positionQuestionPanel();
+  questionTrigger.setAttribute('aria-expanded', 'true');
   questionPanel.showModal();
-  byId('other-topic').setAttribute('aria-expanded', 'true');
+  if (!eventReducedMotion.matches) {
+    await animateQuestionPart(
+      questionPanel,
+      [{transform: questionPanelBelow}, {transform: 'none'}],
+      285,
+      'cubic-bezier(0.2, 0.75, 0.3, 1)',
+    );
+  }
 }
 
 function closeQuestionPanel() {
+  cancelQuestionMotion();
+  questionClosing = false;
   if (!questionPanel.open) return;
   if (questionInput.value.trim())
     questionDrafts.set(openedQuestionKey, questionInput.value);
   else questionDrafts.delete(openedQuestionKey);
+  questionTrigger.setAttribute('aria-expanded', 'false');
   questionPanel.close();
-  byId('other-topic').setAttribute('aria-expanded', 'false');
 }
 
-function closeQuestionAndRestoreFocus() {
+async function dismissQuestionPanel({clearDraft = false} = {}) {
+  if (!questionPanel.open || questionClosing) return false;
+  questionClosing = true;
+  if (!eventReducedMotion.matches) {
+    const currentPosition = getComputedStyle(questionPanel).transform;
+    const closed = await animateQuestionPart(
+      questionPanel,
+      [{transform: currentPosition}, {transform: questionPanelBelow}],
+      240,
+      'ease-in',
+    );
+    if (!closed) return false;
+  }
+  if (clearDraft) questionInput.value = '';
   closeQuestionPanel();
-  byId('other-topic').focus();
+  return true;
+}
+
+async function closeQuestionAndRestoreFocus() {
+  if (await dismissQuestionPanel()) questionTrigger.focus();
 }
 
 function hideAnswer() {
@@ -406,12 +465,15 @@ byId('help-tab-themes').onclick = () => showHelpSection('themes');
 byId('help-tab-mine').onclick = () => showHelpSection('mine');
 byId('help-all-themes').onclick = () => showHelpSection('themes');
 
-byId('other-topic').onclick = openQuestionPanel;
+questionTrigger.onclick = openQuestionPanel;
 byId('ask-close').onclick = closeQuestionAndRestoreFocus;
 questionInput.addEventListener('input', updateQuestionSubmit);
 questionPanel.addEventListener('cancel', (event) => {
   event.preventDefault();
   closeQuestionAndRestoreFocus();
+});
+eventReducedMotion.addEventListener('change', () => {
+  if (eventReducedMotion.matches) questionMotion?.finish();
 });
 function repositionOpenQuestionPanel() {
   if (questionPanel.open) positionQuestionPanel();
@@ -420,12 +482,10 @@ window.addEventListener('resize', repositionOpenQuestionPanel);
 window.visualViewport?.addEventListener('resize', repositionOpenQuestionPanel);
 window.visualViewport?.addEventListener('scroll', repositionOpenQuestionPanel);
 
-byId('ask-form').onsubmit = (event) => {
+byId('ask-form').onsubmit = async (event) => {
   event.preventDefault();
   const title = questionInput.value.trim();
-  if (!title) return;
-  questionInput.value = '';
-  closeQuestionPanel();
+  if (!title || !(await dismissQuestionPanel({clearDraft: true}))) return;
   const normalized = normalizeSearchText(title);
   const match = getAllQuestionsFlat().find(
     (question) =>

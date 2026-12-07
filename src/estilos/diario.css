@@ -64,6 +64,11 @@
 .diary-phases li:has(> button:active) > button {
   background: var(--selected);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .diary-phases li {
+    transition: filter var(--control-motion), translate var(--control-motion);
+  }
+}
 .diary-phases button:focus-visible {
   outline-offset: -5px;
 }

@@ -1,6 +1,7 @@
 const views = ['acceso', 'persona', 'ayuda', 'mediador'];
 const scripts = [
   'utilidades.js',
+  'puntero-panel.js',
   'datos.js',
   'acceso-persona.js',
   'cambios.js',

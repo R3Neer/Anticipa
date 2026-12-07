@@ -10,6 +10,33 @@
   background-image: var(--paper-grain);
 }
 
+/* El triángulo se apoya en el borde del panel al plegarse. */
+.panel-pointer {
+  position: absolute;
+  top: var(--panel-pointer-y, 50%);
+  left: -0.65rem;
+  width: 0;
+  height: 0;
+  transform: translateY(-50%);
+  transform-origin: right center;
+  pointer-events: none;
+  border-top: 0.65rem solid transparent;
+  border-bottom: 0.65rem solid transparent;
+  border-right: 0.75rem solid var(--surface);
+}
+@media (max-width: 46rem) {
+  .panel-pointer {
+    top: -0.65rem;
+    left: 2.12rem;
+    transform: none;
+    transform-origin: center bottom;
+    border-top: 0;
+    border-right: 0.65rem solid transparent;
+    border-bottom: 0.75rem solid var(--surface);
+    border-left: 0.65rem solid transparent;
+  }
+}
+
 /* Hojas que se abren encima del panel */
 .paper-dialog {
   border: 0;

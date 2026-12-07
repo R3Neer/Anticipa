@@ -4,24 +4,14 @@ const modulePanel = byId('module-panel');
 const moduleWorkspace = byId('tutor').querySelector('.workspace');
 const moduleNavigation = moduleWorkspace.querySelector('.module-navigation');
 
-function updateModuleBubblePointer() {
-  const activeButton = moduleWorkspace.querySelector(
-    '[data-module][aria-pressed="true"]',
-  );
-  if (!activeButton) return;
-
-  const workspaceRect = moduleWorkspace.getBoundingClientRect();
-  const panelRect = modulePanel.getBoundingClientRect();
-  const mobile = matchMedia('(max-width: 46rem)').matches;
-  const buttonRect = activeButton.getBoundingClientRect();
-  const center = mobile
-    ? panelRect.top - workspaceRect.top - 14
-    : buttonRect.top + buttonRect.height / 2 - workspaceRect.top;
-  const min = 16;
-  const max = Math.max(min, workspaceRect.height - min);
-  const top = Math.min(max, Math.max(min, center));
-  moduleWorkspace.style.setProperty('--module-bubble-pointer-y', `${top}px`);
-}
+const selectedModuleButton = () =>
+  moduleNavigation.querySelector('[data-module][aria-pressed="true"]');
+const modulePanelPointer = createPanelPointer(
+  byId('module-pointer'),
+  modulePanel,
+  selectedModuleButton,
+);
+const updateModuleBubblePointer = modulePanelPointer.update;
 
 const modulePointerObserver = new ResizeObserver(updateModuleBubblePointer);
 modulePointerObserver.observe(moduleWorkspace);
@@ -34,6 +24,9 @@ moduleNavigation.addEventListener('scroll', updateModuleBubblePointer, {passive:
 window.addEventListener('resize', updateModuleBubblePointer);
 
 function showModule(moduleId) {
+  const previous = selectedModuleButton();
+  if (previous && previous.dataset.module !== moduleId) modulePanelPointer.move();
+
   document.querySelectorAll('[data-module]').forEach((button) => {
     const isActive = button.dataset.module === moduleId;
     button.setAttribute('aria-pressed', String(isActive));

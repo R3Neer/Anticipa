@@ -3,29 +3,14 @@ const list = byId('events');
 const eventPanel = byId('event-panel');
 const eventWorkspace = byId('event-workspace');
 
-function updateBubblePointer() {
-  if (pointerFolding) return;
-  if (matchMedia('(max-width: 46rem)').matches) {
-    eventPanel.style.removeProperty('--event-bubble-pointer-y');
-    return;
-  }
-
-  const selectedButton = [...list.querySelectorAll('[data-event]')].find(
+const eventPanelPointer = createPanelPointer(
+  byId('event-pointer'),
+  eventPanel,
+  () => [...list.querySelectorAll('[data-event]')].find(
     (button) => button.dataset.event === selectedEvent?.id,
-  );
-  if (!selectedButton) {
-    eventPanel.style.removeProperty('--event-bubble-pointer-y');
-    return;
-  }
-
-  const buttonRect = selectedButton.getBoundingClientRect();
-  const panelRect = eventPanel.getBoundingClientRect();
-  const min = 16;
-  const max = Math.max(min, panelRect.height - min);
-  const center = buttonRect.top + buttonRect.height / 2 - panelRect.top;
-  const top = Math.min(max, Math.max(min, center));
-  eventPanel.style.setProperty('--event-bubble-pointer-y', `${top}px`);
-}
+  ),
+);
+const updateBubblePointer = eventPanelPointer.update;
 
 eventWorkspace
   .querySelector('.rail')
@@ -117,7 +102,7 @@ function selectEvent(event, {refreshList = false} = {}) {
     ? Math.sign(activeDI.events.indexOf(event) - activeDI.events.indexOf(previous))
     : 0;
   const motion = createEventMotion(direction);
-  refoldEventPointer(motion);
+  if (motion) eventPanelPointer.move(motion);
   selectedEvent = event;
   rememberEvent(event);
   stepIndex = positionsByEvent.get(`${activeDI.id}:${event.id}`) || 0;

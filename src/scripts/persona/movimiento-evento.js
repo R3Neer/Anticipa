@@ -1,8 +1,4 @@
 const eventReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const eventPointer = byId('event-pointer');
-const eventPointerVertical = matchMedia('(max-width: 46rem)');
-let pointerAnimation;
-let pointerFolding = false;
 let stepDetailMotion;
 
 function createEventMotion(direction) {
@@ -19,31 +15,6 @@ function animateEventPart(element, keyframes, motion, from, to, easing, fill = '
   });
   animation.startTime = motion.start;
   return animation;
-}
-
-async function refoldEventPointer(motion) {
-  if (!motion) return;
-  const scale = getComputedStyle(eventPointer).scale;
-  const closed = eventPointerVertical.matches ? '1 0' : '0 1';
-  pointerAnimation?.cancel();
-  pointerFolding = true;
-  const foldEnd = 0.4;
-  const fold = animateEventPart(
-    eventPointer, [{scale}, {scale: closed}], motion, 0, foldEnd, 'ease-in', 'forwards',
-  );
-  pointerAnimation = fold;
-  try {
-    await fold.finished;
-  } catch {
-    return;
-  }
-  if (pointerAnimation !== fold) return;
-  pointerFolding = false;
-  updateBubblePointer();
-  fold.cancel();
-  pointerAnimation = animateEventPart(
-    eventPointer, [{scale: closed}, {scale: '1'}], motion, foldEnd, 1, 'ease-out', 'backwards',
-  );
 }
 
 function clearStepDetailMotion() {
@@ -104,8 +75,5 @@ function slideStepDetails(snapshot) {
 
 eventReducedMotion.addEventListener('change', () => {
   if (!eventReducedMotion.matches) return;
-  pointerAnimation?.cancel();
-  pointerFolding = false;
-  updateBubblePointer();
   clearStepDetailMotion();
 });

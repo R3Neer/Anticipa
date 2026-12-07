@@ -134,6 +134,7 @@ select {
     appearance: base-select;
   }
   select:not([multiple]) {
+    --picker-duration: 240ms;
     align-items: center;
   }
   select:not([multiple])::picker(select) {
@@ -159,14 +160,23 @@ select {
     background: var(--selected);
     color: var(--ink);
   }
+  select:not([multiple])::picker-icon {
+    rotate: 0deg;
+  }
+  select:not([multiple]):open::picker-icon {
+    rotate: 180deg;
+  }
   @media (prefers-reduced-motion: no-preference) {
+    select:not([multiple])::picker-icon {
+      transition: rotate var(--picker-duration) ease;
+    }
     select:not([multiple])::picker(select) {
       --picker-rolled: inset(-0.2rem -0.75rem calc(100% - 0.35rem) round 0.35rem);
       clip-path: var(--picker-rolled);
       transition:
-        clip-path 240ms ease,
-        display 240ms allow-discrete,
-        overlay 240ms allow-discrete;
+        clip-path var(--picker-duration) ease,
+        display var(--picker-duration) allow-discrete,
+        overlay var(--picker-duration) allow-discrete;
     }
     select:not([multiple]):open::picker(select) {
       clip-path: inset(-1rem round 0.35rem);

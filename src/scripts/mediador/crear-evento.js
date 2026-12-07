@@ -1,7 +1,7 @@
 /* CREACIÓN DE EVENTO (FASE 1: DATOS -> FASE 2: MATERIAL -> FASE 3: REVISIÓN) */
 function renderCreateData() {
   moduleContent.innerHTML = `
-    <ol class="phase-list">
+    <ol class="phase-list" role="list" aria-label="Pasos para crear el evento">
       <li aria-current="step">Datos</li>
       <li>Material</li>
       <li>Revisión</li>
@@ -251,7 +251,7 @@ function renderCreateMaterial() {
   let stagedFile = null;
 
   moduleContent.innerHTML = `
-    <ol class="phase-list">
+    <ol class="phase-list" role="list" aria-label="Pasos para crear el evento">
       <li>Datos ✓</li>
       <li aria-current="step">Material</li>
       <li>Revisión</li>

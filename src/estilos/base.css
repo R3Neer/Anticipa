@@ -302,6 +302,25 @@ a {
   font-weight: 700;
   margin-bottom: 0.25rem;
 }
+.action.auth-link {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  text-decoration: underline;
+}
+#tutor-auth-error:not(:empty),
+#tutor-auth-status:not(:empty) {
+  margin-bottom: 0.9rem;
+}
+#tutor-demo-mail {
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--small-radius);
+  background: var(--surface-soft);
+}
+#tutor-demo-mail summary {
+  cursor: pointer;
+}
 .waiting-box {
   display: grid;
   gap: 0.75rem;

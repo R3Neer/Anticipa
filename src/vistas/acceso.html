@@ -211,7 +211,7 @@
             </div>
           </div>
 
-          <!-- 2. SECUNDARIO: LOGIN / REGISTRO MEDIADOR CON ENLACE AL CORREO -->
+          <!-- Acceso, registro y recuperación del mediador -->
           <div id="panel-login-tutor" hidden>
             <div style="margin-bottom: 1rem;">
               <button
@@ -224,32 +224,40 @@
               </button>
             </div>
 
-            <h1 id="tutor-auth-heading">Zona de Mediadores</h1>
+            <h1 id="tutor-auth-heading" tabindex="-1">Zona de mediadores</h1>
             <p class="sub" id="tutor-auth-sub">
-              Introduce tu correo electrónico. Te enviaremos un enlace directo para entrar sin contraseña.
+              Entra con tu correo electrónico y tu contraseña.
             </p>
+            <p class="login-error" id="tutor-auth-error" role="alert"></p>
+            <p id="tutor-auth-status" role="status"></p>
 
             <form class="auth-form" id="form-login-tutor">
               <div>
                 <label for="tutor-email-input">Correo electrónico</label>
                 <input
                   id="tutor-email-input"
+                  name="username"
                   type="email"
+                  autocomplete="username"
                   required
-                  value="laura@centro.org"
-                  placeholder="tu.correo@ejemplo.com"
                 />
               </div>
-              <button type="submit" class="action primary">
-                Enviar enlace de acceso al correo
+              <div>
+                <label for="tutor-password">Contraseña</label>
+                <input
+                  id="tutor-password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                />
+              </div>
+              <button type="submit" class="action primary">Entrar</button>
+              <button type="button" class="action auth-link" data-tutor-auth="recover">
+                He olvidado mi contraseña
               </button>
-              <button
-                type="button"
-                class="action"
-                id="toggle-tutor-register"
-                style="border: 0; box-shadow: none; text-decoration: underline"
-              >
-                ¿Primera vez en Anticipa? Crear cuenta de mediador
+              <button type="button" class="action" data-tutor-auth="register">
+                Crear cuenta de mediador
               </button>
             </form>
 
@@ -258,13 +266,15 @@
                 <label for="reg-tutor-name">Tu nombre completo</label>
                 <input
                   id="reg-tutor-name"
+                  name="name"
+                  autocomplete="name"
                   required
                   placeholder="Ej.: Laura Gómez"
                 />
               </div>
               <div>
                 <label for="reg-tutor-role">Tu perfil de apoyo</label>
-                <select id="reg-tutor-role" required>
+                <select id="reg-tutor-role" name="role" required>
                   <option value="familiar">Familiar / Tutor legal</option>
                   <option value="docente">Docente / Educador</option>
                   <option value="apoyo">Profesional de apoyo</option>
@@ -274,38 +284,94 @@
                 <label for="reg-tutor-email">Correo electrónico</label>
                 <input
                   id="reg-tutor-email"
+                  name="email"
                   type="email"
+                  autocomplete="email"
                   required
                   placeholder="laura@centro.org"
                 />
               </div>
-              <button type="submit" class="action primary">
-                Enviar enlace de confirmación
-              </button>
-              <button
-                type="button"
-                class="action"
-                id="toggle-tutor-login"
-                style="border: 0; box-shadow: none; text-decoration: underline"
-              >
-                Ya tengo cuenta · Volver al acceso
+              <button type="submit" class="action primary">Continuar</button>
+              <button type="button" class="action auth-link" data-tutor-auth="login">
+                Volver a iniciar sesión
               </button>
             </form>
 
-            <section id="tutor-magic-link-box" class="waiting-box" hidden>
-              <h2 id="magic-link-title" tabindex="-1">Revisa tu correo electrónico</h2>
-              <p id="magic-link-desc">
-                Hemos enviado un enlace de acceso a <strong id="magic-link-email"></strong>. Haz clic en él para entrar.
-              </p>
-              <div class="actions" style="margin-top: 1rem; flex-direction: column; gap: 0.6rem;">
-                <button type="button" class="action primary" id="btn-simulate-magic-link">
-                  [Prototipo] Simular clic en el enlace del correo
-                </button>
-                <button type="button" class="action" id="btn-cancel-magic-link">
-                  Usar otro correo
-                </button>
+            <form class="auth-form" id="form-recover-tutor" hidden>
+              <div>
+                <label for="recovery-tutor-email">Correo electrónico</label>
+                <input
+                  id="recovery-tutor-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                />
               </div>
-            </section>
+              <button type="submit" class="action primary">Enviar código</button>
+              <button type="button" class="action auth-link" data-tutor-auth="login">
+                Volver a iniciar sesión
+              </button>
+            </form>
+
+            <form class="auth-form" id="form-code-tutor" hidden>
+              <div>
+                <label for="recovery-tutor-code">Código de seis cifras</label>
+                <input
+                  id="recovery-tutor-code"
+                  name="code"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  aria-describedby="tutor-code-hint"
+                  required
+                />
+                <p id="tutor-code-hint">El código caduca en 10 minutos.</p>
+              </div>
+              <details id="tutor-demo-mail">
+                <summary>Ver correo simulado</summary>
+                <p>Tu código es <strong id="tutor-demo-code"></strong>.</p>
+              </details>
+              <button type="submit" class="action primary">Comprobar código</button>
+              <button type="button" class="action auth-link" data-tutor-auth="recover">
+                Pedir otro código
+              </button>
+              <button type="button" class="action auth-link" data-tutor-auth="login">
+                Volver a iniciar sesión
+              </button>
+            </form>
+
+            <form class="auth-form" id="form-password-tutor" hidden>
+              <div>
+                <label for="new-tutor-password">Contraseña nueva</label>
+                <input
+                  id="new-tutor-password"
+                  name="password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="8"
+                  aria-describedby="tutor-password-hint"
+                  required
+                />
+                <p id="tutor-password-hint">Usa al menos 8 caracteres.</p>
+              </div>
+              <div>
+                <label for="confirm-tutor-password">Repite la contraseña</label>
+                <input
+                  id="confirm-tutor-password"
+                  name="confirmation"
+                  type="password"
+                  autocomplete="new-password"
+                  required
+                />
+              </div>
+              <button type="submit" class="action primary" id="save-tutor-password">
+                Crear mi cuenta
+              </button>
+              <button type="button" class="action auth-link" id="cancel-tutor-password">
+                Volver
+              </button>
+            </form>
           </div>
 
         </div>

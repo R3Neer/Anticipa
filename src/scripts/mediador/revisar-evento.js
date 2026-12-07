@@ -213,7 +213,7 @@ function renderCreateReview() {
   const pendingInfo = pendingChecks();
 
   moduleContent.innerHTML = `
-    <ol class="phase-list">
+    <ol class="phase-list" role="list" aria-label="Pasos para crear el evento">
       <li>Datos ✓</li>
       <li>Material ✓</li>
       <li aria-current="step">Revisión</li>

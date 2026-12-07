@@ -6,6 +6,7 @@ const scripts = [
   'cambios.js',
   'iconos.js',
   'sesion.js',
+  'acceso-mediador.js',
   'notificaciones.js',
   'pictogramas.js',
   'persona/eventos.js',

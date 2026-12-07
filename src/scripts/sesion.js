@@ -175,6 +175,7 @@ byId('logout-btn').onclick = () => {
 
 /* Navegación asimétrica entre Acceso Persona DI y Zona Mediadores */
 byId('tab-login-di').onclick = () => {
+  if (!byId('panel-login-tutor').hidden) resetTutorAuthForms();
   byId('panel-login-di').hidden = false;
   byId('panel-login-tutor').hidden = true;
   resumeParticipantAccess();
@@ -270,69 +271,6 @@ window.addEventListener('storage', (event) => {
     resumeParticipantAccess();
   }
 });
-
-/* Flujo Login y Registro Mediador con Enlace de Confirmación al Correo */
-let pendingTutorName = 'Laura';
-
-function resetTutorAuthForms() {
-  byId('form-login-tutor').hidden = false;
-  byId('form-register-tutor').hidden = true;
-  byId('tutor-magic-link-box').hidden = true;
-  byId('tutor-auth-heading').hidden = false;
-  byId('tutor-auth-sub').hidden = false;
-  byId('tutor-auth-heading').textContent = 'Zona de Mediadores';
-  byId('tutor-auth-sub').textContent =
-    'Introduce tu correo electrónico. Te enviaremos un enlace directo para entrar sin contraseña.';
-}
-
-function showMagicLinkSent(email, tutorName) {
-  pendingTutorName = tutorName;
-  byId('form-login-tutor').hidden = true;
-  byId('form-register-tutor').hidden = true;
-  byId('tutor-auth-heading').hidden = true;
-  byId('tutor-auth-sub').hidden = true;
-  byId('magic-link-email').textContent = email;
-  byId('tutor-magic-link-box').hidden = false;
-  byId('magic-link-title').focus();
-}
-
-byId('toggle-tutor-register').onclick = () => {
-  byId('form-login-tutor').hidden = true;
-  byId('form-register-tutor').hidden = false;
-  byId('tutor-auth-heading').textContent = 'Crear cuenta de Mediador';
-  byId('tutor-auth-sub').textContent =
-    'Regístrate para crear y supervisar los planes de las personas a las que acompañas.';
-};
-
-byId('toggle-tutor-login').onclick = () => {
-  resetTutorAuthForms();
-};
-
-byId('form-login-tutor').onsubmit = (e) => {
-  e.preventDefault();
-  const email = byId('tutor-email-input').value.trim();
-  if (!email) return;
-  const rawName = email.split('@')[0].split('.')[0];
-  const tName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-  showMagicLinkSent(email, tName || 'Laura');
-};
-
-byId('form-register-tutor').onsubmit = (e) => {
-  e.preventDefault();
-  const tName = byId('reg-tutor-name').value.trim() || 'Laura';
-  const email = byId('reg-tutor-email').value.trim();
-  if (!email) return;
-  showMagicLinkSent(email, tName);
-};
-
-byId('btn-simulate-magic-link').onclick = () => {
-  resetTutorAuthForms();
-  loginAs('tutor', activeDI.id, pendingTutorName);
-};
-
-byId('btn-cancel-magic-link').onclick = () => {
-  resetTutorAuthForms();
-};
 
 /* Selector de DI arriba a la izquierda en modo Tutor */
 byId('active-di-select').onchange = (e) => {

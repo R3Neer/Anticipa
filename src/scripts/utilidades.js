@@ -248,7 +248,7 @@ function offerUndo(message, restore) {
           return;
         }
         close();
-        showNotice('Recuperado.', {duration: 2000});
+        showNotice('Recuperado.', {kind: 'success', duration: 2000});
       },
     },
   });

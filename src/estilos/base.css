@@ -98,7 +98,7 @@ a {
 .top {
   background: var(--app-top);
   flex-shrink: 0;
-  box-shadow: 0 1px 5px rgb(52 37 59 / 9%);
+  box-shadow: 0 1px 5px rgb(var(--paper-shadow-rgb) / 9%);
 }
 .top > .frame {
   min-height: 4rem;
@@ -288,11 +288,6 @@ main.frame {
   top: -0.45rem;
   right: -0.35rem;
 }
-#diaries-pending-badge {
-  background: var(--selected);
-  color: var(--accent);
-  text-shadow: none;
-}
 .collection .change-count {
   position: absolute;
   inset-block-start: -0.3rem;
@@ -366,7 +361,7 @@ main.frame {
   width: 0.7rem;
   height: 0.7rem;
   border-radius: 50%;
-  background: var(--badge-bg);
+  background: var(--info-ink);
   flex-shrink: 0;
 }
 

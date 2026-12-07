@@ -26,6 +26,9 @@ summary {
   color: var(--text-button);
   box-shadow: var(--primary-button-shadow);
 }
+.action.primary:focus-visible {
+  box-shadow: 0 0 0 2px var(--surface), var(--primary-button-shadow);
+}
 .action:disabled,
 .action[aria-disabled='true'] {
   background: var(--surface-soft);
@@ -42,7 +45,7 @@ summary {
 @media (hover: hover) {
   :is(.action, .entry, .brand, summary):hover:not(:disabled, [aria-disabled='true']),
   .paper-choice:has(input:enabled):hover {
-    background: var(--button-hover, var(--selected));
+    background: var(--button-hover, var(--hover-surface));
   }
   :is(button, .entry, summary):hover:not(
     .arc-station, [data-diary-step], :active, :disabled,
@@ -66,6 +69,28 @@ button[aria-pressed='true']:enabled:not([aria-disabled='true']) {
   background: var(--selected);
   font-weight: 800;
 }
+/* El estado seleccionado sigue visible aunque no se distinga el fondo. */
+:is(.action, .entry)[aria-pressed='true']:not(:disabled, [aria-disabled='true'])::after {
+  content: '';
+  flex: 0 0 auto;
+  inline-size: 0.7em;
+  block-size: 0.4em;
+  margin-inline-start: 0.4em;
+  border-inline-start: 0.14em solid var(--accent);
+  border-block-end: 0.14em solid var(--accent);
+  rotate: -45deg;
+}
+:is(.event-filter .action, .entry)[aria-pressed='true']::after {
+  position: absolute;
+  inset-block-start: 0.65rem;
+  inset-inline-end: 0.65rem;
+  margin: 0;
+}
+@media (forced-colors: active) {
+  :is(.action, .entry)[aria-pressed='true']::after {
+    border-color: ButtonText;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   :is(button, .entry, summary, .paper-choice) {
     transition:
@@ -87,8 +112,9 @@ button[aria-pressed='true']:enabled:not([aria-disabled='true']) {
 }
 
 .action.action-danger {
+  --button-hover: var(--danger-bg);
   color: var(--danger-ink);
-  background: var(--event-alert-bg);
+  background: var(--danger-bg);
 }
 
 /* Campos */
@@ -111,8 +137,10 @@ select {
   caret-color: var(--focus);
   translate: 0 1px;
 }
-:is(textarea, input:not([type='radio'], [type='checkbox'])):focus-visible {
-  outline: 0;
+@media (forced-colors: none) {
+  :root[data-pointer-input] :is(textarea, input:not([type='radio'], [type='checkbox'])):focus-visible {
+    outline: 0;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(textarea, input:not([type='radio'], [type='checkbox']), select) {
@@ -121,7 +149,7 @@ select {
   }
 }
 @media (forced-colors: active) {
-  :is(textarea, input:not([type='radio'], [type='checkbox']), select):focus-visible {
+  :root :is(textarea, input:not([type='radio'], [type='checkbox']), select):focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
@@ -192,7 +220,7 @@ select {
 /* ---- Errores de formulario ---- */
 .field-error {
   margin: 0.25rem 0 0;
-  color: var(--field-error-ink);
+  color: var(--danger-ink);
   font-size: 0.9rem;
   font-weight: 650;
 }
@@ -200,7 +228,7 @@ select {
   content: '⚠ ';
 }
 :is(textarea, input, select)[aria-invalid='true'] {
-  background-color: var(--form-error-bg);
+  background-color: var(--danger-bg);
 }
 .field-hint {
   margin: 0.25rem 0 0;
@@ -230,12 +258,9 @@ select {
   inline-size: var(--notice-width, min(100%, 30rem));
   padding: 0.6rem;
   border-radius: var(--small-radius);
-  background: var(--surface-soft);
+  background: var(--info-bg);
+  color: var(--info-ink);
   box-shadow: var(--paper-sheet-shadow);
-}
-.stacked-notice[data-kind='error'] {
-  background: var(--form-error-bg);
-  color: var(--form-error-ink);
 }
 .stacked-notice > span {
   flex: 1 1 8rem;

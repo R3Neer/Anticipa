@@ -1,3 +1,11 @@
+// Los campos de texto reciben foco visible también al hacer clic en algunos navegadores.
+document.addEventListener('pointerdown', () => {
+  document.documentElement.dataset.pointerInput = '';
+}, {capture: true});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Tab') delete document.documentElement.dataset.pointerInput;
+}, {capture: true});
+
 /* DATOS INICIALES */
 records.set(demoBathQuestionKey, {
   id: 'bath',

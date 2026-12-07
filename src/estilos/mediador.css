@@ -73,19 +73,6 @@
   padding-right: 0.25rem;
 }
 
-.notice {
-  padding: 0.8rem 1rem;
-  background: var(--surface-soft);
-  color: var(--ink);
-  border-radius: 0.75rem;
-  margin-block: 0.65rem;
-}
-.notice[data-state='resuelto'],
-.notice[data-state='confirmado'] {
-  background: var(--surface-soft);
-  color: var(--ink);
-}
-
 .source-field {
   margin: 0.75rem 0;
   padding: 0;
@@ -237,6 +224,12 @@
 .profile-setting .action {
   padding-inline: 0.4rem;
   overflow-wrap: anywhere;
+}
+.profile-setting .action[aria-pressed='true']::after {
+  position: absolute;
+  inset-block-start: 0.45rem;
+  inset-inline-end: 0.45rem;
+  margin: 0;
 }
 .profile-group h3,
 .profile-preview h3 {
@@ -607,12 +600,12 @@
   font-weight: 650;
 }
 .answer-flag[data-kind='flag'] {
-  background: #fde8e8;
-  color: #8f1f21;
+  background: var(--warning-bg);
+  color: var(--warning-ink);
 }
 .answer-flag[data-kind='unknown'] {
-  background: var(--surface-soft);
-  color: var(--ink);
+  background: var(--info-bg);
+  color: var(--info-ink);
 }
 
 /* ---- Revisión: lo que falta o se contradice ---- */
@@ -635,7 +628,11 @@
   gap: 0.4rem;
 }
 .check-card[data-state='contradice'] {
-  background: var(--event-alert-bg);
+  background: var(--danger-bg);
+}
+.check-card[data-state='falta'] .check-pill {
+  background: var(--warning-bg);
+  color: var(--warning-ink);
 }
 .check-card[data-state='resuelto'] {
   background: var(--surface-soft);
@@ -655,11 +652,12 @@
   color: var(--ink);
 }
 [data-state='contradice'] .check-pill {
-  color: var(--event-alert-ink);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
 }
 [data-state='resuelto'] .check-pill {
-  background: var(--surface-soft);
-  color: var(--ink);
+  background: var(--success-bg);
+  color: var(--success-ink);
 }
 .check-learned {
   font-size: 0.88rem;
@@ -743,7 +741,7 @@
   gap: 0.5rem;
 }
 .event-card-btn .event-alert-label {
-  color: var(--event-alert-ink);
+  color: var(--danger-ink);
   font-weight: 750;
   margin-top: 0.35rem;
 }

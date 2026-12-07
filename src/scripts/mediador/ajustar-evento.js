@@ -13,7 +13,7 @@ function renderAdjustEvents() {
           <button type="button" class="action event-card-btn" data-adj-ev="${ev.id}">
             <div class="event-card-heading">
               <strong>${escapeHtml(ev.name)}</strong>
-              ${hasPendingAlert ? `<span class="notif-badge" title="Incidencia detectada">!</span>` : ''}
+              ${hasPendingAlert ? `<span class="notif-badge" data-kind="error" title="Incidencia detectada">!</span>` : ''}
             </div>
             <span class="event-card-meta">${escapeHtml(ev.date)} · ${ev.steps.length} pasos</span>
             ${hasPendingAlert ? `<small class="event-alert-label">⚠ ${escapeHtml(alert.title)}</small>` : ''}
@@ -52,7 +52,7 @@ function renderAdjustDetail(ev, selectedIndex) {
           ${
             hasPendingAlert
               ? `
-            <div class="notice" id="adj-alert-box">
+            <div class="notice" data-kind="error" id="adj-alert-box">
               <strong>⚠ Notificación: ${escapeHtml(alert.title)}</strong>
               <p>${escapeHtml(alert.detail)}</p>
               <div class="actions adjust-step-actions">
@@ -212,6 +212,7 @@ function renderAdjustDetail(ev, selectedIndex) {
       box = document.createElement('div');
       box.id = 'adj-pending';
       box.className = 'notice';
+      box.dataset.kind = 'warning';
       box.setAttribute('role', 'status');
       byId('f-adjust-event').prepend(box);
     }

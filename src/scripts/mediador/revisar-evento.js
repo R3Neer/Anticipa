@@ -229,11 +229,11 @@ function renderCreateReview() {
     <div class="paper-segments review-main-tabs" role="group" aria-label="Apartados de revisión">
       <button type="button" class="action" data-rev-tab="info" aria-pressed="${reviewMainTab === 'info'}">
         <span>Falta o se contradice</span>
-        ${pendingInfo ? `<span class="notif-badge" title="Datos por resolver">${pendingInfo}</span>` : ''}
+        ${pendingInfo ? `<span class="notif-badge" data-kind="warning" title="Datos por resolver">${pendingInfo}</span>` : ''}
       </button>
       <button type="button" class="action" data-rev-tab="steps" aria-pressed="${reviewMainTab === 'steps'}">
         <span>Pasos (${draft.steps.length})</span>
-        ${pendingStepsCount ? `<span class="notif-badge" title="Pasos con revisión IA pendiente">${pendingStepsCount}</span>` : ''}
+        ${pendingStepsCount ? `<span class="notif-badge" data-kind="warning" title="Pasos con revisión IA pendiente">${pendingStepsCount}</span>` : ''}
       </button>
       <button type="button" class="action" data-rev-tab="materials" aria-pressed="${reviewMainTab === 'materials'}">
         <span>Materiales (${allMaterials.length})</span>
@@ -254,7 +254,7 @@ function renderCreateReview() {
                 return `
                 <button type="button" class="action review-option-action" data-rev-step="${i}" aria-pressed="${i === reviewSelectedStepIdx}">
                   <span>Paso ${i + 1}: ${escapeHtml(s.title || 'Sin título')}</span>
-                  ${needsDot ? `<span class="notif-badge" title="Este paso requiere revisión IA">!</span>` : ''}
+                  ${needsDot ? `<span class="notif-badge" data-kind="warning" title="Este paso requiere revisión IA">!</span>` : ''}
                 </button>
               `;
               })

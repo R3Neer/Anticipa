@@ -383,8 +383,11 @@ svg[data-weather='snow'] {
 .change-summary {
   display: block;
   margin-top: 0.25rem;
-  color: var(--ink);
+  color: var(--info-ink);
   overflow-wrap: anywhere;
+}
+.change-summary[data-kind='warning'] {
+  color: var(--warning-ink);
 }
 #step-forecast-change {
   text-align: center;

@@ -11,10 +11,12 @@ function isShowingDiary() {
 
 function updatePastPlanToggle() {
   const button = byId('past-plan-toggle');
-  const count = selectedEvent.kind === 'pasados' ? pendingEventChanges(selectedEvent) : 0;
+  const {count, kind} = selectedEvent.kind === 'pasados'
+    ? pendingEventNotice(selectedEvent)
+    : {count: 0, kind: 'info'};
   button.hidden = !reviewingPastPlan && !count;
   button.textContent = reviewingPastPlan ? 'Volver al diario' : 'Ver cambios';
-  renderPendingBadge(button, reviewingPastPlan ? 0 : count);
+  renderPendingBadge(button, reviewingPastPlan ? 0 : count, undefined, kind);
 }
 
 const eventPanelPointer = createPanelPointer(
@@ -92,10 +94,8 @@ function updateListSelection() {
     btn.setAttribute('aria-pressed', String(active));
     btn.querySelector('small').innerHTML =
       formatDateBold(ev.date) + (needsDiary ? ' · Diario por hacer' : '');
-    renderPendingBadge(
-      btn,
-      active ? 0 : pendingEventChanges(ev),
-    );
+    const {count, kind} = active ? {count: 0} : pendingEventNotice(ev);
+    renderPendingBadge(btn, count, undefined, kind);
   }
   updateParticipantFilterBadges();
   updateBubblePointer();
@@ -346,12 +346,14 @@ function renderArc(step, count, {travel = false, motion = null, keepMotion = fal
     const forecast = eventStep.forecast
       ? 'Previsión de ejemplo: ' + forecastLabel(eventStep.forecast)
       : '';
-    const count =
-      planChanges.filter((change) => change.stepId === id).length +
+    const stepChanges = planChanges.filter((change) => change.stepId === id);
+    const count = stepChanges.length +
       answerChanges.filter(([, record]) => questionStepId(selectedEvent, record) === id).length;
     const pending = index === stepIndex ? 0 : count;
+    const kind = planChangeKind(stepChanges);
     const label = 'Paso ' + (index + 1) + ': ' + eventStep.title +
-      (pending ? '. Cambios pendientes: ' + pending : '');
+      (pending ? '. Cambios pendientes: ' + pending : '') +
+      (pending && kind === 'warning' ? '. Revisa la hora.' : '');
     button.setAttribute(
       'aria-label',
       forecast ? label + '. ' + forecast : label,
@@ -369,7 +371,7 @@ function renderArc(step, count, {travel = false, motion = null, keepMotion = fal
     }
     button.onclick = () => goToStep(index);
     li.toggleAttribute('data-pending', pending > 0);
-    renderPendingBadge(button, pending);
+    renderPendingBadge(button, pending, undefined, kind);
     li.append(button);
     return li;
   });
@@ -434,6 +436,7 @@ function changeValue(field, value) {
 
 function renderChangeSummary(summary, change, prefix = '') {
   summary.hidden = !change;
+  summary.dataset.kind = change?.field === 'time' ? 'warning' : 'info';
   summary.textContent = change
     ? prefix +
       'Antes: ' +
@@ -459,7 +462,8 @@ function renderStepChanges(step) {
   );
   for (const [field, target] of Object.entries(changeTargets)) {
     const change = byField.get(field);
-    renderPendingBadge(byId(target), Number(Boolean(change)));
+    const kind = field === 'time' ? 'warning' : 'info';
+    renderPendingBadge(byId(target), Number(Boolean(change)), undefined, kind);
     renderChangeSummary(byId('step-' + field + '-change'), change);
   }
   renderChangeSummary(
@@ -468,7 +472,12 @@ function renderStepChanges(step) {
     'Cambió la previsión. ',
   );
   renderPendingBadge(byId('step-forecast-change'), Number(byField.has('forecast')));
-  byId('change-banner').hidden = !displayedPlanChanges.length;
+  const banner = byId('change-banner');
+  banner.hidden = !displayedPlanChanges.length;
+  banner.dataset.kind = planChangeKind(displayedPlanChanges);
+  byId('change-title').textContent = byField.has('time')
+    ? 'Ha cambiado la hora de este paso'
+    : 'Este paso ha cambiado';
   const note = byId('change-copy');
   note.hidden = !step.unchangedNote;
   note.textContent = step.unchangedNote
@@ -596,9 +605,9 @@ planMenu.addEventListener('beforetoggle', (event) => {
     if (index === stepIndex) button.setAttribute('aria-current', 'step');
 
     const id = stepKey(step, index);
-    const count = changes.filter((change) => change.stepId === id).length
-      + pendingAnswerChanges(selectedEvent, id).length;
-    renderPendingBadge(button, count);
+    const stepChanges = changes.filter((change) => change.stepId === id);
+    const count = stepChanges.length + pendingAnswerChanges(selectedEvent, id).length;
+    renderPendingBadge(button, count, undefined, planChangeKind(stepChanges));
     button.onclick = () => {
       closePlanMenu();
       goToStep(index);

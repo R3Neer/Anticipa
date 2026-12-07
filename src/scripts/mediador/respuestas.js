@@ -20,7 +20,7 @@ function renderAnswersEvents() {
           <button type="button" class="action event-card-btn" data-ans-ev="${ev.id}">
             <div class="event-card-heading">
               <strong>${escapeHtml(ev.name)}</strong>
-              ${unreviewed ? `<span class="notif-badge" title="Consultas pendientes de revisión">${unreviewed}</span>` : ''}
+              ${unreviewed ? `<span class="notif-badge" data-kind="warning" title="Consultas pendientes de revisión">${unreviewed}</span>` : ''}
             </div>
             <span class="event-card-meta">${escapeHtml(ev.date)} · ${ev.steps.length} pasos</span>
           </button>
@@ -53,7 +53,7 @@ function renderAnswersDetail(ev) {
               .map(
                 ([key, r], idx) => `
         <article class="record">
-          <p><strong>Pregunta:</strong> ${escapeHtml(r.title)} <small>(Paso ${r.step})</small> ${!r.reviewed ? `<span class="notif-badge answer-review-badge">Por revisar</span>` : ''}</p>
+          <p><strong>Pregunta:</strong> ${escapeHtml(r.title)} <small>(Paso ${r.step})</small> ${!r.reviewed ? `<span class="notif-badge answer-review-badge" data-kind="warning">Por revisar</span>` : ''}</p>
           ${r.flagged ? `<p class="answer-flag" data-kind="flag">⚑ ${escapeHtml(activeDI.name)} avisa de que esta respuesta puede estar mal.</p>` : ''}
           ${r.unknown && !corrections.has(key) ? `<p class="answer-flag" data-kind="unknown">? El sistema no encontró la respuesta en el material. Escríbela tú.</p>` : ''}
           <div class="answer-edit-box">

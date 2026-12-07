@@ -43,9 +43,11 @@
   font: inherit;
   cursor: pointer;
 }
-.diary-phases li[aria-current] > button,
-.diary-phases button:focus-visible {
+.diary-phases li[aria-current] > button {
   background: var(--selected);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.22em;
 }
 @media (hover: hover) {
   .diary-phases li:not([aria-current]):hover:not(:has(> button:active)) {
@@ -53,7 +55,7 @@
     translate: 0 0.5px;
   }
   .diary-phases li:not([aria-current]):hover > button {
-    background: var(--selected);
+    background: var(--hover-surface);
   }
 }
 .diary-phases li[aria-current],

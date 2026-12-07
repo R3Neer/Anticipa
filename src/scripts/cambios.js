@@ -166,8 +166,16 @@ function pendingAnswerChanges(event, stepId) {
   return pending;
 }
 
-function pendingEventChanges(event) {
-  return pendingPlanChanges(event).length + pendingAnswerChanges(event).length;
+function planChangeKind(changes) {
+  return changes.some(({field}) => field === 'time') ? 'warning' : 'info';
+}
+
+function pendingEventNotice(event) {
+  const changes = pendingPlanChanges(event);
+  return {
+    count: changes.length + pendingAnswerChanges(event).length,
+    kind: planChangeKind(changes),
+  };
 }
 
 function savePrototypeState() {
@@ -247,14 +255,15 @@ function restorePrototypeState() {
   }
 }
 
-function renderPendingBadge(container, count, label = 'cambios pendientes') {
+function renderPendingBadge(container, count, label = 'cambios pendientes', kind = 'info') {
   container.querySelector(':scope > .change-count')?.remove();
   if (!count) return;
   const badge = document.createElement('span');
   badge.className = 'notif-badge change-count';
+  badge.dataset.kind = kind;
   badge.textContent = count;
   badge.setAttribute('role', 'img');
-  badge.title = label + ': ' + count;
+  badge.title = label + ': ' + count + (kind === 'warning' ? '. Revisa la hora.' : '');
   badge.setAttribute('aria-label', badge.title);
   container.append(badge);
 }

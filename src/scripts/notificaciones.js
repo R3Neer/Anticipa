@@ -32,31 +32,41 @@ function tutorPendingByParticipant() {
 }
 
 function updateParticipantFilterBadges() {
-  const pending = {pendientes: 0, pasados: 0};
+  const pending = {
+    pendientes: {count: 0, kind: 'info'},
+    pasados: {count: 0, kind: 'info'},
+  };
   let pendingDiaries = 0;
   for (const event of activeDI.events) {
-    pending[event.kind] += pendingEventChanges(event);
+    const {count, kind} = pendingEventNotice(event);
+    pending[event.kind].count += count;
+    if (kind === 'warning') pending[event.kind].kind = kind;
     if (event.kind === 'pasados' && !diaries.has(eventKey(event))) pendingDiaries++;
   }
   for (const button of document.querySelectorAll('[data-filter]')) {
     const filter = button.dataset.filter;
     button.setAttribute('aria-pressed', String(filter === eventFilter));
-    renderPendingBadge(button, filter === eventFilter ? 0 : pending[filter]);
+    const {count, kind} = pending[filter];
+    renderPendingBadge(button, filter === eventFilter ? 0 : count, undefined, kind);
   }
   updateBadge(byId('diaries-pending-badge'),
-    eventFilter === 'pasados' || pending.pasados ? 0 : pendingDiaries);
+    eventFilter === 'pasados' || pending.pasados.count ? 0 : pendingDiaries);
 }
 
 function updateNotifications() {
   const userId = activeDI.id;
   const pending = tutorPendingByParticipant();
   let total = 0;
+  let otherIncidents = 0;
   for (const option of byId('active-di-select').options) {
     const work = pending.get(option.value);
     if (!work) continue;
     const count = work.alerts + work.answers + work.diaries + work.access;
     const isOther = option.value !== userId;
-    if (isOther) total += count;
+    if (isOther) {
+      total += count;
+      otherIncidents += work.alerts;
+    }
     option.textContent =
       isOther && count
         ? work.name +
@@ -68,6 +78,7 @@ function updateNotifications() {
 
   const otherParticipants = byId('tutor-global-badge');
   updateBadge(otherParticipants, total);
+  otherParticipants.dataset.kind = otherIncidents ? 'error' : 'warning';
   otherParticipants.setAttribute(
     'aria-label',
     total + ' pendientes de otras personas',

@@ -190,7 +190,8 @@
                   <li aria-current="step"><button type="button" data-diary-step="0">1. Valoración</button></li>
                   <li><button type="button" data-diary-step="1">2. Emociones</button></li>
                   <li><button type="button" data-diary-step="2">3. Saber antes</button></li>
-                  <li><button type="button" data-diary-step="3">4. Resumen</button></li>
+                  <li><button type="button" data-diary-step="3">4. Tu diario</button></li>
+                  <li><button type="button" data-diary-step="4">5. Resumen</button></li>
                 </ol>
                 <h3 id="diary-title" tabindex="-1">¿Cómo te ha ido?</h3>
 
@@ -220,24 +221,25 @@
                   ></div>
                 </fieldset>
 
+                <fieldset class="diary-field" id="diary-missed" hidden>
+                  <legend>
+                    Elige lo que no sabías y te habría ayudado saber.
+                    (Puedes elegir varias)
+                  </legend>
+                  <div
+                    class="diary-missed-grid"
+                    id="diary-missed-options"
+                  ></div>
+                </fieldset>
+
                 <div id="diary-notes" hidden>
-                  <fieldset class="diary-field diary-missed">
-                    <legend
-                      >Elige lo que no sabías y te habría ayudado saber.
-                      (Puedes elegir varias)</legend
-                    >
-                    <div
-                      class="diary-missed-grid"
-                      id="diary-missed-options"
-                    ></div>
-                  </fieldset>
                   <label for="diary-text"
                     >¿Quieres contar algo más? (para ti y para tu
                     mediador)</label
                   >
                   <textarea
                     id="diary-text"
-                    rows="2"
+                    rows="4"
                     placeholder="Escribe aquí lo que quieras contar..."
                   ></textarea>
                 </div>

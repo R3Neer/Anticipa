@@ -74,11 +74,13 @@ const diaryTitles = [
   '¿Cómo te ha ido?',
   '¿Cómo te has sentido?',
   '¿Qué te habría gustado saber antes?',
+  'Tu diario',
   'Resumen de tu diario',
 ];
 const diarySections = [
   'diary-rating',
   'diary-feelings',
+  'diary-missed',
   'diary-notes',
   'diary-summary',
 ];

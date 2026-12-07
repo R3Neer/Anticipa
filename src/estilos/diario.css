@@ -145,6 +145,9 @@
     clip-path: none;
     border-radius: 0.5rem;
   }
+  .diary-phases li:last-child {
+    grid-column: 1 / -1;
+  }
 }
 #diary-notes label {
   display: block;
@@ -279,21 +282,19 @@ select {
 }
 
 /* ---- Fase 3: qué te habría gustado saber antes ---- */
-#diary-notes .diary-missed {
+#diary-missed {
   margin: 0 0 0.9rem;
-  border: 0;
-  padding: 0;
 }
-#diary-notes .diary-missed legend {
+#diary-missed legend {
   font-weight: 650;
   margin-bottom: 0.5rem;
 }
 .diary-missed-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
   gap: 0.5rem;
 }
-#diary-notes .diary-missed-grid label {
+.diary-missed-grid label {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -308,7 +309,7 @@ select {
   background: #fff;
   cursor: pointer;
 }
-#diary-notes .diary-missed-grid label:has(:checked) {
+.diary-missed-grid label:has(:checked) {
   background: var(--selected);
   box-shadow: inset 0 -3px var(--accent);
 }
@@ -327,7 +328,4 @@ select {
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-#diary-notes #diary-text {
-  min-block-size: calc(2lh + 1rem + 2px);
 }

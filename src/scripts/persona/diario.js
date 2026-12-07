@@ -160,7 +160,7 @@ function goToDiaryStep(index) {
     diaryIndex = index;
     byId('guided-body').scrollTop = 0;
     byId('diary-status').textContent = '';
-    renderDiary();
+    renderDiary({animateCounter: true});
     byId('diary-title').focus({preventScroll: true});
   });
 }
@@ -186,7 +186,7 @@ if (!supportsFieldSizing) {
   new ResizeObserver(fitDiaryTextarea).observe(byId('guided-body'));
 }
 
-function renderDiary() {
+function renderDiary({animateCounter = false} = {}) {
   loadDiaryDraft();
   const {rating, feelings, missed, note} = readDiaryDraft();
   byId('diary-title').textContent = diaryTitles[diaryIndex];
@@ -212,6 +212,5 @@ function renderDiary() {
     byId('next'),
     diaryIndex === diarySections.length - 1 ? 'Guardar diario' : 'Siguiente',
   );
-  byId('progress-label').innerHTML =
-    `<strong>Diario · Paso ${diaryIndex + 1} / ${diarySections.length}</strong>`;
+  renderStepCounter(diaryIndex + 1, diarySections.length, {diary: true, animate: animateCounter});
 }

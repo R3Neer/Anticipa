@@ -1,5 +1,6 @@
 /* VISTA LIMPIA INDEPENDIENTE PARA AÑADIR USUARIO DI */
 function openStandaloneAddDI() {
+  modulePanelPointer.cancel();
   byId('tutor-di-selector').hidden = true;
   byId('tutor').querySelector('.workspace').hidden = true;
 

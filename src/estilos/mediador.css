@@ -28,14 +28,6 @@
   margin-inline-start: auto;
 }
 
-#tutor .workspace {
-  position: relative;
-}
-#module-pointer {
-  grid-area: 1 / 2 / 2 / 3;
-  z-index: 3;
-}
-
 #module-title {
   flex-shrink: 0;
   margin-block-end: clamp(0.9rem, 2.4dvh, 1.4rem);
@@ -411,9 +403,6 @@
   }
   .guided-body {
     overflow: visible;
-  }
-  #module-pointer {
-    grid-area: 2 / 1 / 3 / 2;
   }
 }
 @media (max-width: 36rem) {

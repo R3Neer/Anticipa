@@ -50,15 +50,15 @@
               </button>
             </div>
 
-            <ul class="collection" role="list" id="events"></ul>
+            <ul class="collection event-list-roll" role="list" id="events"></ul>
           </aside>
 
+          <span class="panel-pointer" id="event-pointer" aria-hidden="true"></span>
           <section
             class="panel event-panel"
             id="event-panel"
             aria-labelledby="event-title"
           >
-            <span class="panel-pointer" id="event-pointer" aria-hidden="true"></span>
             <div class="event-top-bar">
               <h2 class="event-title" id="event-title"
                 >Excursión al Museo del Prado</h2
@@ -281,9 +281,10 @@
                   <polyline points="12 19 5 12 12 5"></polyline></svg
                 ><span>Antes</span></button
               >
-              <p id="progress-label"
+              <p id="progress-label" aria-live="polite" aria-atomic="true"
                 ><strong
-                  >Paso <span id="step-number">1</span> /
+                  ><span id="progress-caption">Paso</span>
+                  <span class="progress-number"><span id="step-number">1</span></span> /
                   <span id="step-total">5</span></strong
                 ></p
               >

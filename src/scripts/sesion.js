@@ -58,6 +58,7 @@ accountReducedMotion.addEventListener('change', () => {
 
 /* ================= LOGO COMO ESCAPE HATCH ================= */
 byId('brand-escape-hatch').onclick = () => {
+  eventPanelPointer.cancel();
   setAccount(false);
   stopSpeech();
   const planDlg = byId('plan-dialog');
@@ -122,6 +123,8 @@ function applyParticipantTextSize() {
 }
 
 function switchActiveDI(userId) {
+  eventPanelPointer.cancel();
+  modulePanelPointer.cancel();
   activeDI = diUsers.find((u) => u.id === userId) || diUsers[0];
   eventFilter = 'pendientes';
   selectedEvent =
@@ -192,6 +195,8 @@ byId('logout-btn').onclick = () => {
   byId('logout-note')?.remove();
   endLoginSession(currentSession);
   currentSession = null;
+  eventPanelPointer.cancel();
+  modulePanelPointer.cancel();
   applyParticipantTextSize();
   setAccount(false);
   closeHelp(false);

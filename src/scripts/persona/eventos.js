@@ -2,6 +2,7 @@
 const list = byId('events');
 const eventPanel = byId('event-panel');
 const eventWorkspace = byId('event-workspace');
+const eventRail = eventWorkspace.querySelector('.rail');
 
 const eventPanelPointer = createPanelPointer(
   byId('event-pointer'),
@@ -12,9 +13,7 @@ const eventPanelPointer = createPanelPointer(
 );
 const updateBubblePointer = eventPanelPointer.update;
 
-eventWorkspace
-  .querySelector('.rail')
-  .addEventListener('scroll', updateBubblePointer, {passive: true});
+eventRail.addEventListener('scroll', updateBubblePointer, {passive: true});
 window.addEventListener('resize', updateBubblePointer);
 const bubblePointerObserver = new ResizeObserver(updateBubblePointer);
 bubblePointerObserver.observe(eventWorkspace);
@@ -97,38 +96,44 @@ function refreshEvents() {
 
 function selectEvent(event, {refreshList = false} = {}) {
   if (!event) return;
-  const previous = selectedEvent;
-  const direction = previous && previous !== event
-    ? Math.sign(activeDI.events.indexOf(event) - activeDI.events.indexOf(previous))
-    : 0;
-  const motion = createEventMotion(direction);
-  if (motion) eventPanelPointer.move(motion);
   selectedEvent = event;
   rememberEvent(event);
   stepIndex = positionsByEvent.get(`${activeDI.id}:${event.id}`) || 0;
   if (refreshList) refreshEvents();
   else updateListSelection();
-  renderStep({motion});
+  renderStep();
   updateBubblePointer();
 }
 
 for (const btn of document.querySelectorAll('[data-filter]')) {
   btn.addEventListener('click', () => {
-    if (eventFilter === btn.dataset.filter) return;
-    eventFilter = btn.dataset.filter;
-    document
-      .querySelectorAll('[data-filter]')
-      .forEach((p) => p.setAttribute('aria-pressed', String(p === btn)));
-    const firstEv = activeDI.events.find((e) => e.kind === eventFilter);
-    if (firstEv) selectEvent(firstEv, {refreshList: true});
-    else refreshEvents();
+    const filter = btn.dataset.filter;
+    if (eventFilter === filter) {
+      eventPanelPointer.cancelPending();
+      return;
+    }
+    const firstEv = activeDI.events.find((e) => e.kind === filter);
+    eventPanelPointer.roll(() => {
+      eventFilter = filter;
+      eventRail.scrollTop = 0;
+      document
+        .querySelectorAll('[data-filter]')
+        .forEach((p) => p.setAttribute('aria-pressed', String(p === btn)));
+      if (firstEv) selectEvent(firstEv, {refreshList: true});
+      else refreshEvents();
+    }, {list, panelChanges: Boolean(firstEv && firstEv !== selectedEvent)});
   });
 }
 
 list.addEventListener('click', (e) => {
   const entry = e.target.closest('[data-event]');
-  if (!entry || selectedEvent?.id === entry.dataset.event) return;
-  selectEvent(activeDI.events.find((c) => c.id === entry.dataset.event));
+  if (!entry) return;
+  const event = activeDI.events.find((item) => item.id === entry.dataset.event);
+  if (!event || event === selectedEvent) {
+    eventPanelPointer.cancelPending();
+    return;
+  }
+  eventPanelPointer.roll(() => selectEvent(event));
 });
 
 function stepDetails(event = selectedEvent, index = stepIndex) {
@@ -388,8 +393,7 @@ function renderStep({animateArc = false, motion = null} = {}) {
   byId('prev').setAttribute('aria-disabled', String(stepIndex === 0));
   byId('next').setAttribute('aria-disabled', String(stepIndex + 1 === count));
   setBtnLabel(byId('next'), 'Siguiente');
-  byId('progress-label').innerHTML =
-    `<strong>Paso ${stepIndex + 1} / ${count}</strong>`;
+  renderStepCounter(stepIndex + 1, count, {animate: animateArc});
 }
 
 let displayedPlanChanges = [];

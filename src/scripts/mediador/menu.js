@@ -23,16 +23,30 @@ moduleWorkspace.querySelectorAll('[data-module]').forEach((button) => {
 moduleNavigation.addEventListener('scroll', updateModuleBubblePointer, {passive: true});
 window.addEventListener('resize', updateModuleBubblePointer);
 
-function showModule(moduleId) {
+function showModule(moduleId, {animate = false} = {}) {
+  const previous = selectedModuleButton();
+  if (animate && previous?.dataset.module === moduleId) {
+    modulePanelPointer.cancelPending();
+    return;
+  }
+  if (animate && previous && previous.dataset.module !== moduleId) {
+    modulePanelPointer.roll(() => renderModule(moduleId));
+    return;
+  }
+  modulePanelPointer.cancel();
+  renderModule(moduleId);
+}
+
+function renderModule(moduleId) {
   const previous = selectedModuleButton();
   if (previous?.dataset.module === 'profile') stopSpeech();
-  if (previous && previous.dataset.module !== moduleId) modulePanelPointer.move();
 
   document.querySelectorAll('[data-module]').forEach((button) => {
     const isActive = button.dataset.module === moduleId;
     button.setAttribute('aria-pressed', String(isActive));
   });
   moduleStatus.textContent = '';
+  modulePanel.scrollTop = 0;
 
   const modules = {
     create: {title: 'Nuevo evento', render: renderCreateData},
@@ -162,5 +176,5 @@ function renderUserDiaries() {
 }
 
 document.querySelectorAll('[data-module]').forEach((button) => {
-  button.onclick = () => showModule(button.dataset.module);
+  button.onclick = () => showModule(button.dataset.module, {animate: true});
 });

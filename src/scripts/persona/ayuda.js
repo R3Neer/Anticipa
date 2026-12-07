@@ -8,6 +8,12 @@ function getAllQuestionsFlat() {
 }
 
 const answerFormat = byId('answer-format');
+const answerPanel = byId('help-response');
+const helpWorkspace = byId('help-workspace');
+const answerWords = byId('answer-words');
+const answerRolledUp = 'var(--answer-rolled-up)';
+const answerUnrolled = 'var(--paper-open-clip)';
+let answerMotion;
 
 function formatAnswer(preferred) {
   if (!activeTopic) return;
@@ -186,14 +192,14 @@ function showAnswer(topic, includeInTheme = false) {
       ? 'Tu mediador ha respondido a esta pregunta.'
       : 'Tu mediador actualizó esta respuesta. Antes: ' + previousAnswer
     : '';
-  byId('word-info').hidden = true;
+  answerWords.open = false;
+  renderWordExplanations(activeTopic);
 
-  byId('help-response').hidden = false;
-  byId('help-workspace').setAttribute('data-answer', '');
-  byId('help-response').scrollTop = 0;
+  openAnswerPanel();
+  answerPanel.scrollTop = 0;
   formatAnswer(activeDI.profile.format);
   renderHelpView();
-  byId('answer-heading').focus();
+  byId('answer-heading').focus({preventScroll: true});
 }
 
 function helpCard(label, iconTerm, activate) {
@@ -333,10 +339,48 @@ async function closeQuestionAndRestoreFocus() {
   if (await dismissQuestionPanel()) questionTrigger.focus();
 }
 
-function hideAnswer() {
-  activeTopic = null;
-  byId('help-response').hidden = true;
-  byId('help-workspace').removeAttribute('data-answer');
+function openAnswerPanel() {
+  if (!answerPanel.hidden && !answerPanel.inert) return;
+
+  const start = answerPanel.hidden ? answerRolledUp : getComputedStyle(answerPanel).clipPath;
+  answerMotion?.cancel();
+  answerPanel.hidden = false;
+  answerPanel.inert = false;
+  helpWorkspace.dataset.answer = '';
+  if (!eventReducedMotion.matches) {
+    answerMotion = answerPanel.animate(
+      [{clipPath: start}, {clipPath: answerUnrolled}],
+      {duration: 190, easing: 'ease-out'},
+    );
+  }
+}
+
+function hideAnswer(afterClose) {
+  const start = answerPanel.hidden ? answerUnrolled : getComputedStyle(answerPanel).clipPath;
+  answerMotion?.cancel();
+  answerMotion = null;
+
+  const finish = () => {
+    answerMotion = null;
+    activeTopic = null;
+    answerPanel.hidden = true;
+    answerPanel.inert = false;
+    delete helpWorkspace.dataset.answer;
+    afterClose?.();
+  };
+
+  if (!afterClose || answerPanel.hidden || eventReducedMotion.matches) {
+    finish();
+    return;
+  }
+
+  helpWorkspace.focus({preventScroll: true});
+  answerPanel.inert = true;
+  answerMotion = answerPanel.animate(
+    [{clipPath: start === 'none' ? answerUnrolled : start}, {clipPath: answerRolledUp}],
+    {duration: 160, easing: 'ease-in'},
+  );
+  answerMotion.onfinish = finish;
 }
 
 function resetHelpSelection() {
@@ -473,6 +517,7 @@ function closeHelp(returnToStep = true) {
 
   const finish = () => {
     helpMotion = null;
+    hideAnswer();
     helpScreen.hidden = true;
     helpScreen.inert = false;
     for (const section of eventSheet) section.inert = false;
@@ -512,6 +557,7 @@ eventReducedMotion.addEventListener('change', () => {
   if (!eventReducedMotion.matches) return;
   questionMotion?.finish();
   helpMotion?.finish();
+  answerMotion?.finish();
 });
 function repositionOpenQuestionPanel() {
   if (questionPanel.open) positionQuestionPanel();
@@ -551,21 +597,20 @@ answerFormat.addEventListener('change', () => formatAnswer(answerFormat.value));
 byId('answer-close').onclick = () => {
   const questionId = activeTopic?.id;
   stopSpeech();
-  hideAnswer();
-  renderHelpView();
-  const question = [
-    ...byId('help-topics').querySelectorAll('[data-question-id]'),
-  ].find((button) => button.dataset.questionId === questionId);
-  (question || byId('help-questions-title')).focus();
+  hideAnswer(() => {
+    renderHelpView();
+    const question = [...byId('help-topics').querySelectorAll('[data-question-id]')]
+      .find((button) => button.dataset.questionId === questionId);
+    (question || byId('help-questions-title')).focus();
+  });
 };
 byId('answer-audio').onclick = () => {
   if (activeTopic)
     speak(activeTopic.answer, byId('answer-audio'), byId('answer-status'));
 };
 
-byId('words').onclick = () => {
-  const combined =
-    `${activeTopic?.title || ''} ${activeTopic?.answer || ''}`.toLowerCase();
+function renderWordExplanations(topic) {
+  const combined = `${topic.title} ${topic.answer}`.toLowerCase();
   const dict = [
     {key: 'aseos', word: 'Aseos', def: 'significa baños.'},
     {
@@ -607,8 +652,7 @@ byId('words').onclick = () => {
     infoEl.innerHTML =
       'Todas las palabras de esta respuesta son <strong>sencillas</strong> y fáciles de entender.';
   }
-  infoEl.hidden = false;
-};
+}
 
 byId('report-answer').onclick = () => {
   if (!activeTopic) return;

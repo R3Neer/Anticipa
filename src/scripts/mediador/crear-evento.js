@@ -37,7 +37,7 @@ function renderCreateData() {
       <h3>Pasos (máximo 4 pasos iniciales)</h3>
       <div class="notice step-time-alert" id="steps-time-alert" role="status" hidden></div>
       <div class="scroll-box create-steps-scroll" id="steps-container"></div>
-      <div class="actions create-data-actions">
+      <div class="actions actions-end create-data-actions">
         <button type="button" class="action" id="add-step-btn">+ Añadir paso</button>
         <button type="submit" class="action primary">Siguiente: Material</button>
       </div>
@@ -323,7 +323,7 @@ function renderCreateMaterial() {
 
       <div id="m-list" class="material-list"></div>
     </div>
-    <div class="actions material-actions">
+    <div class="actions actions-end material-actions">
       <button type="button" class="action" id="m-back">Anterior</button>
       <button type="button" class="action primary" id="m-next">Siguiente: Revisión</button>
     </div>

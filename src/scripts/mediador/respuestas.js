@@ -2,8 +2,7 @@
 function renderAnswersEvents() {
   const activeEvents = activeDI.events.filter((e) => e.kind === 'pendientes');
   moduleContent.innerHTML = `
-    <h3>Eventos próximos de ${escapeHtml(activeDI.name)}</h3>
-    <p>Elige un evento para revisar o editar sus preguntas y respuestas.</p>
+    <p>Elige un evento para revisar sus respuestas.</p>
     <div class="active-events-grid">
       ${activeEvents
         .map((ev) => {
@@ -11,12 +10,12 @@ function renderAnswersEvents() {
             (r) => r.diId === activeDI.id && r.eventId === ev.id && !r.reviewed,
           ).length;
           return `
-          <button type="button" class="event-card-btn" data-ans-ev="${ev.id}">
+          <button type="button" class="action event-card-btn" data-ans-ev="${ev.id}">
             <div class="event-card-heading">
               <strong>${escapeHtml(ev.name)}</strong>
               ${unreviewed ? `<span class="notif-badge" title="Consultas pendientes de revisión">${unreviewed}</span>` : ''}
             </div>
-            <span>${escapeHtml(ev.date)} · ${ev.steps.length} pasos</span>
+            <span class="event-card-meta">${escapeHtml(ev.date)} · ${ev.steps.length} pasos</span>
           </button>
         `;
         })
@@ -61,7 +60,11 @@ function renderAnswersDetail(ev) {
           : '<p>Aún no se han hecho consultas en este evento.</p>'
       }
     </div>
-    ${evRecords.length ? `<div class="actions save-answers-actions"><button type="button" class="action primary" id="ans-save-all">Guardar cambios</button></div>` : ''}
+    ${evRecords.length ? `
+      <footer class="actions actions-end module-save-actions">
+        <button type="button" class="action primary" id="ans-save-all">Guardar cambios</button>
+      </footer>
+    ` : ''}
   `;
   byId('ans-back').onclick = renderAnswersEvents;
   // Aviso de Lectura Fácil mientras se escribe (no impide guardar).

@@ -117,7 +117,7 @@ function renderChecksPane() {
               : c.value
                 ? `<p class="check-value">${c.auto ? 'Encontrado en tu información adicional: ' : ''}<strong>${escapeHtml(c.value)}</strong>
                     <button type="button" class="action" data-check-edit="${c.id}">Cambiar</button></p>`
-                : `<div class="check-input">
+                : `<div class="actions actions-end check-input">
                     <label class="sr-only" for="chk-${c.id}">${escapeHtml(c.title)}</label>
                     <input id="chk-${c.id}" placeholder="${escapeHtml(c.placeholder)}">
                     <button type="button" class="action primary" data-check-save="${c.id}">Guardar</button>
@@ -273,7 +273,7 @@ function renderCreateReview() {
             <strong>${activeSt.aiResolved ? '✓ Revisión IA aplicada en este paso (editable)' : '✦ Revisión IA sugerida para este paso'}</strong>
             <label for="step-ai-input" class="review-step-note-label">Sugerencia / detalle del paso</label>
             <input id="step-ai-input" value="${escapeHtml(activeSt.aiNote)}" class="review-step-note">
-            <div class="actions review-note-actions">
+            <div class="actions actions-end review-note-actions">
               <button type="button" class="action primary review-compact-action" id="btn-apply-step-ai">
                 ${activeSt.aiResolved ? 'Guardar cambio de este paso' : 'Aplicar sugerencia IA a este paso'}
               </button>
@@ -315,7 +315,7 @@ function renderCreateReview() {
       </div>
     </div>
 
-    <div class="actions review-footer-actions">
+    <div class="actions actions-end review-footer-actions">
       <button type="button" class="action" id="r-back">Anterior</button>
       <button type="button" class="action primary" id="r-confirm">${pendingInfo && draft.confirmWarned ? 'Confirmar igualmente' : 'Confirmar evento'}</button>
     </div>

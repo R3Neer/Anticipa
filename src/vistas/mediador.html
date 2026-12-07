@@ -13,21 +13,23 @@
         </header>
 
         <div class="workspace">
-          <aside class="rail" aria-labelledby="phases-heading">
-            <h2 id="phases-heading">Menú del mediador</h2>
-            <ul class="module-list" aria-label="Secciones del tutor">
-              <li
-                ><button
-                  class="action"
-                  type="button"
-                  data-module="create"
-                  aria-pressed="true"
-                  ><span class="mod-label">Nuevo Evento</span></button
-                ></li
-              >
+          <nav class="module-navigation" aria-label="Menú del mediador">
+            <ul class="rail module-list" aria-label="Eventos y seguimiento">
+              <li>
+                <button class="action" type="button" data-module="create" aria-pressed="true">
+                  <svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M7 3v4m10-4v4M3 9h18m-9 3v6m-3-3h6" />
+                  </svg>
+                  Nuevo evento
+                </button>
+              </li>
               <li>
                 <button class="action" type="button" data-module="adjust">
-                  <span class="mod-label">Ajustar evento</span>
+                  <svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 20h4l12-12-4-4L4 16v4Zm10-14 4 4" />
+                  </svg>
+                  Ajustar evento
                   <span
                     class="notif-badge"
                     id="badge-adjust"
@@ -38,7 +40,10 @@
               </li>
               <li>
                 <button class="action" type="button" data-module="answers">
-                  <span class="mod-label">Respuestas</span>
+                  <svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 4h16v12H9l-5 4V4Zm4 5h8m-8 3h6" />
+                  </svg>
+                  Respuestas
                   <span
                     class="notif-badge"
                     id="badge-answers"
@@ -47,25 +52,38 @@
                   >
                 </button>
               </li>
-              <li
-                ><button class="action" type="button" data-module="experience"
-                  ><span class="mod-label">Diarios</span>
-                  <span class="notif-badge" id="badge-diaries" title="Diarios por leer" hidden></span></button
-                ></li
-              >
+              <li>
+                <button class="action" type="button" data-module="experience">
+                  <svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 3h14v18H5zM8 3v18m3-13h5m-5 4h5" />
+                  </svg>
+                  Diarios
+                  <span class="notif-badge" id="badge-diaries" title="Diarios por leer" hidden></span>
+                </button>
+              </li>
+            </ul>
+            <ul class="rail module-list" aria-label="Perfil y acceso">
+              <li>
+                <button class="action" type="button" data-module="profile">
+                  <svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="7" r="3" />
+                    <path d="M5 20v-1a7 7 0 0 1 14 0v1H5z" />
+                  </svg>
+                  Ajustar perfil
+                </button>
+              </li>
               <li>
                 <button class="action" type="button" data-module="access">
-                  <span class="mod-label">Solicitudes de acceso</span>
+                  <svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="5" y="10" width="14" height="11" rx="2" />
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" />
+                  </svg>
+                  Solicitudes de acceso
                   <span class="notif-badge" id="badge-access" title="Solicitudes sin confirmar" hidden></span>
                 </button>
               </li>
-              <li
-                ><button class="action" type="button" data-module="profile"
-                  ><span class="mod-label">Ajustar perfil</span></button
-                ></li
-              >
             </ul>
-          </aside>
+          </nav>
 
           <!-- PANEL DINÁMICO UNIFICADO DEL MEDIADOR -->
           <section
@@ -73,9 +91,9 @@
             id="module-panel"
             aria-labelledby="module-title"
           >
-            <h2 id="module-title" tabindex="-1">Nuevo Evento</h2>
-            <div id="module-content"></div>
+            <h2 id="module-title" tabindex="-1">Nuevo evento</h2>
             <p role="status" id="module-status"></p>
+            <div id="module-content"></div>
           </section>
         </div>
       </section>

@@ -2,19 +2,19 @@
 function renderAdjustEvents() {
   const activeEvents = activeDI.events.filter((e) => e.kind === 'pendientes');
   moduleContent.innerHTML = `
-    <p class="module-description">Selecciona un evento activo para modificar sus pasos o resolver las incidencias del plan.</p>
+    <p class="module-description">Elige el evento que quieres ajustar.</p>
     <div class="active-events-grid">
       ${activeEvents
         .map((ev) => {
           const alert = eventAlerts.get(`${activeDI.id}:${ev.id}`);
           const hasPendingAlert = alert && !alert.resolved;
           return `
-          <button type="button" class="event-card-btn${hasPendingAlert ? ' event-card-alert' : ''}" data-adj-ev="${ev.id}">
+          <button type="button" class="action event-card-btn" data-adj-ev="${ev.id}">
             <div class="event-card-heading">
               <strong>${escapeHtml(ev.name)}</strong>
               ${hasPendingAlert ? `<span class="notif-badge" title="Incidencia detectada">!</span>` : ''}
             </div>
-            <span>${escapeHtml(ev.date)} · ${ev.steps.length} pasos</span>
+            <span class="event-card-meta">${escapeHtml(ev.date)} · ${ev.steps.length} pasos</span>
             ${hasPendingAlert ? `<small class="event-alert-label">⚠ ${escapeHtml(alert.title)}</small>` : ''}
           </button>
         `;
@@ -39,7 +39,7 @@ function renderAdjustDetail(ev, selectedIndex) {
 
   moduleContent.innerHTML = `
     <div class="adjust-event-head">
-      <h3>Ajustar: ${escapeHtml(ev.name)}</h3>
+      <h3>${escapeHtml(ev.name)}</h3>
       <button type="button" class="action" id="adj-back">Volver</button>
     </div>
 
@@ -105,11 +105,11 @@ function renderAdjustDetail(ev, selectedIndex) {
           <label for="adj-keep-same">Mensaje de tranquilidad para ${escapeHtml(activeDI.name)} (qué se mantiene igual)</label>
           <input id="adj-keep-same" required value="Sigues acompañado por Laura y tu grupo.">
         </div>
-        <div class="actions">
-          <button type="submit" class="action primary">Guardar ajuste y avisar a ${escapeHtml(activeDI.name)}</button>
-        </div>
       </form>
     </div>
+    <footer class="actions actions-end module-save-actions">
+      <button type="submit" form="f-adjust-event" class="action primary">Guardar ajuste y avisar</button>
+    </footer>
   `;
 
   /* ---- Coherencia de horas entre pasos ----

@@ -40,7 +40,7 @@ summary {
   box-shadow: var(--tile-shadow);
 }
 @media (hover: hover) {
-  :is(.action, .entry, .brand, .event-card-btn, summary):hover:not(:disabled, [aria-disabled='true']),
+  :is(.action, .entry, .brand, summary):hover:not(:disabled, [aria-disabled='true']),
   .paper-choice:has(input:enabled):hover {
     background: var(--button-hover, var(--selected));
   }
@@ -79,6 +79,12 @@ button[aria-pressed='true']:enabled:not([aria-disabled='true']) {
   flex-wrap: wrap;
   gap: 0.55rem;
 }
+.actions-end {
+  justify-content: flex-end;
+}
+.actions-end > :last-child {
+  margin-inline-start: auto;
+}
 
 .action.action-danger {
   color: var(--danger-ink);
@@ -94,35 +100,22 @@ select {
   min-height: var(--field-min-height);
   padding: 0.5rem 0.65rem;
   border-radius: var(--small-radius);
-  background: var(--field-surface);
+  background: var(--text-well);
   color: var(--ink);
   border: 0;
-  border-block-end: 2px solid var(--keyline);
-}
-:is(textarea, input:not([type='radio'], [type='checkbox']), select):focus-visible {
-  outline: 0;
-  border-block-end-color: var(--focus);
-  box-shadow: inset 0 -2px var(--focus);
-}
-:is(textarea, input:not([type]), input[type='text'], input[type='email'],
-  input[type='password'], input[type='search'], input[type='url'], input[type='tel'],
-  input[type='number']) {
-  border: 0;
-  background: var(--text-well);
   box-shadow: var(--paper-inset-shadow);
 }
-:is(textarea, input:not([type]), input[type='text'], input[type='email'],
-  input[type='password'], input[type='search'], input[type='url'], input[type='tel'],
-  input[type='number']):focus {
+:is(textarea, input:not([type='radio'], [type='checkbox']), select):focus {
   background-color: var(--text-well-focus);
   box-shadow: var(--text-well-focus-shadow);
   caret-color: var(--focus);
   translate: 0 1px;
 }
+:is(textarea, input:not([type='radio'], [type='checkbox'])):focus-visible {
+  outline: 0;
+}
 @media (prefers-reduced-motion: no-preference) {
-  :is(textarea, input:not([type]), input[type='text'], input[type='email'],
-    input[type='password'], input[type='search'], input[type='url'], input[type='tel'],
-    input[type='number']) {
+  :is(textarea, input:not([type='radio'], [type='checkbox']), select) {
     transition: background-color var(--control-motion), box-shadow var(--control-motion),
       translate var(--control-motion);
   }
@@ -131,6 +124,57 @@ select {
   :is(textarea, input:not([type='radio'], [type='checkbox']), select):focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
+  }
+}
+
+/* El selector conserva su teclado y semántica nativos. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  select:not([multiple]),
+  select:not([multiple])::picker(select) {
+    appearance: base-select;
+  }
+  select:not([multiple])::picker(select) {
+    border: 0;
+    border-radius: var(--small-radius);
+    padding: 0.25rem;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--tile-shadow);
+    margin-block: 0.25rem;
+    max-inline-size: calc(100vw - 1rem);
+  }
+  select:not([multiple]) option {
+    padding: 0.55rem 0.65rem;
+    border-radius: calc(var(--small-radius) * 0.65);
+    white-space: normal;
+  }
+  select:not([multiple]) option:is(:hover, :focus, :checked) {
+    background: var(--selected);
+    color: var(--ink);
+  }
+  select:not([multiple]):open::picker-icon {
+    rotate: 180deg;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    select:not([multiple])::picker-icon {
+      transition: rotate var(--control-motion);
+    }
+    select:not([multiple])::picker(select) {
+      --picker-rolled: inset(-0.2rem -0.75rem calc(100% - 0.35rem) round 0.35rem);
+      clip-path: var(--picker-rolled);
+      transition:
+        clip-path 240ms ease,
+        display 240ms allow-discrete,
+        overlay 240ms allow-discrete;
+    }
+    select:not([multiple]):open::picker(select) {
+      clip-path: inset(-1rem round 0.35rem);
+    }
+    @starting-style {
+      select:not([multiple]):open::picker(select) {
+        clip-path: var(--picker-rolled);
+      }
+    }
   }
 }
 
@@ -144,12 +188,7 @@ select {
 .field-error::before {
   content: '⚠ ';
 }
-[aria-invalid='true'] {
-  border-block-end-color: var(--field-error-border);
-}
-:is(textarea, input:not([type]), input[type='text'], input[type='email'],
-  input[type='password'], input[type='search'], input[type='url'], input[type='tel'],
-  input[type='number'])[aria-invalid='true'] {
+:is(textarea, input, select)[aria-invalid='true'] {
   background-color: var(--form-error-bg);
 }
 .form-error-summary {

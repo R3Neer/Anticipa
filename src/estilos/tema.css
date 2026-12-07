@@ -29,7 +29,6 @@
   --accent: #284766;
   --accent-hover: #193449;
   --selected: #dceaf7;
-  --keyline: #3c4656;
   --border: #6b6069;
   --focus: var(--accent);
   --badge-bg: #c32242;
@@ -62,7 +61,6 @@
   --primary-button-shadow: 0 3px 7px rgb(34 37 56 / 23%), 0 7px 12px -5px rgb(34 37 56 / 30%);
   --danger-ink: #842e45;
   --field-error-ink: #9e1f22;
-  --field-error-border: #b3261e;
   --form-error-bg: #fde8e8;
   --form-error-ink: #8f1f21;
   --auth-muted-ink: var(--sub);

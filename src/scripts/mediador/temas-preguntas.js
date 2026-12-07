@@ -31,7 +31,9 @@ function renderHelpEditor(event, initialIndex = 0) {
           <h4>Añadir tema</h4>
           <label for="help-editor-topic-name">Nombre del tema</label>
           <input id="help-editor-topic-name" required placeholder="Ejemplo: Antes de salir">
-          <button type="submit" class="action" disabled>Añadir tema</button>
+          <div class="actions actions-end">
+            <button type="submit" class="action" disabled>Añadir tema</button>
+          </div>
         </form>
 
         <form class="help-editor-card" id="help-editor-question-form">
@@ -44,9 +46,9 @@ function renderHelpEditor(event, initialIndex = 0) {
           <textarea id="help-editor-answer" rows="3" required></textarea>
           <label for="help-editor-source">Fuente (opcional)</label>
           <input id="help-editor-source">
-          <div class="actions">
-            <button type="submit" class="action primary" id="help-editor-publish" disabled>Publicar pregunta</button>
+          <div class="actions actions-end">
             <button type="button" class="action" id="help-editor-cancel" hidden>Cancelar edición</button>
+            <button type="submit" class="action primary" id="help-editor-publish" disabled>Publicar pregunta</button>
           </div>
         </form>
       </div>

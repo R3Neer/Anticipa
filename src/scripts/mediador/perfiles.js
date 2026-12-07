@@ -50,7 +50,7 @@ function openStandaloneAddDI() {
           </div>
         </div>
 
-        <div class="actions add-di-actions">
+        <div class="actions actions-end add-di-actions">
           <button type="submit" class="action primary">Guardar cuenta</button>
         </div>
       </form>

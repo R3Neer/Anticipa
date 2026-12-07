@@ -2,6 +2,7 @@ const moduleContent = byId('module-content');
 const moduleStatus = byId('module-status');
 const modulePanel = byId('module-panel');
 const moduleWorkspace = byId('tutor').querySelector('.workspace');
+const moduleNavigation = moduleWorkspace.querySelector('.module-navigation');
 
 function updateModuleBubblePointer() {
   const activeButton = moduleWorkspace.querySelector(
@@ -25,13 +26,11 @@ function updateModuleBubblePointer() {
 const modulePointerObserver = new ResizeObserver(updateModuleBubblePointer);
 modulePointerObserver.observe(moduleWorkspace);
 modulePointerObserver.observe(modulePanel);
-modulePointerObserver.observe(moduleWorkspace.querySelector('.rail'));
+modulePointerObserver.observe(moduleNavigation);
 moduleWorkspace.querySelectorAll('[data-module]').forEach((button) => {
   modulePointerObserver.observe(button);
 });
-moduleWorkspace
-  .querySelector('.rail')
-  .addEventListener('scroll', updateModuleBubblePointer, {passive: true});
+moduleNavigation.addEventListener('scroll', updateModuleBubblePointer, {passive: true});
 window.addEventListener('resize', updateModuleBubblePointer);
 
 function showModule(moduleId) {
@@ -41,15 +40,14 @@ function showModule(moduleId) {
   });
   moduleStatus.textContent = '';
 
-  const name = activeDI.name;
   const modules = {
-    create: {title: 'Nuevo Evento para ' + name, render: renderCreateData},
-    adjust: {title: 'Ajustar evento · ' + name, render: renderAdjustEvents},
-    answers: {title: 'Respuestas · ' + name, render: renderAnswersEvents},
-    experience: {title: 'Diarios de ' + name, render: renderUserDiaries},
+    create: {title: 'Nuevo evento', render: renderCreateData},
+    adjust: {title: 'Ajustar evento', render: renderAdjustEvents},
+    answers: {title: 'Respuestas', render: renderAnswersEvents},
+    experience: {title: 'Diarios', render: renderUserDiaries},
     access: {title: 'Solicitudes de acceso', render: renderAccessRequests},
     profile: {
-      title: 'Ajustar perfil de ' + name,
+      title: 'Ajustar perfil de ' + activeDI.name,
       render: renderProfileSettings,
     },
   };

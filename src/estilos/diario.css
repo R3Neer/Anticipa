@@ -170,10 +170,10 @@
 .diary-rating-bar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 2px solid var(--keyline);
+  gap: 0.15rem;
   border-radius: 0.85rem;
   overflow: hidden;
-  background: #fff;
+  background: var(--surface-soft);
   box-shadow: var(--tile-shadow);
 }
 .diary-rating-bar label {
@@ -183,6 +183,7 @@
   justify-content: center;
   gap: 0.3rem;
   padding: 0.6rem 0.4rem;
+  background: var(--field-surface);
   min-height: 6.1rem;
   border-right: 1px solid var(--border);
   cursor: pointer;
@@ -190,12 +191,9 @@
   text-align: center;
   font-size: 0.95rem;
 }
-.diary-rating-bar label:last-child {
-  border-right: 0;
-}
 .diary-rating-bar label:has(:checked) {
   background: var(--selected);
-  box-shadow: inset 0 -4px var(--accent);
+  box-shadow: var(--selection-inset);
 }
 .diary-rating-bar svg {
   width: 2.85rem;
@@ -216,16 +214,17 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  border: 2px solid var(--keyline);
   border-radius: var(--small-radius);
   padding: 0.55rem 0.85rem;
   min-height: 52px;
   cursor: pointer;
   font-weight: 700;
-  background: #fff;
+  background: var(--field-surface);
+  box-shadow: var(--tile-shadow);
 }
 .diary-emotions-grid label:has(:checked) {
   background: var(--selected);
+  box-shadow: var(--selection-inset);
 }
 .diary-emotions-grid svg {
   width: 2.2rem;
@@ -234,10 +233,9 @@
 }
 
 .diary-summary {
-  background: var(--surface-soft);
+  background: var(--paper-note);
   padding: 0.9rem;
   border-radius: var(--radius);
-  border: 1px solid var(--border);
 }
 .diary-summary > div {
   display: grid;
@@ -286,7 +284,6 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  border: 2px solid var(--keyline);
   border-radius: var(--small-radius);
   padding: 0.4rem 0.6rem;
   min-height: 48px;
@@ -294,12 +291,13 @@
   font-weight: 700;
   font-size: 0.95rem;
   line-height: 1.2;
-  background: #fff;
+  background: var(--field-surface);
   cursor: pointer;
+  box-shadow: var(--tile-shadow);
 }
 .diary-missed-grid label:has(:checked) {
   background: var(--selected);
-  box-shadow: inset 0 -3px var(--accent);
+  box-shadow: var(--selection-inset);
 }
 .missed-icon {
   /* .arasaac-picto usa position:absolute; el contenedor debe ser su referencia */

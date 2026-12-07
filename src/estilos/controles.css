@@ -9,16 +9,16 @@ summary {
   min-height: var(--button-min-size);
   min-width: var(--button-min-size);
   padding: 0.5rem 0.85rem;
-  background: var(--surface);
   color: var(--ink);
   font-size: 0.96rem;
   line-height: 1.2;
   text-align: center;
   font-weight: 650;
-  border: 1px solid var(--keyline);
   border-radius: var(--small-radius);
   box-shadow: var(--button-shadow);
   cursor: pointer;
+  border: 0;
+  background: var(--field-surface);
 }
 .action:not(:disabled):not([aria-disabled='true']):hover,
 .entry:hover,
@@ -29,7 +29,6 @@ summary:hover {
 .action.primary {
   background: var(--accent);
   color: var(--text-button);
-  border-color: var(--accent);
   box-shadow: var(--primary-button-shadow);
 }
 .action.primary:not(:disabled):not([aria-disabled='true']):hover {
@@ -54,8 +53,8 @@ summary:hover {
 }
 
 .action.action-danger {
-  border-color: var(--danger-border);
   color: var(--danger-ink);
+  background: var(--event-alert-bg);
 }
 
 /* Campos */
@@ -66,10 +65,11 @@ select {
   max-width: 100%;
   min-height: var(--field-min-height);
   padding: 0.5rem 0.65rem;
-  border: 1px solid var(--keyline);
   border-radius: var(--small-radius);
   background: var(--field-surface);
   color: var(--ink);
+  border: 0;
+  border-block-end: 2px solid var(--keyline);
 }
 
 /* ---- Errores de formulario ---- */
@@ -83,8 +83,7 @@ select {
   content: '⚠ ';
 }
 [aria-invalid='true'] {
-  border-color: var(--field-error-border) !important;
-  box-shadow: var(--field-error-shadow);
+  border-block-end-color: var(--field-error-border);
 }
 .form-error-summary {
   margin: 0 0 0.75rem;

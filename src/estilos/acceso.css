@@ -5,20 +5,19 @@ body:has(#auth-screen:not([hidden])) header.top {
 
 .auth-screen {
   flex: 1;
-  min-height: 100vh;
+  min-height: 0;
   overflow-y: auto;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   padding: 1.5rem;
 }
 .auth-card {
   width: min(100%, 31rem);
   background: var(--surface);
-  border: 2px solid var(--keyline);
   border-radius: var(--radius);
   padding: clamp(1.4rem, 3vw, 2.1rem);
-  box-shadow: var(--shadow4);
+  box-shadow: var(--shadow16);
 }
 .auth-card h1 {
   font-size: 1.6rem;
@@ -39,7 +38,6 @@ body:has(#auth-screen:not([hidden])) header.top {
   margin-bottom: 0.25rem;
 }
 .action.auth-link {
-  border-color: transparent;
   background: transparent;
   box-shadow: none;
   text-decoration: underline;
@@ -50,9 +48,8 @@ body:has(#auth-screen:not([hidden])) header.top {
 }
 #tutor-demo-mail {
   padding: 0.75rem;
-  border: 1px solid var(--border);
   border-radius: var(--small-radius);
-  background: var(--surface-soft);
+  background: var(--paper-blue);
 }
 #tutor-demo-mail summary {
   cursor: pointer;
@@ -61,7 +58,6 @@ body:has(#auth-screen:not([hidden])) header.top {
   display: grid;
   gap: 0.75rem;
   padding: 1.1rem;
-  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface-soft);
 }
@@ -122,11 +118,11 @@ body:has(#auth-screen:not([hidden])) header.top {
   padding: 0.65rem 1.5rem;
   background: var(--auth-code-bg);
   color: var(--auth-code-ink);
-  border: 3px solid var(--auth-code-ink);
   border-radius: 18px;
   font-size: 3.25rem;
   font-weight: 800;
   letter-spacing: 0.08em;
+  box-shadow: var(--tile-shadow);
 }
 .challenge-hint {
   display: flex;
@@ -157,7 +153,6 @@ body:has(#auth-screen:not([hidden])) header.top {
   width: 100%;
   background: var(--auth-secondary-bg);
   color: var(--auth-secondary-ink);
-  border: 1px solid var(--auth-secondary-border);
   font-size: 0.95rem;
   font-weight: 500;
 }

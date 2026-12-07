@@ -2,9 +2,12 @@
 .rail,
 .panel {
   background: var(--surface);
-  border: 2px solid var(--keyline);
   border-radius: var(--radius);
   box-shadow: var(--shadow4);
+}
+.rail {
+  background-color: var(--paper-rail);
+  background-image: var(--paper-grain);
 }
 
 /* Indicador de pasos */
@@ -20,7 +23,6 @@
 }
 .phase-list li {
   background: var(--surface-soft);
-  border: 1px solid var(--border);
   text-align: center;
   padding: 0.6rem 0.9rem;
   font-weight: 650;
@@ -47,8 +49,9 @@
   border-radius: 0 0.6rem 0.6rem 0;
 }
 .phase-list li[aria-current] {
-  background: var(--success-pill);
+  background: var(--selected);
   color: var(--ink);
+  box-shadow: var(--selection-inset);
   font-weight: 800;
 }
 .phase-list small {
@@ -77,4 +80,21 @@
 .change-count {
   margin-inline-start: 0.35rem;
   flex-shrink: 0;
+}
+
+@media (forced-colors: active) {
+  .action,
+  .entry {
+    border: 1px solid ButtonText;
+  }
+  .phase-list li[aria-current],
+  .action[aria-pressed='true'],
+  .entry[aria-pressed='true'] {
+    outline: 3px double Highlight;
+    outline-offset: -5px;
+  }
+  :is(.action, .entry):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
 }

@@ -246,6 +246,28 @@
   padding: 0.75rem 0.9rem;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .answer-words summary::after {
+    transition: rotate var(--control-motion);
+  }
+  @supports (interpolate-size: allow-keywords) and selector(::details-content) {
+    .answer-words::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      clip-path: var(--paper-rolled-up);
+      transition:
+        block-size var(--control-motion),
+        clip-path var(--control-motion),
+        content-visibility var(--control-motion) allow-discrete;
+    }
+    .answer-words[open]::details-content {
+      block-size: auto;
+      clip-path: var(--paper-open-clip);
+    }
+  }
+}
+
 .answer-source {
   padding: 0.75rem 0.9rem;
   margin-top: 0.85rem;

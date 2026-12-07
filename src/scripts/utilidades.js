@@ -14,8 +14,12 @@ function finishWizardSlide(container) {
   wizardSlides.get(container)?.animation.finish();
 }
 
-function slideWizardStep(container, direction, render, {exitDuration = 160, entryDuration = 240} = {}) {
-  const page = container.querySelector('.wizard-page');
+function slideWizardStep(container, direction, render, {
+  exitDuration = 160,
+  entryDuration = 240,
+  pageSelector = '.wizard-page',
+} = {}) {
+  const page = container.querySelector(pageSelector);
   const start = page ? getComputedStyle(page).transform : 'none';
   cancelWizardSlide(container);
   if (!page || !direction || wizardReducedMotion.matches) {
@@ -35,7 +39,7 @@ function slideWizardStep(container, direction, render, {exitDuration = 160, entr
     cancelWizardSlide(container);
     if (!page.isConnected || !page.getClientRects().length) return;
     render();
-    const next = container.querySelector('.wizard-page');
+    const next = container.querySelector(pageSelector);
     if (!next || wizardReducedMotion.matches) return;
     const nextViewport = next.parentElement;
     nextViewport.setAttribute('data-wizard-clipping', '');

@@ -1,6 +1,7 @@
 /* VISTA LIMPIA INDEPENDIENTE PARA AÑADIR USUARIO DI */
 function openStandaloneAddDI() {
   modulePanelPointer.cancel();
+  cancelWizardSlide(moduleContent);
   byId('tutor-di-selector').hidden = true;
   byId('tutor').querySelector('.workspace').hidden = true;
 
@@ -20,7 +21,7 @@ function openStandaloneAddDI() {
   standSection.innerHTML = `
     <div class="add-di-standalone">
       <div class="add-di-head">
-        <h2>Crear cuenta nueva</h2>
+        <h2 tabindex="-1">Crear cuenta nueva</h2>
         <button type="button" class="action" id="close-standalone-di">← Volver</button>
       </div>
       <p class="module-description">Escribe un nombre y elige cómo prefiere ver la información.</p>
@@ -83,7 +84,7 @@ function openStandaloneAddDI() {
     byId('tutor').querySelector('.workspace').hidden = false;
     if (currentSession?.role === 'tutor')
       byId('tutor-di-selector').hidden = false;
-    showModule('create');
+    landModulePage(() => showModule('create'), '#d-title');
   };
 
   byId('close-standalone-di').onclick = exitStandalone;
@@ -118,6 +119,9 @@ function openStandaloneAddDI() {
     status.textContent = `✓ Cuenta de ${newName} guardada.`;
     byId('s-di-name').value = '';
   };
+
+  landPaper(standSection.querySelector('.add-di-standalone'));
+  standSection.querySelector('h2').focus({preventScroll: true});
 }
 
 /* SECCIÓN INDEPENDIENTE Y ÚLTIMA DEL MENÚ: AJUSTAR PERFIL */
@@ -239,6 +243,7 @@ function renderProfileSettings() {
     button.parentElement.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-pressed', 'true');
     renderProfilePreview();
+    landPaper(byId('profile-sample'), {shadow: false});
     byId('profile-save-status').textContent = profileSettings[field].saved;
   };
 }

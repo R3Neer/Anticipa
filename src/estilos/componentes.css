@@ -30,6 +30,38 @@
   box-shadow: var(--paper-seated-shadow);
 }
 
+.paper-disclosure summary::after {
+  content: '';
+  margin-inline-start: auto;
+  border: 0.35em solid transparent;
+  border-block-end: 0;
+  border-block-start-color: currentColor;
+}
+.paper-disclosure[open] summary::after {
+  rotate: 180deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paper-disclosure summary::after {
+    transition: rotate var(--control-motion);
+  }
+  @supports (interpolate-size: allow-keywords) and selector(::details-content) {
+    .paper-disclosure::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      clip-path: var(--paper-rolled-up);
+      transition:
+        block-size var(--control-motion),
+        clip-path var(--control-motion),
+        content-visibility var(--control-motion) allow-discrete;
+    }
+    .paper-disclosure[open]::details-content {
+      block-size: auto;
+      clip-path: var(--paper-open-clip);
+    }
+  }
+}
+
 /* El triángulo conecta la selección con su panel. */
 .workspace:has(> .panel-pointer) {
   position: relative;

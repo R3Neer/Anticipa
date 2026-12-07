@@ -30,10 +30,10 @@ function renderAnswersEvents() {
     </div>
   `;
   moduleContent.querySelectorAll('[data-ans-ev]').forEach((btn) => {
-    btn.onclick = () =>
-      renderAnswersDetail(
-        activeDI.events.find((e) => e.id === btn.dataset.ansEv),
-      );
+    btn.onclick = () => {
+      const event = activeDI.events.find((item) => item.id === btn.dataset.ansEv);
+      landModulePage(() => renderAnswersDetail(event), '.answer-panel-heading h3');
+    };
   });
 }
 
@@ -43,7 +43,7 @@ function renderAnswersDetail(ev) {
   );
   moduleContent.innerHTML = `
     <div class="answer-panel-heading">
-      <h3>${escapeHtml(ev.name)}</h3>
+      <h3 tabindex="-1">${escapeHtml(ev.name)}</h3>
       <button type="button" class="action" id="ans-back">Volver</button>
     </div>
     <div class="scroll-box" id="ans-list">
@@ -73,7 +73,8 @@ function renderAnswersDetail(ev) {
       </footer>
     ` : ''}
   `;
-  byId('ans-back').onclick = renderAnswersEvents;
+  byId('ans-back').onclick = () =>
+    landModulePage(renderAnswersEvents, `[data-ans-ev="${CSS.escape(ev.id)}"]`);
   // Aviso de Lectura Fácil mientras se escribe (no impide guardar).
   moduleContent.querySelectorAll('[data-ans-key]').forEach((ta) => {
     const hint = document.createElement('p');
@@ -120,6 +121,8 @@ function renderAnswersDetail(ev) {
       refreshErrorSummary(list);
       moduleStatus.textContent = 'Cambios guardados y marcados como revisados.';
       renderAnswersDetail(ev);
+      landPaper(byId('ans-list'), {shadow: false});
+      byId('ans-save-all')?.focus({preventScroll: true});
     };
   }
 }

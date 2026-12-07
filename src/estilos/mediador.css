@@ -38,7 +38,7 @@
 #module-content > .phase-list {
   margin-block-start: 0;
 }
-#module-panel:has(#module-content > .wizard-window) {
+#module-panel:has(#module-content > .phase-list) {
   --notice-width: 100%;
 }
 .module-sheet {
@@ -750,7 +750,7 @@
 .adjust-step-actions {
   margin-top: 0.55rem;
 }
-.adjust-event-form {
+:is(.adjust-event-form, .adjust-event-fields) {
   display: grid;
   gap: 0.75rem;
 }
@@ -960,19 +960,24 @@
   flex-direction: column;
 }
 
-#module-content:has(> :is(#ans-list, .adjust-event-scroll)) {
+#module-content:has(> :is(#ans-list, .adjust-event-window)),
+.adjust-event-window,
+.adjust-event-window > .wizard-page {
   display: flex;
   flex: 1;
   min-height: 0;
   flex-direction: column;
 }
-#module-content > :is(#ans-list, .adjust-event-scroll) {
+:is(#module-content > #ans-list, .adjust-event-window .adjust-event-scroll) {
   flex: 1;
   max-height: none;
   align-content: start;
 }
+:is(.module-pane-window, .adjust-event-window)[data-wizard-clipping] {
+  pointer-events: none;
+}
 @media (max-width: 46rem) {
-  #module-content > :is(#ans-list, .adjust-event-scroll) {
+  :is(#module-content > #ans-list, .adjust-event-window .adjust-event-scroll) {
     overflow-y: visible;
   }
 }

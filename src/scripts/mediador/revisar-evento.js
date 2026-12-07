@@ -1,5 +1,6 @@
 /* FASE 3 DE NUEVO EVENTO: REVISIÓN IA INDEPENDIENTE DENTRO DE CADA PASO */
-let reviewMainTab = 'info'; // "steps" | "materials"
+const reviewTabs = ['info', 'steps', 'materials'];
+let reviewMainTab = 'info';
 let reviewSelectedStepIdx = 0;
 let reviewSelectedMatIdx = 0;
 
@@ -239,78 +240,82 @@ function renderCreateReview() {
       </button>
     </div>
 
-    <div id="rev-pane-info" ${reviewMainTab === 'info' ? '' : 'hidden'}>
-      ${renderChecksPane()}
-    </div>
-    <!-- APARTADO 1: PASOS CON REVISIÓN IA INDEPENDIENTE EN CADA PASO -->
-    <div id="rev-pane-steps" ${reviewMainTab === 'steps' ? '' : 'hidden'}>
-      <div class="review-step-pills" role="group" aria-label="Seleccionar paso">
-        ${draft.steps
-          .map((s, i) => {
-            const needsDot = s.aiNeedsReview && !s.aiResolved;
-            return `
-            <button type="button" class="action review-option-action" data-rev-step="${i}" aria-pressed="${i === reviewSelectedStepIdx}">
-              <span>Paso ${i + 1}: ${escapeHtml(s.title || 'Sin título')}</span>
-              ${needsDot ? `<span class="notif-badge" title="Este paso requiere revisión IA">!</span>` : ''}
-            </button>
-          `;
-          })
-          .join('')}
-      </div>
-
-      <div class="review-compact-card">
-        <div class="review-step-heading">
-          <strong>Paso ${reviewSelectedStepIdx + 1} · ${escapeHtml(activeSt.type === 'transporte' ? 'Transporte' : 'Actividad')}</strong>
-          <span class="review-step-time">${escapeHtml(activeSt.start)} – ${escapeHtml(activeSt.end)}</span>
+    <div class="wizard-window module-pane-window">
+      <div class="wizard-page" id="review-tab-page">
+        <div id="rev-pane-info" ${reviewMainTab === 'info' ? '' : 'hidden'}>
+          ${renderChecksPane()}
         </div>
-        <p><strong>Título:</strong> ${escapeHtml(activeSt.title || '—')}</p>
-        <p><strong>Lugar / Ruta:</strong> ${escapeHtml(activeSt.type === 'transporte' ? `${activeSt.origin || 'Origen'} → ${activeSt.dest || 'Destino'}` : activeSt.place || '—')}</p>
+        <!-- APARTADO 1: PASOS CON REVISIÓN IA INDEPENDIENTE EN CADA PASO -->
+        <div id="rev-pane-steps" ${reviewMainTab === 'steps' ? '' : 'hidden'}>
+          <div class="review-step-pills" role="group" aria-label="Seleccionar paso">
+            ${draft.steps
+              .map((s, i) => {
+                const needsDot = s.aiNeedsReview && !s.aiResolved;
+                return `
+                <button type="button" class="action review-option-action" data-rev-step="${i}" aria-pressed="${i === reviewSelectedStepIdx}">
+                  <span>Paso ${i + 1}: ${escapeHtml(s.title || 'Sin título')}</span>
+                  ${needsDot ? `<span class="notif-badge" title="Este paso requiere revisión IA">!</span>` : ''}
+                </button>
+              `;
+              })
+              .join('')}
+          </div>
 
-        ${
-          activeSt.aiNeedsReview
-            ? `
-          <div class="step-ai-box" data-resolved="${String(activeSt.aiResolved)}">
-            <strong>${activeSt.aiResolved ? '✓ Revisión IA aplicada en este paso (editable)' : '✦ Revisión IA sugerida para este paso'}</strong>
-            <label for="step-ai-input" class="review-step-note-label">Sugerencia / detalle del paso</label>
-            <input id="step-ai-input" value="${escapeHtml(activeSt.aiNote)}" class="review-step-note">
-            <div class="actions actions-end review-note-actions">
-              <button type="button" class="action primary review-compact-action" id="btn-apply-step-ai">
-                ${activeSt.aiResolved ? 'Guardar cambio de este paso' : 'Aplicar sugerencia IA a este paso'}
+          <div class="review-compact-card">
+            <div class="review-step-heading">
+              <strong>Paso ${reviewSelectedStepIdx + 1} · ${escapeHtml(activeSt.type === 'transporte' ? 'Transporte' : 'Actividad')}</strong>
+              <span class="review-step-time">${escapeHtml(activeSt.start)} – ${escapeHtml(activeSt.end)}</span>
+            </div>
+            <p><strong>Título:</strong> ${escapeHtml(activeSt.title || '—')}</p>
+            <p><strong>Lugar / Ruta:</strong> ${escapeHtml(activeSt.type === 'transporte' ? `${activeSt.origin || 'Origen'} → ${activeSt.dest || 'Destino'}` : activeSt.place || '—')}</p>
+
+            ${
+              activeSt.aiNeedsReview
+                ? `
+              <div class="step-ai-box" data-resolved="${String(activeSt.aiResolved)}">
+                <strong>${activeSt.aiResolved ? '✓ Revisión IA aplicada en este paso (editable)' : '✦ Revisión IA sugerida para este paso'}</strong>
+                <label for="step-ai-input" class="review-step-note-label">Sugerencia / detalle del paso</label>
+                <input id="step-ai-input" value="${escapeHtml(activeSt.aiNote)}" class="review-step-note">
+                <div class="actions actions-end review-note-actions">
+                  <button type="button" class="action primary review-compact-action" id="btn-apply-step-ai">
+                    ${activeSt.aiResolved ? 'Guardar cambio de este paso' : 'Aplicar sugerencia IA a este paso'}
+                  </button>
+                </div>
+              </div>
+            `
+                : `
+              <p class="review-note-empty">Sin revisiones IA pendientes en este paso.</p>
+            `
+            }
+          </div>
+        </div>
+
+        <!-- APARTADO 2: MATERIALES INDEPENDIENTE -->
+        <div id="rev-pane-materials" ${reviewMainTab === 'materials' ? '' : 'hidden'}>
+          <div class="review-step-pills" role="group" aria-label="Seleccionar material">
+            ${allMaterials
+              .map(
+                (m, i) => `
+              <button type="button" class="action review-option-action" data-rev-mat="${i}" aria-pressed="${i === reviewSelectedMatIdx}">
+                ${m.type === 'Enlace web' ? '🔗' : '📄'} ${escapeHtml(m.title)}
               </button>
+            `,
+              )
+              .join('')}
+          </div>
+
+          <div class="review-compact-card">
+            <div class="review-material-heading">
+              <strong>${escapeHtml(activeMat.title)}</strong>
+              <span class="type-pill" data-kind="${activeMat.type === 'Enlace web' ? 'link' : 'file'}">${escapeHtml(activeMat.type)}</span>
+            </div>
+            <p><strong>Dirección / Origen:</strong> ${escapeHtml(activeMat.ref)}</p>
+            <p><strong>Detalle:</strong> ${escapeHtml(activeMat.extra || 'Sin notas adicionales.')}</p>
+            <div class="actions review-material-actions">
+              <button type="button" class="action review-compact-action" id="rev-edit-mat-btn">Editar materiales</button>
+              ${!activeMat.isCover ? `<button type="button" class="action action-danger review-compact-action" id="rev-del-active-mat">Quitar este material</button>` : ''}
             </div>
           </div>
-        `
-            : `
-          <p class="review-note-empty">Sin revisiones IA pendientes en este paso.</p>
-        `
-        }
-      </div>
-    </div>
-
-    <!-- APARTADO 2: MATERIALES INDEPENDIENTE -->
-    <div id="rev-pane-materials" ${reviewMainTab === 'materials' ? '' : 'hidden'}>
-      <div class="review-step-pills" role="group" aria-label="Seleccionar material">
-        ${allMaterials
-          .map(
-            (m, i) => `
-          <button type="button" class="action review-option-action" data-rev-mat="${i}" aria-pressed="${i === reviewSelectedMatIdx}">
-            ${m.type === 'Enlace web' ? '🔗' : '📄'} ${escapeHtml(m.title)}
-          </button>
-        `,
-          )
-          .join('')}
-      </div>
-
-      <div class="review-compact-card">
-        <div class="review-material-heading">
-          <strong>${escapeHtml(activeMat.title)}</strong>
-          <span class="type-pill" data-kind="${activeMat.type === 'Enlace web' ? 'link' : 'file'}">${escapeHtml(activeMat.type)}</span>
-        </div>
-        <p><strong>Dirección / Origen:</strong> ${escapeHtml(activeMat.ref)}</p>
-        <p><strong>Detalle:</strong> ${escapeHtml(activeMat.extra || 'Sin notas adicionales.')}</p>
-        <div class="actions review-material-actions">
-          <button type="button" class="action review-compact-action" id="rev-edit-mat-btn">Editar materiales</button>
-          ${!activeMat.isCover ? `<button type="button" class="action action-danger review-compact-action" id="rev-del-active-mat">Quitar este material</button>` : ''}
         </div>
       </div>
     </div>
@@ -325,15 +330,17 @@ function renderCreateReview() {
   if (reviewMainTab === 'info') bindChecksPane();
   moduleContent.querySelectorAll('[data-rev-tab]').forEach((btn) => {
     btn.onclick = () => {
-      reviewMainTab = btn.dataset.revTab;
-      renderCreateReview();
+      const target = btn.dataset.revTab;
+      showReviewTab(target, `[data-rev-tab="${target}"]`);
     };
   });
 
   moduleContent.querySelectorAll('[data-rev-step]').forEach((btn) => {
     btn.onclick = () => {
-      reviewSelectedStepIdx = +btn.dataset.revStep;
-      renderCreateReview();
+      const index = Number(btn.dataset.revStep);
+      if (index === reviewSelectedStepIdx) return;
+      reviewSelectedStepIdx = index;
+      renderReviewSelection(`[data-rev-step="${index}"]`, '#rev-pane-steps .review-compact-card');
     };
   });
 
@@ -342,15 +349,17 @@ function renderCreateReview() {
       const noteVal = byId('step-ai-input').value.trim();
       activeSt.aiNote = noteVal || activeSt.aiNote;
       activeSt.aiResolved = true;
-      renderCreateReview();
+      renderReviewSelection('#btn-apply-step-ai', '#rev-pane-steps .review-compact-card');
       moduleStatus.textContent = `Revisión IA aplicada en el Paso ${reviewSelectedStepIdx + 1}.`;
     };
   }
 
   moduleContent.querySelectorAll('[data-rev-mat]').forEach((btn) => {
     btn.onclick = () => {
-      reviewSelectedMatIdx = +btn.dataset.revMat;
-      renderCreateReview();
+      const index = Number(btn.dataset.revMat);
+      if (index === reviewSelectedMatIdx) return;
+      reviewSelectedMatIdx = index;
+      renderReviewSelection(`[data-rev-mat="${index}"]`, '#rev-pane-materials .review-compact-card');
     };
   });
 
@@ -358,26 +367,35 @@ function renderCreateReview() {
     byId('rev-edit-mat-btn').onclick = () => moveCreateWizard(-1, renderCreateMaterial);
   }
   if (byId('rev-del-active-mat') && !activeMat.isCover) {
-    byId('rev-del-active-mat').onclick = () => {
+    byId('rev-del-active-mat').onclick = async () => {
+      const card = moduleContent.querySelector('#rev-pane-materials .review-compact-card');
+      if (card.inert) return;
+      card.inert = true;
       const i = activeMat.origIdx;
       const [removed] = draft.materials.splice(i, 1);
       reviewSelectedMatIdx = 0;
-      renderCreateReview();
+      const dismissal = rollBlock(card, false);
       offerUndo(`«${removed.title}» quitado.`, () => {
         draft.materials.splice(i, 0, removed);
+        cancelWizardSlide(moduleContent);
         renderCreateReview();
+        const restored = moduleContent.querySelector(`[data-rev-mat="${i + 1}"]`);
+        if (restored) rollBlock(restored, true);
       });
+      await dismissal;
+      if (card.isConnected) {
+        renderReviewSelection('[data-rev-mat="0"]', '#rev-pane-materials .review-compact-card');
+      }
     };
   }
 
   byId('r-back').onclick = () => moveCreateWizard(-1, renderCreateMaterial);
   byId('r-confirm').onclick = () => {
     if (pendingInfo && !draft.confirmWarned) {
-      draft.confirmWarned = true;
-      reviewMainTab = 'info';
-      renderCreateReview();
-      moduleStatus.textContent = `Quedan ${pendingInfo} datos sin resolver. ${activeDI.name} verá «No sabemos la respuesta» en esas preguntas. Puedes resolverlos o confirmar igualmente.`;
-      byId('r-confirm').focus();
+      showReviewTab('info', '#r-confirm', () => {
+        draft.confirmWarned = true;
+        moduleStatus.textContent = `Quedan ${pendingInfo} datos sin resolver. ${activeDI.name} verá «No sabemos la respuesta» en esas preguntas. Puedes resolverlos o confirmar igualmente.`;
+      });
       return;
     }
     const checkValue = (id) => draft.checks?.find((c) => c.id === id)?.value;
@@ -459,6 +477,29 @@ function renderCreateReview() {
     reviewMainTab = 'info';
     reviewSelectedStepIdx = 0;
     reviewSelectedMatIdx = 0;
-    moduleContent.innerHTML = `<div class="notice" data-state="confirmado"><strong>Evento confirmado</strong><p>Ya está disponible en los eventos próximos de ${escapeHtml(activeDI.name)}.</p></div>`;
+    landModulePage(() => {
+      moduleContent.innerHTML = `<div class="notice" tabindex="-1" data-state="confirmado"><strong>Evento confirmado</strong><p>Ya está disponible en los eventos próximos de ${escapeHtml(activeDI.name)}.</p></div>`;
+    }, '[data-state="confirmado"]');
   };
+}
+
+function showReviewTab(target, focusSelector, beforeRender) {
+  const direction = Math.sign(reviewTabs.indexOf(target) - reviewTabs.indexOf(reviewMainTab));
+  if (!direction && !beforeRender) {
+    cancelWizardSlide(moduleContent);
+    return;
+  }
+  slideModulePane('#review-tab-page', direction, () => {
+    reviewMainTab = target;
+    beforeRender?.();
+    renderCreateReview();
+    moduleContent.querySelector(focusSelector)?.focus({preventScroll: true});
+  });
+}
+
+function renderReviewSelection(focusSelector, motionSelector) {
+  cancelWizardSlide(moduleContent);
+  renderCreateReview();
+  landPaper(moduleContent.querySelector(motionSelector), {shadow: false});
+  moduleContent.querySelector(focusSelector)?.focus({preventScroll: true});
 }

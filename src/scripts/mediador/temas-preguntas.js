@@ -18,50 +18,54 @@ function renderHelpEditor(event, initialIndex = 0) {
     </header>
     ${adjustEventSections('help')}
 
-    <div class="help-editor">
-      <div class="help-editor-forms">
-        <div>
-          <label for="help-editor-scope">Dónde aparece</label>
-          <select id="help-editor-scope">
-            <option value="all">Todo el evento</option>
-            ${stepOptions}
-          </select>
+    <div class="wizard-window adjust-event-window">
+      <div class="wizard-page" id="adjust-event-page">
+        <div class="help-editor">
+          <div class="help-editor-forms">
+            <div>
+              <label for="help-editor-scope">Dónde aparece</label>
+              <select id="help-editor-scope">
+                <option value="all">Todo el evento</option>
+                ${stepOptions}
+              </select>
+            </div>
+
+            <form class="help-editor-card" id="help-editor-topic-form">
+              <h4>Añadir tema</h4>
+              <label for="help-editor-topic-name">Nombre del tema</label>
+              <input id="help-editor-topic-name" required placeholder="Ejemplo: Antes de salir">
+              <div class="actions actions-end">
+                <button type="submit" class="action" disabled>Añadir tema</button>
+              </div>
+            </form>
+
+            <form class="help-editor-card" id="help-editor-question-form">
+              <h4 id="help-editor-question-heading" tabindex="-1">Añadir pregunta</h4>
+              <label for="help-editor-topic">Tema</label>
+              <select id="help-editor-topic" required></select>
+              <label for="help-editor-question">Pregunta</label>
+              <input id="help-editor-question" required>
+              <label for="help-editor-answer">Respuesta</label>
+              <textarea id="help-editor-answer" rows="3" required></textarea>
+              <label for="help-editor-source">Fuente (opcional)</label>
+              <input id="help-editor-source">
+              <div class="actions actions-end">
+                <button type="button" class="action" id="help-editor-cancel" hidden>Cancelar edición</button>
+                <button type="submit" class="action primary" id="help-editor-publish" disabled>Publicar pregunta</button>
+              </div>
+            </form>
+          </div>
+
+          <section class="help-editor-card help-editor-preview" aria-labelledby="help-editor-preview-heading">
+            <h4 id="help-editor-preview-heading">Vista de la persona</h4>
+            <div id="help-editor-preview-control">
+              <label for="help-editor-preview-step">Ver ayuda de</label>
+              <select id="help-editor-preview-step">${stepOptions}</select>
+            </div>
+            <div id="help-editor-preview"></div>
+          </section>
         </div>
-
-        <form class="help-editor-card" id="help-editor-topic-form">
-          <h4>Añadir tema</h4>
-          <label for="help-editor-topic-name">Nombre del tema</label>
-          <input id="help-editor-topic-name" required placeholder="Ejemplo: Antes de salir">
-          <div class="actions actions-end">
-            <button type="submit" class="action" disabled>Añadir tema</button>
-          </div>
-        </form>
-
-        <form class="help-editor-card" id="help-editor-question-form">
-          <h4 id="help-editor-question-heading" tabindex="-1">Añadir pregunta</h4>
-          <label for="help-editor-topic">Tema</label>
-          <select id="help-editor-topic" required></select>
-          <label for="help-editor-question">Pregunta</label>
-          <input id="help-editor-question" required>
-          <label for="help-editor-answer">Respuesta</label>
-          <textarea id="help-editor-answer" rows="3" required></textarea>
-          <label for="help-editor-source">Fuente (opcional)</label>
-          <input id="help-editor-source">
-          <div class="actions actions-end">
-            <button type="button" class="action" id="help-editor-cancel" hidden>Cancelar edición</button>
-            <button type="submit" class="action primary" id="help-editor-publish" disabled>Publicar pregunta</button>
-          </div>
-        </form>
       </div>
-
-      <section class="help-editor-card help-editor-preview" aria-labelledby="help-editor-preview-heading">
-        <h4 id="help-editor-preview-heading">Vista de la persona</h4>
-        <div id="help-editor-preview-control">
-          <label for="help-editor-preview-step">Ver ayuda de</label>
-          <select id="help-editor-preview-step">${stepOptions}</select>
-        </div>
-        <div id="help-editor-preview"></div>
-      </section>
     </div>
   `;
 
@@ -100,7 +104,7 @@ function renderHelpEditor(event, initialIndex = 0) {
       !themeSelect.value || !title.value.trim() || !answer.value.trim();
   }
 
-  function renderEditor() {
+  function renderEditor({animate = true} = {}) {
     const currentTheme = themeSelect.value;
     const themes = availableHelpThemes(event, scopeStepId(), previewIndex());
     themeSelect.replaceChildren(
@@ -124,7 +128,7 @@ function renderHelpEditor(event, initialIndex = 0) {
         ${theme.questions
           .map(
             (question) => `
-          <details class="help-preview-question">
+          <details class="paper-disclosure help-preview-question">
             <summary>${escapeHtml(question.title)}</summary>
             <p>${escapeHtml(question.answer)}</p>
             <small>${escapeHtml(question.source)}</small>
@@ -143,6 +147,7 @@ function renderHelpEditor(event, initialIndex = 0) {
     `,
       )
       .join('');
+    if (animate) landPaper(preview, {shadow: false});
   }
 
   function resetQuestion() {
@@ -175,14 +180,14 @@ function renderHelpEditor(event, initialIndex = 0) {
     title.focus();
   }
 
-  byId('help-editor-back').onclick = renderAdjustEvents;
+  byId('help-editor-back').onclick = () => returnToAdjustEvents(event);
   bindAdjustEventSections(event, initialIndex);
   scope.onchange = () => {
     resetQuestion();
     topicName.setCustomValidity('');
     renderEditor();
   };
-  previewStep.onchange = renderEditor;
+  previewStep.onchange = () => renderEditor();
   topicName.oninput = () => {
     topicName.setCustomValidity('');
     updateButtons();
@@ -285,7 +290,7 @@ function renderHelpEditor(event, initialIndex = 0) {
     moduleStatus.textContent = 'Pregunta publicada en Ayuda.';
     byId('help-editor-question-heading').focus();
   };
-  renderEditor();
+  renderEditor({animate: false});
 }
 
 function updatePublishedQuestionRecords(event, question, previousThemeId) {

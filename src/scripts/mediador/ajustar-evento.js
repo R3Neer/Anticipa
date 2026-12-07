@@ -24,10 +24,10 @@ function renderAdjustEvents() {
     </div>
   `;
   moduleContent.querySelectorAll('[data-adj-ev]').forEach((btn) => {
-    btn.onclick = () =>
-      renderAdjustDetail(
-        activeDI.events.find((e) => e.id === btn.dataset.adjEv),
-      );
+    btn.onclick = () => {
+      const event = activeDI.events.find((item) => item.id === btn.dataset.adjEv);
+      landModulePage(() => renderAdjustDetail(event), '.adjust-event-head h3');
+    };
   });
 }
 
@@ -40,81 +40,87 @@ function renderAdjustDetail(ev, selectedIndex) {
 
   moduleContent.innerHTML = `
     <div class="adjust-event-head">
-      <h3>${escapeHtml(ev.name)}</h3>
+      <h3 tabindex="-1">${escapeHtml(ev.name)}</h3>
       <button type="button" class="action" id="adj-back">Volver</button>
     </div>
 
     ${adjustEventSections('data')}
 
-    <div class="scroll-box adjust-event-scroll">
-      ${
-        hasPendingAlert
-          ? `
-        <div class="notice" id="adj-alert-box">
-          <strong>⚠ Notificación: ${escapeHtml(alert.title)}</strong>
-          <p>${escapeHtml(alert.detail)}</p>
-          <div class="actions adjust-step-actions">
-            <button type="button" class="action primary" id="btn-apply-alert">Aplicar ajuste sugerido (${escapeHtml(alert.suggestedTime)})</button>
-          </div>
-        </div>
-      `
-          : alert
-            ? `
-        <div class="notice" data-state="resuelto">
-          <strong>✓ Incidencia resuelta y comunicada a ${escapeHtml(activeDI.name)}</strong>
-          <p>${escapeHtml(alert.title)} actualizada.</p>
-        </div>
-      `
-            : ''
-      }
+    <div class="wizard-window adjust-event-window">
+      <div class="wizard-page" id="adjust-event-page">
+        <div class="scroll-box adjust-event-scroll">
+          ${
+            hasPendingAlert
+              ? `
+            <div class="notice" id="adj-alert-box">
+              <strong>⚠ Notificación: ${escapeHtml(alert.title)}</strong>
+              <p>${escapeHtml(alert.detail)}</p>
+              <div class="actions adjust-step-actions">
+                <button type="button" class="action primary" id="btn-apply-alert">Aplicar ajuste sugerido (${escapeHtml(alert.suggestedTime)})</button>
+              </div>
+            </div>
+          `
+              : alert
+                ? `
+            <div class="notice" data-state="resuelto">
+              <strong>✓ Incidencia resuelta y comunicada a ${escapeHtml(activeDI.name)}</strong>
+              <p>${escapeHtml(alert.title)} actualizada.</p>
+            </div>
+          `
+                : ''
+          }
 
-      <form id="f-adjust-event" novalidate class="adjust-event-form">
-        <div>
-          <label for="adj-step-select">Paso a modificar</label>
-          <select id="adj-step-select">
-            ${ev.steps.map((s, i) => `<option value="${i}" ${(selectedIndex ?? alert?.stepIndex ?? 0) === i ? 'selected' : ''}>Paso ${i + 1}: ${escapeHtml(s.title)}</option>`).join('')}
-          </select>
+          <form id="f-adjust-event" novalidate class="adjust-event-form">
+            <div>
+              <label for="adj-step-select">Paso a modificar</label>
+              <select id="adj-step-select">
+                ${ev.steps.map((s, i) => `<option value="${i}" ${(selectedIndex ?? alert?.stepIndex ?? 0) === i ? 'selected' : ''}>Paso ${i + 1}: ${escapeHtml(s.title)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="adjust-event-fields" id="adj-step-fields">
+              <div class="form-grid">
+                <div>
+                  <label for="adj-step-title">Título del paso</label>
+                  <input id="adj-step-title" required>
+                </div>
+                <div>
+                  <label for="adj-step-time">Nueva hora</label>
+                  <input type="time" id="adj-step-time" data-live-check aria-describedby="adj-time-range">
+                  <p class="field-range" id="adj-time-range"></p>
+                </div>
+              </div>
+              <div>
+                <label for="adj-step-where">Lugar / Punto de encuentro</label>
+                <input id="adj-step-where" required>
+              </div>
+              <div>
+                <label for="adj-step-who">Con quién</label>
+                <input id="adj-step-who" required>
+              </div>
+              <div>
+                <label for="adj-step-forecast">Previsión de ejemplo</label>
+                <select id="adj-step-forecast">
+                  <option value="">Sin previsión</option>
+                  ${Object.entries(forecastOptions)
+                    .map(
+                      ([value, label]) =>
+                        `<option value="${value}">${label}</option>`,
+                    )
+                    .join('')}
+                </select>
+              </div>
+              <div>
+                <label for="adj-keep-same">Mensaje de tranquilidad para ${escapeHtml(activeDI.name)} (qué se mantiene igual)</label>
+                <input id="adj-keep-same" required value="Sigues acompañado por Laura y tu grupo.">
+              </div>
+            </div>
+          </form>
         </div>
-        <div class="form-grid">
-          <div>
-            <label for="adj-step-title">Título del paso</label>
-            <input id="adj-step-title" required>
-          </div>
-          <div>
-            <label for="adj-step-time">Nueva hora</label>
-            <input type="time" id="adj-step-time" data-live-check aria-describedby="adj-time-range">
-            <p class="field-range" id="adj-time-range"></p>
-          </div>
-        </div>
-        <div>
-          <label for="adj-step-where">Lugar / Punto de encuentro</label>
-          <input id="adj-step-where" required>
-        </div>
-        <div>
-          <label for="adj-step-who">Con quién</label>
-          <input id="adj-step-who" required>
-        </div>
-        <div>
-          <label for="adj-step-forecast">Previsión de ejemplo</label>
-          <select id="adj-step-forecast">
-            <option value="">Sin previsión</option>
-            ${Object.entries(forecastOptions)
-              .map(
-                ([value, label]) =>
-                  `<option value="${value}">${label}</option>`,
-              )
-              .join('')}
-          </select>
-        </div>
-        <div>
-          <label for="adj-keep-same">Mensaje de tranquilidad para ${escapeHtml(activeDI.name)} (qué se mantiene igual)</label>
-          <input id="adj-keep-same" required value="Sigues acompañado por Laura y tu grupo.">
-        </div>
-      </form>
+        <footer class="actions actions-end module-save-actions">
+          <button type="submit" form="f-adjust-event" class="action primary">Guardar ajuste y avisar</button>
+        </footer>
+      </div>
     </div>
-    <footer class="actions actions-end module-save-actions">
-      <button type="submit" form="f-adjust-event" class="action primary">Guardar ajuste y avisar</button>
-    </footer>
   `;
 
   /* ---- Coherencia de horas entre pasos ----
@@ -246,7 +252,9 @@ function renderAdjustDetail(ev, selectedIndex) {
     const leaving = readValues();
     if (sameValues(leaving, savedValues(currentIdx))) pendingEdits.delete(currentIdx);
     else pendingEdits.set(currentIdx, leaving);
-    currentIdx = +byId('adj-step-select').value;
+    const nextIndex = Number(byId('adj-step-select').value);
+    const changed = nextIndex !== currentIdx;
+    currentIdx = nextIndex;
     const form = byId('f-adjust-event');
     clearFieldErrors(form);
     fillFields(pendingEdits.get(currentIdx) || savedValues(currentIdx));
@@ -254,6 +262,7 @@ function renderAdjustDetail(ev, selectedIndex) {
     checkTime();
     renderStepOptions();
     renderPendingNotice();
+    if (changed) landPaper(byId('adj-step-fields'), {shadow: false});
   };
   fillFields(pendingEdits.get(currentIdx) || savedValues(currentIdx));
   renderTimeRange(currentIdx);
@@ -276,6 +285,7 @@ function renderAdjustDetail(ev, selectedIndex) {
       renderStep();
       moduleStatus.textContent = `Ajuste aplicado. ${activeDI.name} verá el aviso del retraso del autobús en su pantalla.`;
       renderAdjustDetail(ev, idx);
+      landPaper(byId('adjust-event-page'), {shadow: false});
     };
   }
 
@@ -323,9 +333,10 @@ function renderAdjustDetail(ev, selectedIndex) {
     renderStep();
     moduleStatus.textContent = `Evento actualizado y aviso publicado para ${activeDI.name}.`;
     renderAdjustDetail(ev, idx);
+    landPaper(byId('adjust-event-page'), {shadow: false});
   };
 
-  byId('adj-back').onclick = renderAdjustEvents;
+  byId('adj-back').onclick = () => returnToAdjustEvents(ev);
   bindAdjustEventSections(ev, Number(byId('adj-step-select').value));
 }
 
@@ -336,16 +347,32 @@ function adjustEventSections(current) {
   </nav>`;
 }
 
+function returnToAdjustEvents(event) {
+  landModulePage(renderAdjustEvents, `[data-adj-ev="${CSS.escape(event.id)}"]`);
+}
+
 function bindAdjustEventSections(event, index) {
-  byId('adj-show-data').onclick = () => {
-    moduleStatus.textContent = '';
-    renderAdjustDetail(event, index);
-    byId('adj-show-data').focus();
-  };
-  byId('adj-show-help').onclick = () => {
-    const step = byId('adj-step-select');
-    moduleStatus.textContent = '';
-    renderHelpEditor(event, step ? Number(step.value) : index);
-    byId('adj-show-help').focus();
-  };
+  const tabs = [
+    {id: 'adj-show-data', render: () => renderAdjustDetail(event, index)},
+    {
+      id: 'adj-show-help',
+      render: () => {
+        const step = byId('adj-step-select');
+        renderHelpEditor(event, step ? Number(step.value) : index);
+      },
+    },
+  ];
+  tabs.forEach(({id, render}, position) => {
+    byId(id).onclick = () => {
+      if (byId(id).getAttribute('aria-pressed') === 'true') {
+        cancelWizardSlide(moduleContent);
+        return;
+      }
+      slideModulePane('#adjust-event-page', position ? 1 : -1, () => {
+        moduleStatus.textContent = '';
+        render();
+        byId(id).focus({preventScroll: true});
+      });
+    };
+  });
 }

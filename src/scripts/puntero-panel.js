@@ -4,6 +4,27 @@ const openPaper = 'var(--paper-open-clip)';
 const paperRolledUp = 'var(--paper-rolled-up)';
 const paperLanding = {duration: 160, easing: 'cubic-bezier(0.2, 0, 0.2, 1)'};
 
+const paperLandings = new WeakMap();
+
+function landPaper(element, {shadow = true} = {}) {
+  paperLandings.get(element)?.cancel();
+  if (panelPointerReducedMotion.matches) return;
+  const start = {translate: '0 -4px'};
+  const end = {translate: '0 0'};
+  if (shadow) {
+    start.boxShadow = 'var(--paper-sheet-shadow)';
+    end.boxShadow = getComputedStyle(element).boxShadow;
+    start.borderRadius = end.borderRadius = 'var(--small-radius)';
+  }
+  const motion = element.animate([start, end], paperLanding);
+  paperLandings.set(element, motion);
+  const cleanup = () => {
+    if (paperLandings.get(element) === motion) paperLandings.delete(element);
+  };
+  motion.finished.then(cleanup, cleanup);
+  return motion;
+}
+
 function createPanelPointer(pointer, panel, selectedButton) {
   const sheet = panel.querySelector('[data-panel-sheet]');
   const details = panel.querySelectorAll(':scope > :is(.event-top-bar, .main-actions)');
@@ -45,19 +66,6 @@ function createPanelPointer(pointer, panel, selectedButton) {
     if (transition && !transition.applied) cancel();
   }
 
-  function landSheet() {
-    const start = {translate: '0 -4px'};
-    const end = {translate: '0 0'};
-
-    return [
-      sheet.animate([
-        {...start, boxShadow: 'var(--paper-sheet-shadow)', borderRadius: 'var(--small-radius)'},
-        {...end, boxShadow: getComputedStyle(sheet).boxShadow, borderRadius: 'var(--small-radius)'},
-      ], paperLanding),
-      ...[pointer, ...details].map((element) => element.animate([start, end], paperLanding)),
-    ];
-  }
-
   function change(render, {list, panelChanges = true} = {}) {
     cancel();
     if (panelPointerReducedMotion.matches || !panel.getClientRects().length) {
@@ -72,7 +80,12 @@ function createPanelPointer(pointer, panel, selectedButton) {
       current.applied = true;
       render();
       update();
-      if (panelChanges) current.animations.push(...landSheet());
+      if (panelChanges) {
+        const movingParts = [landPaper(sheet), ...[pointer, ...details].map(
+          (element) => landPaper(element, {shadow: false}),
+        )];
+        current.animations.push(...movingParts.filter(Boolean));
+      }
     };
     const cleanup = () => {
       if (transition === current) clearTransition();

@@ -461,8 +461,9 @@ function renderCreateMaterial() {
     updateDetectedBadge();
   });
 
-  const drawMats = () => {
-    byId('m-list').innerHTML = draft.materials
+  const materialList = byId('m-list');
+  const drawMats = (enteringIndex = -1) => {
+    materialList.innerHTML = draft.materials
       .map(
         (m, i) => `
       <div class="record material-record">
@@ -479,20 +480,28 @@ function renderCreateMaterial() {
     `,
       )
       .join('');
-    byId('m-list')
-      .querySelectorAll('[data-rm-mat]')
-      .forEach(
-        (b) =>
-          (b.onclick = () => {
-            const i = +b.dataset.rmMat;
-            const [removed] = draft.materials.splice(i, 1);
-            drawMats();
-            offerUndo(`«${removed.title}» quitado.`, () => {
-              draft.materials.splice(i, 0, removed);
-              drawMats();
-            });
-          }),
-      );
+    materialList.querySelectorAll('[data-rm-mat]').forEach((button) => {
+      const material = draft.materials[Number(button.dataset.rmMat)];
+      button.onclick = async () => {
+        const card = button.closest('.material-record');
+        const index = draft.materials.indexOf(material);
+        if (card.inert || index < 0) return;
+        const hadFocus = document.activeElement === button;
+        draft.materials.splice(index, 1);
+        card.inert = true;
+        await rollBlock(card, false);
+        if (!materialList.isConnected) return;
+        if (card.isConnected) drawMats();
+        if (hadFocus && document.activeElement === document.body) {
+          byId('m-add-btn').focus({preventScroll: true});
+        }
+        offerUndo(`«${material.title}» quitado.`, () => {
+          draft.materials.splice(index, 0, material);
+          drawMats(index);
+        });
+      };
+    });
+    if (enteringIndex >= 0) rollBlock(materialList.children[enteringIndex], true);
   };
   drawMats();
 
@@ -540,7 +549,7 @@ function renderCreateMaterial() {
     byId('m-title').value = '';
     byId('m-extra').value = '';
     updateDetectedBadge();
-    drawMats();
+    drawMats(draft.materials.length - 1);
   };
   byId('m-back').onclick = () => moveCreateWizard(-1, renderCreateData);
   byId('m-next').onclick = () => {

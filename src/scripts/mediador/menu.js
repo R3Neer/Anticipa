@@ -37,7 +37,28 @@ function showModule(moduleId, {animate = false} = {}) {
   renderModule(moduleId);
 }
 
+function landModulePage(render, focusSelector) {
+  cancelWizardSlide(moduleContent);
+  render();
+  modulePanel.scrollTop = 0;
+  landPaper(modulePanel.querySelector('[data-panel-sheet]'));
+  if (focusSelector) moduleContent.querySelector(focusSelector)?.focus({preventScroll: true});
+}
+
+function slideModulePane(pageSelector, direction, render) {
+  slideWizardStep(moduleContent, direction, render, {
+    pageSelector,
+    exitDuration: 110,
+    entryDuration: 160,
+  });
+}
+
+wizardReducedMotion.addEventListener('change', () => {
+  if (wizardReducedMotion.matches) finishWizardSlide(moduleContent);
+});
+
 function renderModule(moduleId) {
+  cancelWizardSlide(moduleContent);
   const previous = selectedModuleButton();
   if (previous?.dataset.module === 'profile') stopSpeech();
 
@@ -109,9 +130,10 @@ function renderAccessRequests() {
           `Confirmar número ${num} para ${user.name}`,
         );
 
-        btn.onclick = () => {
+        btn.onclick = async () => {
+          if (row.inert) return;
+          row.inert = true;
           const ok = verifyParticipantChallenge(user.id, num);
-          renderAccessRequests();
           updateNotifications();
           if (ok) {
             moduleStatus.textContent = `Número correcto. Acceso confirmado para ${user.name}.`;
@@ -119,6 +141,10 @@ function renderAccessRequests() {
             moduleStatus.textContent = `Número incorrecto (${num}). Por seguridad, se ha bloqueado el acceso de ${user.name}.`;
           }
           byId('module-title').focus();
+          await rollBlock(row, false);
+          if (!row.isConnected) return;
+          row.remove();
+          if (!moduleContent.querySelector('.access-request')) renderAccessRequests();
         };
         choicesWrap.append(btn);
       });
@@ -165,13 +191,16 @@ function renderUserDiaries() {
     .join('');
 
   moduleContent.querySelectorAll('[data-read-diary]').forEach((button) => {
-    button.onclick = () => {
+    button.onclick = async () => {
+      if (button.inert) return;
+      button.inert = true;
       diaries.get(button.dataset.readDiary).pendingReview = false;
       savePrototypeState();
       updateNotifications();
-      button.remove();
       moduleStatus.textContent = 'Diario marcado como leído.';
       byId('module-title').focus();
+      await rollBlock(button, false);
+      button.remove();
     };
   });
 }

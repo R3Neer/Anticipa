@@ -366,5 +366,5 @@ byId('active-di-select').onchange = (e) => {
   const currentMod =
     document.querySelector("[data-module][aria-pressed='true']")?.dataset
       .module || 'create';
-  showModule(currentMod);
+  landModulePage(() => showModule(currentMod));
 };

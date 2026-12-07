@@ -155,9 +155,6 @@
   padding: 0.6rem;
   margin-top: 0.35rem;
 }
-.answer-edit-box textarea {
-  background: var(--field-surface);
-}
 
 #module-content:has(> .settings-list) {
   display: flex;
@@ -285,19 +282,8 @@
   }
 }
 @media (max-width: 36rem) {
-  .diary-rating-bar {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .diary-rating-bar label:nth-child(2) {
-    border-right: 0;
-  }
-  .diary-rating-bar label:nth-child(1),
-  .diary-rating-bar label:nth-child(2) {
-    border-bottom: 1px solid var(--border);
-  }
   .source-options,
-  .help-workspace[data-answer],
-  .diary-emotions-grid {
+  .help-workspace[data-answer] {
     grid-template-columns: 1fr;
   }
   .event-panel .main-actions {

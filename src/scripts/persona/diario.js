@@ -1,13 +1,13 @@
 /* ================= INICIALIZACIÓN DE CARAS FIJAS EN EL DIARIO ================= */
 function initDiaryFaces() {
-  const ratings = ['Muy mal', 'Mal', 'Bien', 'Muy bien'];
+  const ratings = ['Muy mal', 'Mal', 'Neutral', 'Bien', 'Muy bien'];
   byId('diary-rating-options').innerHTML = ratings
     .map(
-      (r, i) => `
+      (r) => `
     <label class="paper-choice">
       ${emotionSVGs[r]}
       <span>${r}</span>
-      <input type="radio" name="rating" value="${r}" ${i === 2 ? 'checked' : ''}>
+      <input type="radio" name="rating" value="${r}" ${r === 'Bien' ? 'checked' : ''}>
     </label>
   `,
     )
@@ -32,6 +32,7 @@ function initDiaryFaces() {
       wrap.className = 'paper-choice';
       const input = document.createElement('input');
       input.type = 'checkbox';
+      input.className = 'sr-only';
       input.name = 'missed';
       input.value = label;
       const icon = document.createElement('span');
@@ -40,7 +41,11 @@ function initDiaryFaces() {
       putPicto(icon, term);
       const text = document.createElement('span');
       text.textContent = label;
-      wrap.append(input, icon, text);
+      const state = document.createElement('span');
+      state.className = 'diary-choice-state';
+      state.setAttribute('aria-hidden', 'true');
+      state.textContent = 'Elegido';
+      wrap.append(input, icon, text, state);
       return wrap;
     }),
   );
@@ -150,11 +155,13 @@ function goToDiaryStep(index) {
     selectedEvent.kind !== 'pasados'
   )
     return;
-  diaryIndex = index;
-  byId('guided-body').scrollTop = 0;
-  byId('diary-status').textContent = '';
-  renderDiary();
-  byId('diary-title').focus({preventScroll: true});
+  slideWizardStep(byId('diary-view'), Math.sign(index - diaryIndex), () => {
+    diaryIndex = index;
+    byId('guided-body').scrollTop = 0;
+    byId('diary-status').textContent = '';
+    renderDiary();
+    byId('diary-title').focus({preventScroll: true});
+  });
 }
 
 document.querySelectorAll('[data-diary-step]').forEach((button) => {

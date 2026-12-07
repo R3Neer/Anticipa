@@ -221,6 +221,15 @@ a {
   background: var(--account-bg);
   border-radius: var(--radius);
   box-shadow: var(--shadow16);
+  transform-origin: calc(100% - var(--account-anchor, 2rem)) top;
+}
+.account-card::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  right: calc(var(--account-anchor, 2rem) - 0.6rem);
+  border-inline: 0.6rem solid transparent;
+  border-bottom: 0.6rem solid var(--account-bg);
 }
 .account-card p {
   margin-block: 0.35rem;

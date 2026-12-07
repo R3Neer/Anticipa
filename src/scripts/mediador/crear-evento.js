@@ -1,4 +1,26 @@
 /* CREACIÓN DE EVENTO (FASE 1: DATOS -> FASE 2: MATERIAL -> FASE 3: REVISIÓN) */
+function mountCreateWizardPage() {
+  const phases = moduleContent.firstElementChild;
+  const viewport = document.createElement('div');
+  viewport.className = 'wizard-window';
+  const page = document.createElement('div');
+  page.className = 'wizard-page';
+  while (phases.nextSibling) page.append(phases.nextSibling);
+  viewport.append(page);
+  moduleContent.append(viewport);
+}
+
+function moveCreateWizard(direction, render) {
+  slideWizardStep(moduleContent, direction, () => {
+    render();
+    const phase = moduleContent.querySelector('.phase-list [aria-current="step"]');
+    if (phase) {
+      phase.tabIndex = -1;
+      phase.focus({preventScroll: true});
+    }
+  });
+}
+
 function renderCreateData() {
   moduleContent.innerHTML = `
     <ol class="phase-list" role="list" aria-label="Pasos para crear el evento">
@@ -22,6 +44,7 @@ function renderCreateData() {
     </form>
   `;
 
+  mountCreateWizardPage();
   const renderStepsList = () => {
     const cont = byId('steps-container');
     cont.innerHTML = draft.steps
@@ -114,7 +137,7 @@ function renderCreateData() {
     draft.name = byId('d-title').value.trim();
     draft.date = byId('d-date').value;
     draft.who = byId('d-who').value.trim();
-    renderCreateMaterial();
+    moveCreateWizard(1, renderCreateMaterial);
   };
 }
 
@@ -306,6 +329,7 @@ function renderCreateMaterial() {
     </div>
   `;
 
+  mountCreateWizardPage();
   byId('m-cover-file').onchange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -469,9 +493,9 @@ function renderCreateMaterial() {
     updateDetectedBadge();
     drawMats();
   };
-  byId('m-back').onclick = renderCreateData;
+  byId('m-back').onclick = () => moveCreateWizard(-1, renderCreateData);
   byId('m-next').onclick = () => {
     moduleStatus.textContent = '';
-    renderCreateReview();
+    moveCreateWizard(1, renderCreateReview);
   };
 }

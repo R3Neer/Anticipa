@@ -110,7 +110,7 @@ function refreshEvents() {
   updateNotifications();
 }
 
-function selectEvent(event) {
+function selectEvent(event, {refreshList = false} = {}) {
   if (!event) return;
   const previous = selectedEvent;
   const direction = previous && previous !== event
@@ -121,7 +121,8 @@ function selectEvent(event) {
   selectedEvent = event;
   rememberEvent(event);
   stepIndex = positionsByEvent.get(`${activeDI.id}:${event.id}`) || 0;
-  updateListSelection();
+  if (refreshList) refreshEvents();
+  else updateListSelection();
   renderStep({motion});
   updateBubblePointer();
 }
@@ -133,9 +134,9 @@ for (const btn of document.querySelectorAll('[data-filter]')) {
     document
       .querySelectorAll('[data-filter]')
       .forEach((p) => p.setAttribute('aria-pressed', String(p === btn)));
-    refreshEvents();
     const firstEv = activeDI.events.find((e) => e.kind === eventFilter);
-    if (firstEv) selectEvent(firstEv);
+    if (firstEv) selectEvent(firstEv, {refreshList: true});
+    else refreshEvents();
   });
 }
 
@@ -373,6 +374,7 @@ new ResizeObserver(() => {
 function renderStep({animateArc = false, motion = null} = {}) {
   stopSpeech();
   if (!selectedEvent) return;
+  cancelWizardSlide(byId('diary-view'));
   const previousDetails = captureStepDetails(motion);
   byId('guided-body').scrollTop = 0;
   const past = selectedEvent.kind === 'pasados';

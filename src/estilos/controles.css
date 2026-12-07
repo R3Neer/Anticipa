@@ -87,7 +87,7 @@ button[aria-pressed='true']:enabled:not([aria-disabled='true']) {
 
 /* Campos */
 textarea,
-input:not([type='radio']):not([type='checkbox']),
+input:not([type='radio'], [type='checkbox']),
 select {
   width: 100%;
   max-width: 100%;
@@ -103,6 +103,29 @@ select {
   outline: 0;
   border-block-end-color: var(--focus);
   box-shadow: inset 0 -2px var(--focus);
+}
+:is(textarea, input:not([type]), input[type='text'], input[type='email'],
+  input[type='password'], input[type='search'], input[type='url'], input[type='tel'],
+  input[type='number']) {
+  border: 0;
+  background: var(--text-well);
+  box-shadow: var(--paper-inset-shadow);
+}
+:is(textarea, input:not([type]), input[type='text'], input[type='email'],
+  input[type='password'], input[type='search'], input[type='url'], input[type='tel'],
+  input[type='number']):focus {
+  background-color: var(--text-well-focus);
+  box-shadow: var(--text-well-focus-shadow);
+  caret-color: var(--focus);
+  translate: 0 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(textarea, input:not([type]), input[type='text'], input[type='email'],
+    input[type='password'], input[type='search'], input[type='url'], input[type='tel'],
+    input[type='number']) {
+    transition: background-color var(--control-motion), box-shadow var(--control-motion),
+      translate var(--control-motion);
+  }
 }
 @media (forced-colors: active) {
   :is(textarea, input:not([type='radio'], [type='checkbox']), select):focus-visible {
@@ -123,6 +146,11 @@ select {
 }
 [aria-invalid='true'] {
   border-block-end-color: var(--field-error-border);
+}
+:is(textarea, input:not([type]), input[type='text'], input[type='email'],
+  input[type='password'], input[type='search'], input[type='url'], input[type='tel'],
+  input[type='number'])[aria-invalid='true'] {
+  background-color: var(--form-error-bg);
 }
 .form-error-summary {
   margin: 0 0 0.75rem;

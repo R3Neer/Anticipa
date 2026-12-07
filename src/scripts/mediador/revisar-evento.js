@@ -135,7 +135,7 @@ function bindChecksPane() {
       const c = find(b.dataset.check);
       if (c.id === 'cerrado' && b.dataset.value === 'Cambiar la fecha') {
         c.value = null;
-        renderCreateData();
+        moveCreateWizard(-1, renderCreateData);
         moduleStatus.textContent = 'Cambia la fecha del evento y vuelve a la revisión.';
         byId('d-date').focus();
         return;
@@ -321,6 +321,7 @@ function renderCreateReview() {
     </div>
   `;
 
+  mountCreateWizardPage();
   if (reviewMainTab === 'info') bindChecksPane();
   moduleContent.querySelectorAll('[data-rev-tab]').forEach((btn) => {
     btn.onclick = () => {
@@ -354,7 +355,7 @@ function renderCreateReview() {
   });
 
   if (byId('rev-edit-mat-btn')) {
-    byId('rev-edit-mat-btn').onclick = renderCreateMaterial;
+    byId('rev-edit-mat-btn').onclick = () => moveCreateWizard(-1, renderCreateMaterial);
   }
   if (byId('rev-del-active-mat') && !activeMat.isCover) {
     byId('rev-del-active-mat').onclick = () => {
@@ -369,7 +370,7 @@ function renderCreateReview() {
     };
   }
 
-  byId('r-back').onclick = renderCreateMaterial;
+  byId('r-back').onclick = () => moveCreateWizard(-1, renderCreateMaterial);
   byId('r-confirm').onclick = () => {
     if (pendingInfo && !draft.confirmWarned) {
       draft.confirmWarned = true;

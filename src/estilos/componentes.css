@@ -75,6 +75,9 @@
   color: var(--sub);
   font-size: 0.78rem;
 }
+.wizard-window[data-wizard-clipping] {
+  overflow: clip;
+}
 
 /* GLOBO DE NOTIFICACIÓN (BADGE) */
 .notif-badge {

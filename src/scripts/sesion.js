@@ -1,8 +1,23 @@
 /* ================= MENÚ DE CUENTA ================= */
 const accountCard = byId('account-card');
 const accountToggle = byId('account-toggle');
+const accountReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let accountMotion;
+
 function setAccount(open) {
-  accountCard.hidden = !open;
+  const wasOpen = accountToggle.getAttribute('aria-expanded') === 'true';
+  if (wasOpen === open) return;
+
+  const hidden = {transform: 'translateY(-0.45rem) scaleY(0.9)', opacity: 0};
+  const visible = {transform: 'none', opacity: 1};
+  const current = accountMotion ? getComputedStyle(accountCard) : null;
+  const start = current
+    ? {transform: current.transform, opacity: current.opacity}
+    : open ? hidden : visible;
+  accountMotion?.cancel();
+  accountMotion = undefined;
+  accountCard.inert = !open;
+  accountToggle.setAttribute('aria-expanded', String(open));
   if (!open) {
     // Al cerrar el menú se cancela la confirmación de salida pendiente.
     const btn = byId('logout-btn');
@@ -12,13 +27,33 @@ function setAccount(open) {
       byId('logout-note')?.remove();
     }
   }
-  accountToggle.setAttribute('aria-expanded', String(open));
+  if (open) accountCard.style.setProperty('--account-anchor', accountToggle.offsetWidth / 2 + 'px');
+  if (accountReducedMotion.matches) {
+    accountCard.hidden = !open;
+    return;
+  }
+  if (open) accountCard.hidden = false;
+  const animation = accountCard.animate([start, open ? visible : hidden], {
+    duration: open ? 195 : 160,
+    easing: open ? 'ease-out' : 'ease-in',
+    fill: 'both',
+  });
+  accountMotion = animation;
+  animation.finished.then(() => {
+    if (accountMotion !== animation) return;
+    accountCard.hidden = !open;
+    accountMotion = undefined;
+    animation.cancel();
+  }, () => {});
 }
-accountToggle.addEventListener('click', () => setAccount(accountCard.hidden));
+accountToggle.addEventListener('click', () => setAccount(accountToggle.getAttribute('aria-expanded') !== 'true'));
 byId('account').addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape' || accountCard.hidden) return;
+  if (event.key !== 'Escape' || accountToggle.getAttribute('aria-expanded') !== 'true') return;
   setAccount(false);
   accountToggle.focus();
+});
+accountReducedMotion.addEventListener('change', () => {
+  if (accountReducedMotion.matches) accountMotion?.finish();
 });
 
 /* ================= LOGO COMO ESCAPE HATCH ================= */

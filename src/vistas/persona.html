@@ -209,64 +209,68 @@
                   <li><button type="button" data-diary-step="3">Tu diario</button></li>
                   <li><button type="button" data-diary-step="4">Resumen</button></li>
                 </ol>
-                <h3 id="diary-title" tabindex="-1">¿Cómo te ha ido?</h3>
+                <div class="wizard-window diary-window">
+                  <div class="wizard-page diary-page">
+                    <h3 id="diary-title" tabindex="-1">¿Cómo te ha ido?</h3>
 
-                <div id="diary-rating">
-                  <div
-                    class="diary-face-box"
-                    id="diary-face-preview"
-                    aria-hidden="true"
-                  ></div>
-                  <fieldset class="diary-field">
-                    <legend
-                      >Elige una cara de izquierda (peor) a derecha
-                      (mejor)</legend
-                    >
-                    <div
-                      class="diary-rating-bar"
-                      id="diary-rating-options"
-                    ></div>
-                  </fieldset>
+                    <div id="diary-rating">
+                      <div
+                        class="diary-face-box"
+                        id="diary-face-preview"
+                        aria-hidden="true"
+                      ></div>
+                      <fieldset class="diary-field">
+                        <legend
+                          >Elige una cara de izquierda (peor) a derecha
+                          (mejor)</legend
+                        >
+                        <div
+                          class="diary-rating-bar"
+                          id="diary-rating-options"
+                        ></div>
+                      </fieldset>
+                    </div>
+
+                    <fieldset class="diary-field" id="diary-feelings" hidden>
+                      <legend>¿Cómo te has sentido? (Puedes elegir varias)</legend>
+                      <div
+                        class="diary-emotions-grid"
+                        id="diary-emotions-options"
+                      ></div>
+                    </fieldset>
+
+                    <fieldset class="diary-field" id="diary-missed" hidden>
+                      <legend>
+                        Elige lo que no sabías y te habría ayudado saber.
+                        (Puedes elegir varias)
+                      </legend>
+                      <div
+                        class="diary-missed-grid"
+                        id="diary-missed-options"
+                      ></div>
+                    </fieldset>
+
+                    <div id="diary-notes" hidden>
+                      <label for="diary-text"
+                        >¿Quieres contar algo más? (para ti y para tu
+                        mediador)</label
+                      >
+                      <textarea
+                        id="diary-text"
+                        rows="4"
+                        placeholder="Escribe aquí lo que quieras contar..."
+                      ></textarea>
+                    </div>
+
+                    <dl class="diary-summary" id="diary-summary" hidden>
+                      <div><dt>Valoración</dt><dd id="summary-rating"></dd></div>
+                      <div><dt>Emociones</dt><dd id="summary-feelings"></dd></div>
+                      <div><dt>Quería saber antes</dt><dd id="summary-missed"></dd></div>
+                      <div><dt>Nota</dt><dd id="summary-note"></dd></div>
+                    </dl>
+                    <p class="status" id="diary-status" role="status"></p>
+                  </div>
                 </div>
-
-                <fieldset class="diary-field" id="diary-feelings" hidden>
-                  <legend>¿Cómo te has sentido? (Puedes elegir varias)</legend>
-                  <div
-                    class="diary-emotions-grid"
-                    id="diary-emotions-options"
-                  ></div>
-                </fieldset>
-
-                <fieldset class="diary-field" id="diary-missed" hidden>
-                  <legend>
-                    Elige lo que no sabías y te habría ayudado saber.
-                    (Puedes elegir varias)
-                  </legend>
-                  <div
-                    class="diary-missed-grid"
-                    id="diary-missed-options"
-                  ></div>
-                </fieldset>
-
-                <div id="diary-notes" hidden>
-                  <label for="diary-text"
-                    >¿Quieres contar algo más? (para ti y para tu
-                    mediador)</label
-                  >
-                  <textarea
-                    id="diary-text"
-                    rows="4"
-                    placeholder="Escribe aquí lo que quieras contar..."
-                  ></textarea>
-                </div>
-
-                <dl class="diary-summary" id="diary-summary" hidden>
-                  <div><dt>Valoración</dt><dd id="summary-rating"></dd></div>
-                  <div><dt>Emociones</dt><dd id="summary-feelings"></dd></div>
-                  <div><dt>Quería saber antes</dt><dd id="summary-missed"></dd></div>
-                  <div><dt>Nota</dt><dd id="summary-note"></dd></div>
-                </dl>
-                <p class="status" id="diary-status" role="status"></p>
               </section>
             </div>
 

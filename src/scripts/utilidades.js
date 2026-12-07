@@ -1,4 +1,52 @@
 const byId = (id) => document.getElementById(id);
+const wizardSlides = new WeakMap();
+const wizardReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function cancelWizardSlide(container) {
+  const slide = wizardSlides.get(container);
+  if (!slide) return;
+  wizardSlides.delete(container);
+  slide.animation.cancel();
+  slide.viewport.removeAttribute('data-wizard-clipping');
+}
+
+function slideWizardStep(container, direction, render) {
+  const page = container.querySelector('.wizard-page');
+  const start = page ? getComputedStyle(page).transform : 'none';
+  cancelWizardSlide(container);
+  if (!page || !direction || wizardReducedMotion.matches) {
+    render();
+    return;
+  }
+  const viewport = page.parentElement;
+  viewport.setAttribute('data-wizard-clipping', '');
+  const animation = page.animate([
+    {transform: start},
+    {transform: `translateX(${-direction * 101}%)`},
+  ], {duration: 160, easing: 'ease-in', fill: 'both'});
+  const outgoing = {animation, viewport};
+  wizardSlides.set(container, outgoing);
+  animation.finished.then(() => {
+    if (wizardSlides.get(container) !== outgoing) return;
+    cancelWizardSlide(container);
+    if (!page.isConnected || !page.getClientRects().length) return;
+    render();
+    const next = container.querySelector('.wizard-page');
+    if (!next || wizardReducedMotion.matches) return;
+    const nextViewport = next.parentElement;
+    nextViewport.setAttribute('data-wizard-clipping', '');
+    const entrance = next.animate([
+      {transform: `translateX(${direction * 101}%)`},
+      {transform: 'none'},
+    ], {duration: 240, easing: 'ease-out', fill: 'both'});
+    const incoming = {animation: entrance, viewport: nextViewport};
+    wizardSlides.set(container, incoming);
+    entrance.finished.then(() => {
+      if (wizardSlides.get(container) === incoming) cancelWizardSlide(container);
+    }, () => {});
+  }, () => {});
+}
+
 const normalizeSearchText = (text) =>
   text
     .toLowerCase()

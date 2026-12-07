@@ -3,6 +3,7 @@ records.set('carlos:prado:paso-1:bath', {
   id: 'bath',
   title: '¿Dónde hay un baño?',
   answer: 'Todavía no sabemos dónde hay un baño. Pregunta a tu acompañante.',
+  seenAnswer: null,
   source: 'Sin información confirmada.',
   diId: 'carlos',
   eventId: 'prado',

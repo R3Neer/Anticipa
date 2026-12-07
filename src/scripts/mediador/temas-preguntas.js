@@ -267,8 +267,10 @@ function renderHelpEditor(event, initialIndex = 0) {
     };
     if (editing) {
       const previousThemeId = editing.themeId;
-      Object.assign(editing, fields);
-      updatePublishedQuestionRecords(event, editing, previousThemeId);
+      const current = event.helpQuestions.find((question) => question.id === editing.id);
+      if (!current) return;
+      Object.assign(current, fields);
+      updatePublishedQuestionRecords(event, current, previousThemeId);
     } else {
       (event.helpQuestions ??= []).push({
         id: 'question-' + crypto.randomUUID(),

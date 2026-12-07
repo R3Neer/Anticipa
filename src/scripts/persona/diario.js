@@ -153,7 +153,7 @@ function goToDiaryStep(index) {
   if (
     index < 0 ||
     index >= diarySections.length ||
-    selectedEvent.kind !== 'pasados'
+    !isShowingDiary()
   )
     return;
   slideWizardStep(byId('diary-view'), Math.sign(index - diaryIndex), () => {

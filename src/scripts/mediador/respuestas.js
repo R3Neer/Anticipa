@@ -1,11 +1,17 @@
 /* RESPUESTAS */
 function renderAnswersEvents() {
   clearModuleNotices();
-  const activeEvents = activeDI.events.filter((e) => e.kind === 'pendientes');
+  const queriedEvents = new Set(
+    [...records.values()].filter((record) => record.diId === activeDI.id)
+      .map((record) => record.eventId),
+  );
+  const events = activeDI.events.filter((event) =>
+    event.kind === 'pendientes' || queriedEvents.has(event.id),
+  );
   moduleContent.innerHTML = `
     <p>Elige un evento para revisar sus respuestas.</p>
     <div class="active-events-grid">
-      ${activeEvents
+      ${events
         .map((ev) => {
           const unreviewed = [...records.values()].filter(
             (r) => r.diId === activeDI.id && r.eventId === ev.id && !r.reviewed,
@@ -99,6 +105,7 @@ function renderAnswersDetail(ev) {
         const record = records.get(key);
         if (!val || !record) return;
         if (val !== record.answer) {
+          record.seenAnswer = seenQuestionAnswer(ev, key, record);
           corrections.set(key, {
             answer: val,
             source: 'Editada por el mediador',

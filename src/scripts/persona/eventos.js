@@ -3,6 +3,19 @@ const list = byId('events');
 const eventPanel = byId('event-panel');
 const eventWorkspace = byId('event-workspace');
 const eventRail = eventWorkspace.querySelector('.rail');
+let reviewingPastPlan = false;
+
+function isShowingDiary() {
+  return selectedEvent.kind === 'pasados' && !reviewingPastPlan;
+}
+
+function updatePastPlanToggle() {
+  const button = byId('past-plan-toggle');
+  const count = selectedEvent.kind === 'pasados' ? pendingEventChanges(selectedEvent) : 0;
+  button.hidden = !reviewingPastPlan && !count;
+  button.textContent = reviewingPastPlan ? 'Volver al diario' : 'Ver cambios';
+  renderPendingBadge(button, reviewingPastPlan ? 0 : count);
+}
 
 const eventPanelPointer = createPanelPointer(
   byId('event-pointer'),
@@ -81,9 +94,10 @@ function updateListSelection() {
       formatDateBold(ev.date) + (needsDiary ? ' · Diario por hacer' : '');
     renderPendingBadge(
       btn,
-      pendingPlanChanges(ev).length + pendingAnswerChanges(ev).length,
+      active ? 0 : pendingEventChanges(ev),
     );
   }
+  updateParticipantFilterBadges();
   updateBubblePointer();
 }
 
@@ -96,6 +110,7 @@ function refreshEvents() {
 
 function selectEvent(event, {refreshList = false} = {}) {
   if (!event) return;
+  reviewingPastPlan = false;
   selectedEvent = event;
   rememberEvent(event);
   stepIndex = positionsByEvent.get(`${activeDI.id}:${event.id}`) || 0;
@@ -116,9 +131,6 @@ for (const btn of document.querySelectorAll('[data-filter]')) {
     eventPanelPointer.roll(() => {
       eventFilter = filter;
       eventRail.scrollTop = 0;
-      document
-        .querySelectorAll('[data-filter]')
-        .forEach((p) => p.setAttribute('aria-pressed', String(p === btn)));
       if (firstEv) selectEvent(firstEv, {refreshList: true});
       else refreshEvents();
     }, {list, panelChanges: Boolean(firstEv && firstEv !== selectedEvent)});
@@ -296,14 +308,25 @@ function renderArc(step, count, {travel = false, motion = null, keepMotion = fal
     const py = cy - Math.sin(angle) * ry;
     return [(px / w) * 100, (py / h) * 100];
   };
+  const stations = byId('arc-stations');
+  const placeStation = (station, index) => {
+    const [x, y] = arcPointAt(angleForStep(index));
+    station.style.setProperty('--arc-x', x + '%');
+    station.style.setProperty('--arc-y', y + '%');
+  };
+  if (keepMotion && stations.children.length === count) {
+    [...stations.children].forEach(placeStation);
+    if (weatherFrame !== null) positionArcWeather(weatherAngle, weatherScale);
+    else positionArcWeather(angleForStep(stepIndex));
+    return;
+  }
+
   const focusedStep = document.activeElement?.dataset.arcStep;
   const planChanges = pendingPlanChanges(selectedEvent);
   const answerChanges = pendingAnswerChanges(selectedEvent);
   const stops = Array.from({length: count}, (_, index) => {
-    const [x, y] = arcPointAt(angleForStep(index));
     const li = document.createElement('li');
-    li.style.setProperty('--arc-x', x + '%');
-    li.style.setProperty('--arc-y', y + '%');
+    placeStation(li, index);
     li.toggleAttribute('data-completed', index < stepIndex);
 
     const button = document.createElement('button');
@@ -315,7 +338,12 @@ function renderArc(step, count, {travel = false, motion = null, keepMotion = fal
     const forecast = eventStep.forecast
       ? 'Previsión de ejemplo: ' + forecastLabel(eventStep.forecast)
       : '';
-    const label = 'Paso ' + (index + 1) + ': ' + eventStep.title;
+    const count =
+      planChanges.filter((change) => change.stepId === id).length +
+      answerChanges.filter(([, record]) => questionStepId(selectedEvent, record) === id).length;
+    const pending = index === stepIndex ? 0 : count;
+    const label = 'Paso ' + (index + 1) + ': ' + eventStep.title +
+      (pending ? '. Cambios pendientes: ' + pending : '');
     button.setAttribute(
       'aria-label',
       forecast ? label + '. ' + forecast : label,
@@ -332,27 +360,19 @@ function renderArc(step, count, {travel = false, motion = null, keepMotion = fal
       }
     }
     button.onclick = () => goToStep(index);
-    const count =
-      planChanges.filter((change) => change.stepId === id).length +
-      answerChanges.filter(([, record]) => record.stepId === id).length;
-    li.toggleAttribute('data-pending', count > 0);
-    renderPendingBadge(button, count);
+    li.toggleAttribute('data-pending', pending > 0);
+    renderPendingBadge(button, pending);
     li.append(button);
     return li;
   });
-  const stations = byId('arc-stations');
   stations.replaceChildren(...stops);
   if (focusedStep !== undefined)
     stops[Number(focusedStep)]?.firstElementChild.focus({preventScroll: true});
-  if (keepMotion && weatherFrame !== null) {
-    positionArcWeather(weatherAngle, weatherScale);
-  } else {
-    renderArcWeather(stepWeatherIcon(step), angleForStep(stepIndex), {
-      travel,
-      motion,
-      term: activityTerm(step),
-    });
-  }
+  renderArcWeather(stepWeatherIcon(step), angleForStep(stepIndex), {
+    travel,
+    motion,
+    term: activityTerm(step),
+  });
 }
 
 new ResizeObserver(() => {
@@ -367,12 +387,13 @@ function renderStep({animateArc = false, motion = null} = {}) {
   cancelWizardSlide(byId('diary-view'));
   const previousDetails = captureStepDetails(motion);
   byId('guided-body').scrollTop = 0;
-  const past = selectedEvent.kind === 'pasados';
+  const diary = isShowingDiary();
   byId('event-title').textContent = selectedEvent.name;
-  byId('step-view').hidden = past;
-  byId('diary-view').hidden = !past;
-  byId('overview').hidden = past;
-  if (past) {
+  byId('step-view').hidden = diary;
+  byId('diary-view').hidden = !diary;
+  byId('overview').hidden = diary;
+  updatePastPlanToggle();
+  if (diary) {
     cancelArcWeatherMotion();
     byId('step-art-box').style.removeProperty('--step-art-scale');
     renderDiary();
@@ -419,6 +440,7 @@ function renderStepChanges(step) {
     title: 'step-title-badge',
     time: 'step-when-label',
     where: 'step-where-label',
+    who: 'step-who-label',
   };
   const id = stepKey(step, stepIndex);
   displayedPlanChanges = pendingPlanChanges(selectedEvent).filter(
@@ -437,6 +459,7 @@ function renderStepChanges(step) {
     byField.get('forecast'),
     'Cambió la previsión. ',
   );
+  renderPendingBadge(byId('step-forecast-change'), Number(byField.has('forecast')));
   byId('change-banner').hidden = !displayedPlanChanges.length;
   const note = byId('change-copy');
   note.hidden = !step.unchangedNote;
@@ -454,11 +477,6 @@ function refreshAnswerBadges() {
     pendingAnswerChanges(selectedEvent, id).length,
     'respuestas actualizadas',
   );
-  renderPendingBadge(
-    byId('overview'),
-    pendingPlanChanges(selectedEvent).length +
-      pendingAnswerChanges(selectedEvent).length,
-  );
   updateListSelection();
 }
 
@@ -466,6 +484,15 @@ byId('ack-change').onclick = () => {
   acknowledgePlanChanges(selectedEvent, displayedPlanChanges);
   renderStep();
   byId('step-heading').focus();
+};
+
+byId('past-plan-toggle').onclick = () => {
+  eventPanelPointer.roll(() => {
+    reviewingPastPlan = !reviewingPastPlan;
+    renderStep();
+    const heading = isShowingDiary() ? 'diary-title' : 'step-heading';
+    byId(heading).focus({preventScroll: true});
+  });
 };
 
 function goToStep(index) {
@@ -477,7 +504,7 @@ function goToStep(index) {
 }
 
 function moveStep(offset) {
-  if (selectedEvent.kind === 'pasados') {
+  if (isShowingDiary()) {
     if (offset > 0 && diaryIndex === diarySections.length - 1) {
       const key = eventKey(selectedEvent);
       const previous = diaries.get(key);
@@ -536,7 +563,7 @@ byId('overview').onclick = () => {
       renderPendingBadge(b, count);
       b.onclick = () => {
         byId('plan-dialog').close();
-        if (selectedEvent.kind !== 'pasados') goToStep(i);
+        if (!isShowingDiary()) goToStep(i);
       };
       return b;
     }),

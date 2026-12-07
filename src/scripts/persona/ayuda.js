@@ -115,13 +115,12 @@ function showAnswer(topic, includeInTheme = false) {
     selectedEvent,
     stepKey(selectedEvent.steps[stepIndex], stepIndex),
     topic.id,
+    {fromHistory: Boolean(oldRecord)},
   );
   const corrected = corrections.get(key);
   const reviewedAnswer = corrected || published;
-  const changed =
-    oldRecord?.seenAnswer !== undefined &&
-    reviewedAnswer &&
-    oldRecord.seenAnswer !== reviewedAnswer.answer;
+  const previousAnswer = seenQuestionAnswer(selectedEvent, key, oldRecord);
+  const changed = oldRecord && reviewedAnswer && previousAnswer !== reviewedAnswer.answer;
   const themeIds = [
     ...new Set(
       [
@@ -180,7 +179,9 @@ function showAnswer(topic, includeInTheme = false) {
     : '';
   byId('answer-change').hidden = !changed;
   byId('answer-change').textContent = changed
-    ? 'Tu mediador actualizó esta respuesta. Antes: ' + oldRecord.seenAnswer
+    ? previousAnswer === null
+      ? 'Tu mediador ha respondido a esta pregunta.'
+      : 'Tu mediador actualizó esta respuesta. Antes: ' + previousAnswer
     : '';
   byId('word-info').hidden = true;
 
@@ -382,7 +383,7 @@ function renderHelpView() {
   byId('help-tab-mine').setAttribute('aria-pressed', String(mine));
   renderPendingBadge(
     byId('help-tab-mine'),
-    updated.size,
+    mine ? 0 : updated.size,
     'respuestas actualizadas',
   );
   byId('help-all-themes').hidden = !theme || mine;
@@ -431,7 +432,7 @@ function renderHelpView() {
         'aria-pressed',
         String(activeTopic?.id === question.id),
       );
-      if (updated.has(questionKey(question)))
+      if (mine && updated.has(questionKey(question)))
         renderPendingBadge(button, 1, 'respuesta actualizada');
       return item;
     }),

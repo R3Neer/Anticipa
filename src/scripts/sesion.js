@@ -128,6 +128,7 @@ function switchActiveDI(userId) {
   modulePanelPointer.cancel();
   activeDI = diUsers.find((u) => u.id === userId) || diUsers[0];
   eventFilter = 'pendientes';
+  reviewingPastPlan = false;
   selectedEvent =
     activeDI.events.find((e) => e.kind === 'pendientes') || activeDI.events[0];
   stepIndex = 0;
@@ -299,6 +300,10 @@ byId('btn-cancel-wait').onclick = () => {
 };
 
 window.addEventListener('storage', (event) => {
+  if (event.storageArea === localStorage && event.key === prototypeStateKey) {
+    syncPrototypeView();
+    return;
+  }
   if (
     !event.key?.startsWith(accessKeyPrefix) &&
     !event.key?.startsWith(accessChallengePrefix)
@@ -312,6 +317,42 @@ window.addEventListener('storage', (event) => {
     resumeParticipantAccess();
   }
 });
+
+function syncPrototypeView() {
+  if (!restorePrototypeState()) return;
+  addExampleForecasts();
+  if (!currentSession) return;
+  updateNotifications();
+  if (currentSession.role === 'tutor') {
+    const answers = document.querySelector('[data-module="answers"][aria-pressed="true"]');
+    if (answers && !byId('ans-list')) renderAnswersEvents();
+    return;
+  }
+
+  const focused = document.activeElement?.dataset;
+  refreshEvents();
+  if (!byId('help-screen').hidden) {
+    refreshAnswerBadges();
+    renderHelpView();
+    if (focused?.questionId) {
+      [...byId('help-topics').querySelectorAll('[data-question-id]')]
+        .find((button) => button.dataset.questionId === focused.questionId)
+        ?.focus({preventScroll: true});
+    }
+  } else if (isShowingDiary()) {
+    updatePastPlanToggle();
+  } else {
+    const body = byId('guided-body');
+    const scroll = body.scrollTop;
+    renderStep();
+    body.scrollTop = scroll;
+  }
+  if (focused?.event) {
+    [...byId('events').querySelectorAll('[data-event]')]
+      .find((button) => button.dataset.event === focused.event)
+      ?.focus({preventScroll: true});
+  }
+}
 
 /* Selector de DI arriba a la izquierda en modo Tutor */
 byId('active-di-select').onchange = (e) => {

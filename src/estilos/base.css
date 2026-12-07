@@ -288,6 +288,16 @@ main.frame {
   top: -0.45rem;
   right: -0.35rem;
 }
+#diaries-pending-badge {
+  background: var(--selected);
+  color: var(--accent);
+  text-shadow: none;
+}
+.collection .change-count {
+  position: absolute;
+  inset-block-start: -0.3rem;
+  inset-inline-end: -0.2rem;
+}
 
 /* LISTA DE EVENTOS LATERAL Y FILTROS CON SVG */
 .collection,

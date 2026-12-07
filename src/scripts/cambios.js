@@ -1,4 +1,5 @@
 const planBaselines = new Map();
+const prototypeStateKey = 'anticipa_prototype_v1';
 
 function eventKey(event) {
   return activeDI.id + ':' + event.id;
@@ -31,6 +32,7 @@ const planFields = {
   title: 'Actividad',
   time: 'Cuándo',
   where: 'Dónde',
+  who: 'Con quién',
   forecast: 'Tiempo previsto',
 };
 
@@ -42,6 +44,7 @@ function planSnapshot(event) {
         title: step.title,
         time: plannedTime(event, index),
         where: step.where,
+        who: step.who,
         forecast: step.forecast || '',
       },
     ]),
@@ -65,6 +68,7 @@ function pendingPlanChanges(event) {
     return Object.keys(planFields)
       .filter(
         (field) =>
+          previous[field] !== undefined &&
           current[field] !== previous[field] &&
           (field !== 'forecast' || previous[field]),
       )
@@ -96,8 +100,7 @@ function questionsForStep(event, index) {
     (record) =>
       record.diId === activeDI.id &&
       record.eventId === event.id &&
-      record.stepId === stepId &&
-      record.seenAnswer !== undefined,
+      questionStepId(event, record) === stepId,
   );
 }
 
@@ -109,20 +112,38 @@ function questionKey(topic) {
   ].join(':');
 }
 
+function questionStepId(event, record) {
+  const index = Number(record.step) - 1;
+  return record.stepId ?? (event.steps[index] && stepKey(event.steps[index], index));
+}
+
+function latestQuestionReview(event, key, record) {
+  return corrections.get(key) ||
+    publishedHelpQuestion(event, questionStepId(event, record), record.id, {fromHistory: true});
+}
+
+function seenQuestionAnswer(event, key, record) {
+  if (!record) return undefined;
+  if (record.seenAnswer !== undefined) return record.seenAnswer;
+  // En registros antiguos ya corregidos no quedó guardada la respuesta original.
+  return latestQuestionReview(event, key, record) ? null : record.answer;
+}
+
 function pendingAnswerChanges(event, stepId) {
   return [...records].filter(([key, record]) => {
     if (
       record.diId !== activeDI.id ||
       record.eventId !== event.id ||
-      (stepId !== undefined && record.stepId !== stepId) ||
-      record.seenAnswer === undefined
+      (stepId !== undefined && questionStepId(event, record) !== stepId)
     )
       return false;
-    const latest =
-      corrections.get(key) ||
-      publishedHelpQuestion(event, record.stepId, record.id);
-    return latest && record.seenAnswer !== latest.answer;
+    const latest = latestQuestionReview(event, key, record);
+    return latest && seenQuestionAnswer(event, key, record) !== latest.answer;
   });
+}
+
+function pendingEventChanges(event) {
+  return pendingPlanChanges(event).length + pendingAnswerChanges(event).length;
 }
 
 function savePrototypeState() {
@@ -135,7 +156,7 @@ function savePrototypeState() {
     diaries: [...diaries],
   };
   try {
-    localStorage.setItem('anticipa_prototype_v1', JSON.stringify(state));
+    localStorage.setItem(prototypeStateKey, JSON.stringify(state));
   } catch (error) {
     console.warn(
       'Anticipa no ha podido guardar los cambios en este navegador.',
@@ -146,27 +167,54 @@ function savePrototypeState() {
 
 function restorePrototypeState() {
   try {
-    const state = JSON.parse(localStorage.getItem('anticipa_prototype_v1'));
-    if (!Array.isArray(state?.users) || state.users.length === 0) return;
+    const state = JSON.parse(localStorage.getItem(prototypeStateKey));
+    if (!Array.isArray(state?.users) || state.users.length === 0) return false;
     const maps = [
-      [eventAlerts, new Map(state.alerts)],
+      [eventAlerts, new Map(state.alerts?.map(([key, alert]) =>
+        [key, Object.assign(eventAlerts.get(key) ?? {}, alert)],
+      ))],
       [planBaselines, new Map(state.baselines)],
       [records, new Map(state.records)],
       [corrections, new Map(state.corrections)],
       [diaries, new Map(state.diaries)],
     ];
-    diUsers.splice(0, diUsers.length, ...state.users);
-    activeDI = diUsers[0];
-    selectedEvent = activeDI.events[0];
+    const userId = activeDI.id;
+    const eventId = selectedEvent?.id;
+    // Conserva las referencias del editor y del panel abierto en otras pestañas.
+    const users = state.users.map((stored) => {
+      const current = diUsers.find((user) => user.id === stored.id);
+      if (!current) return stored;
+      const events = stored.events.map((event) => {
+        const existing = current.events.find((item) => item.id === event.id);
+        return existing ? Object.assign(existing, event) : event;
+      });
+      return Object.assign(current, stored, {events});
+    });
+    diUsers.splice(0, diUsers.length, ...users);
+    activeDI = diUsers.find((user) => user.id === userId) ?? diUsers[0];
+    selectedEvent = activeDI.events.find((event) => event.id === eventId) ?? activeDI.events[0];
     for (const [target, values] of maps) {
       target.clear();
       for (const [key, value] of values) target.set(key, value);
     }
+    // Las versiones anteriores guardaban el paso sin el campo «Con quién».
+    for (const user of diUsers) {
+      for (const event of user.events) {
+        const baseline = planBaselines.get(user.id + ':' + event.id);
+        if (!baseline) continue;
+        event.steps.forEach((step, index) => {
+          const previous = baseline[stepKey(step, index)];
+          if (previous && previous.who === undefined) previous.who = step.who;
+        });
+      }
+    }
+    return true;
   } catch (error) {
     console.warn(
       'Anticipa no ha podido recuperar los datos de este navegador.',
       error,
     );
+    return false;
   }
 }
 
@@ -176,7 +224,8 @@ function renderPendingBadge(container, count, label = 'cambios pendientes') {
   const badge = document.createElement('span');
   badge.className = 'notif-badge change-count';
   badge.textContent = count;
-  badge.setAttribute('aria-label', count + ' ' + label);
-  badge.title = count + ' ' + label;
+  badge.setAttribute('role', 'img');
+  badge.title = label + ': ' + count;
+  badge.setAttribute('aria-label', badge.title);
   container.append(badge);
 }

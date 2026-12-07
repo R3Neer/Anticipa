@@ -147,10 +147,10 @@ function buildHelpThemes(event = selectedEvent, index = stepIndex) {
     .filter((theme) => theme.questions.length);
 }
 
-function publishedHelpQuestion(event, stepId, questionId) {
+function publishedHelpQuestion(event, stepId, questionId, {fromHistory = false} = {}) {
   return event.helpQuestions?.find(
     (question) =>
       question.id === questionId &&
-      (question.stepId === null || question.stepId === stepId),
+      (fromHistory || question.stepId === null || question.stepId === stepId),
   );
 }

@@ -91,6 +91,10 @@ function renderAdjustDetail(ev, selectedIndex) {
           <input id="adj-step-where" required>
         </div>
         <div>
+          <label for="adj-step-who">Con quién</label>
+          <input id="adj-step-who" required>
+        </div>
+        <div>
           <label for="adj-step-forecast">Previsión de ejemplo</label>
           <select id="adj-step-forecast">
             <option value="">Sin previsión</option>
@@ -127,6 +131,7 @@ function renderAdjustDetail(ev, selectedIndex) {
       title: st.title,
       time: plannedTime(ev, idx),
       where: st.where,
+      who: st.who,
       forecast: st.forecast || '',
       keep: st.unchangedNote || defaultKeep,
     };
@@ -135,6 +140,7 @@ function renderAdjustDetail(ev, selectedIndex) {
     title: byId('adj-step-title').value.trim(),
     time: byId('adj-step-time').value,
     where: byId('adj-step-where').value.trim(),
+    who: byId('adj-step-who').value.trim(),
     forecast: byId('adj-step-forecast').value,
     keep: byId('adj-keep-same').value.trim(),
   });
@@ -231,6 +237,7 @@ function renderAdjustDetail(ev, selectedIndex) {
     byId('adj-step-title').value = v.title;
     byId('adj-step-time').value = v.time;
     byId('adj-step-where').value = v.where;
+    byId('adj-step-who').value = v.who;
     byId('adj-step-forecast').value = v.forecast;
     byId('adj-keep-same').value = v.keep;
   };
@@ -285,6 +292,7 @@ function renderAdjustDetail(ev, selectedIndex) {
     };
     if (!byId('adj-step-title').value.trim()) fail('adj-step-title', 'Escribe qué se hace en este paso.');
     if (!byId('adj-step-where').value.trim()) fail('adj-step-where', 'Indica dónde es este paso.');
+    if (!byId('adj-step-who').value.trim()) fail('adj-step-who', 'Indica quién acompaña a la persona.');
     if (!byId('adj-keep-same').value.trim())
       fail('adj-keep-same', `Escribe qué se mantiene igual. Ayuda a que ${activeDI.name} esté tranquilo.`);
     const newTime = byId('adj-step-time').value;
@@ -304,6 +312,7 @@ function renderAdjustDetail(ev, selectedIndex) {
     st.title = byId('adj-step-title').value.trim();
     st.time = byId('adj-step-time').value;
     st.where = byId('adj-step-where').value.trim();
+    st.who = byId('adj-step-who').value.trim();
     st.forecast = byId('adj-step-forecast').value;
     st.unchangedNote = byId('adj-keep-same').value.trim();
     rememberFirstForecast(ev, idx);

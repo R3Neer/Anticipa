@@ -166,7 +166,7 @@ onTutorSubmit('register', (data) => {
     tutorAuthError.textContent = 'Ya hay una cuenta con ese correo. Entra o recupera tu contraseña.';
     return;
   }
-  tutorRegistration = {email, name, role: data.get('role')};
+  tutorRegistration = {email, name};
   showTutorPassword();
 });
 
@@ -232,7 +232,6 @@ onTutorSubmit('password', async (data, current) => {
     tutorAccountPrefix + email,
     JSON.stringify({
       name: registration?.name ?? existing.name,
-      role: registration?.role ?? existing.role,
       salt: Array.from(salt),
       hash,
     }),

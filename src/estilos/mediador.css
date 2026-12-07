@@ -15,6 +15,9 @@
   padding: 0.85rem;
   margin: 0;
 }
+.module-navigation > .module-list:last-child {
+  margin-block-start: auto;
+}
 .module-list .action {
   width: 100%;
   justify-content: flex-start;

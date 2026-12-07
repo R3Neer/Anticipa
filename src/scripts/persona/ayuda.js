@@ -196,10 +196,14 @@ function showAnswer(topic, includeInTheme = false) {
   answerWords.open = false;
   renderWordExplanations(activeTopic);
 
-  openAnswerPanel(changedQuestion);
-  answerPanel.scrollTop = 0;
-  formatAnswer(activeDI.profile.format);
-  renderHelpView();
+  const updateAnswer = () => {
+    openAnswerPanel(changedQuestion);
+    answerPanel.scrollTop = 0;
+    formatAnswer(activeDI.profile.format);
+    renderHelpView();
+  };
+  if (helpWorkspace.hasAttribute('data-answer')) updateAnswer();
+  else reflowQuestions(updateAnswer, 190);
   byId('answer-heading').focus({preventScroll: true});
 }
 
@@ -369,22 +373,28 @@ function hideAnswer(afterClose) {
   answerMotion?.cancel();
   answerMotion = null;
 
+  const expandQuestions = () => {
+    activeTopic = null;
+    delete helpWorkspace.dataset.answer;
+    if (afterClose) renderHelpView();
+  };
   const finish = () => {
     answerMotion = null;
-    activeTopic = null;
     answerPanel.hidden = true;
     answerPanel.inert = false;
-    delete helpWorkspace.dataset.answer;
     afterClose?.();
   };
 
   if (!afterClose || answerPanel.hidden || eventReducedMotion.matches) {
+    cancelQuestionReflow();
+    expandQuestions();
     finish();
     return;
   }
 
   helpWorkspace.focus({preventScroll: true});
   answerPanel.inert = true;
+  reflowQuestions(expandQuestions, 160);
   answerMotion = answerPanel.animate(
     [{clipPath: start === 'none' ? answerUnrolled : start}, {clipPath: answerRolledUp}],
     {duration: 160, easing: 'ease-in'},
@@ -399,29 +409,86 @@ function resetHelpSelection() {
 
 const helpQuestionPage = byId('help-question-page');
 const helpQuestionList = helpQuestionPage.querySelector('.help-question-list');
-let helpSectionMotion;
+const helpTopics = byId('help-topics');
+let questionReflow;
+
+function cancelQuestionReflow() {
+  const previous = questionReflow;
+  questionReflow = null;
+  previous?.forEach((animation) => animation.cancel());
+  helpQuestionList.style.removeProperty('--question-grid-overflow');
+  delete helpWorkspace.dataset.questionReflow;
+}
+
+// Las tarjetas usan la cuadrícula nueva, pero se pintan primero en su posición anterior.
+function reflowQuestions(render, duration) {
+  if (eventReducedMotion.matches) {
+    cancelQuestionReflow();
+    render();
+    return;
+  }
+
+  const cards = () => [...helpTopics.querySelectorAll('[data-question-id]')];
+  const before = new Map(cards().map((button) => [
+    button.dataset.questionId, button.parentElement.getBoundingClientRect(),
+  ]));
+  const oldWidth = helpQuestionList.getBoundingClientRect().width;
+  cancelQuestionReflow();
+  render();
+
+  const newWidth = helpQuestionList.getBoundingClientRect().width;
+  if (!oldWidth || !newWidth) return;
+
+  // Deja espacio para que las tarjetas que vienen de la derecha crucen el borde de la lista.
+  if (oldWidth > newWidth) {
+    helpWorkspace.dataset.questionReflow = '';
+    helpQuestionList.style.setProperty('--question-grid-overflow', oldWidth - newWidth + 'px');
+  }
+  const moves = cards().flatMap((button) => {
+    const from = before.get(button.dataset.questionId);
+    if (!from?.width || !from.height) return [];
+    const card = button.parentElement;
+    const to = card.getBoundingClientRect();
+    const x = from.left - to.left;
+    const y = from.top - to.top;
+    if (!x && !y && from.width === to.width && from.height === to.height) return [];
+    return [{card, x, y, scaleX: from.width / to.width, scaleY: from.height / to.height}];
+  });
+
+  const animations = moves.map(({card, x, y, scaleX, scaleY}) => card.animate([
+    {transform: `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})`, transformOrigin: 'top left'},
+    {transform: 'none', transformOrigin: 'top left'},
+  ], {duration, easing: 'ease-out'}));
+  questionReflow = animations;
+  Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+    if (questionReflow === animations) cancelQuestionReflow();
+  });
+}
 
 function showHelpSection(section, themeId = null, {focusHeading = true} = {}) {
   const sectionChanged = section !== helpSection;
   const themeChanged = themeId !== activeThemeId;
   const forward = sectionChanged ? section === 'mine' : Boolean(themeId);
-  const offset = forward ? '14px' : '-14px';
-  helpSectionMotion?.cancel();
+  const direction = sectionChanged || themeChanged ? (forward ? 1 : -1) : 0;
+  slideWizardStep(helpWorkspace, direction, () => {
+    stopSpeech();
+    helpSection = section;
+    activeThemeId = themeId;
+    resetHelpSelection();
+    renderHelpView();
+    if (direction) helpQuestionList.scrollTop = 0;
+    if (focusHeading) byId('help-questions-title').focus({preventScroll: true});
+  }, {exitDuration: 110, entryDuration: 160});
+}
+
+function closeSelectedAnswer() {
+  const questionId = activeTopic?.id;
   stopSpeech();
-  helpSection = section;
-  activeThemeId = themeId;
-  resetHelpSelection();
-  renderHelpView();
-  if (sectionChanged || themeChanged) {
-    helpQuestionList.scrollTop = 0;
-    if (!eventReducedMotion.matches) {
-      helpSectionMotion = helpQuestionPage.animate(
-        [{translate: offset, opacity: 0.65}, {translate: '0px', opacity: 1}],
-        {duration: 170, easing: 'ease-out'},
-      );
-    }
-  }
-  if (focusHeading) byId('help-questions-title').focus({preventScroll: true});
+  hideAnswer(() => {
+    const question = [...helpTopics.querySelectorAll('[data-question-id]')]
+      .find((button) => button.dataset.questionId === questionId);
+    (question || byId('help-questions-title')).focus();
+  });
 }
 
 function renderHelpView() {
@@ -463,7 +530,7 @@ function renderHelpView() {
       : 'Elige un tema';
 
   if (!mine && !theme) {
-    byId('help-topics').replaceChildren(
+    helpTopics.replaceChildren(
       ...themes.map((item) => {
         const card = helpCard(item.title, item.term, () =>
           showHelpSection('themes', item.id),
@@ -487,12 +554,15 @@ function renderHelpView() {
             ),
         ),
       ];
-  byId('help-topics').replaceChildren(
+  helpTopics.replaceChildren(
     ...questions.map((question) => {
       const item = helpCard(
         question.title,
         topicTerms[question.id] || theme?.term || 'preguntar',
-        () => showAnswer(question),
+        () => {
+          if (question.id === activeTopic?.id) closeSelectedAnswer();
+          else showAnswer(question);
+        },
       );
       const button = item.firstElementChild;
       button.dataset.questionId = question.id;
@@ -517,6 +587,7 @@ let helpMotion;
 function openHelp() {
   stopSpeech();
   closePlanMenu();
+  cancelWizardSlide(helpWorkspace);
   helpSection = 'themes';
   activeThemeId = null;
   resetHelpSelection();
@@ -537,6 +608,7 @@ function openHelp() {
 
 function closeHelp(returnToStep = true) {
   if (helpScreen.hidden) return;
+  cancelWizardSlide(helpWorkspace);
   const transform = getComputedStyle(helpScreen).transform;
   helpMotion?.cancel();
   closeQuestionPanel();
@@ -545,7 +617,6 @@ function closeHelp(returnToStep = true) {
 
   const finish = () => {
     helpMotion = null;
-    helpSectionMotion?.cancel();
     hideAnswer();
     helpScreen.hidden = true;
     helpScreen.inert = false;
@@ -587,7 +658,8 @@ eventReducedMotion.addEventListener('change', () => {
   questionMotion?.finish();
   helpMotion?.finish();
   answerMotion?.finish();
-  helpSectionMotion?.finish();
+  finishWizardSlide(helpWorkspace);
+  cancelQuestionReflow();
 });
 function repositionOpenQuestionPanel() {
   if (questionPanel.open) positionQuestionPanel();
@@ -624,16 +696,7 @@ byId('ask-form').onsubmit = async (event) => {
 };
 
 answerFormat.addEventListener('change', () => formatAnswer(answerFormat.value));
-byId('answer-close').onclick = () => {
-  const questionId = activeTopic?.id;
-  stopSpeech();
-  hideAnswer(() => {
-    renderHelpView();
-    const question = [...byId('help-topics').querySelectorAll('[data-question-id]')]
-      .find((button) => button.dataset.questionId === questionId);
-    (question || byId('help-questions-title')).focus();
-  });
-};
+byId('answer-close').onclick = closeSelectedAnswer;
 byId('answer-audio').onclick = () => {
   if (activeTopic)
     speak(activeTopic.answer, byId('answer-audio'), byId('answer-status'));

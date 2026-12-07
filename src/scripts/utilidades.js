@@ -10,7 +10,11 @@ function cancelWizardSlide(container) {
   slide.viewport.removeAttribute('data-wizard-clipping');
 }
 
-function slideWizardStep(container, direction, render) {
+function finishWizardSlide(container) {
+  wizardSlides.get(container)?.animation.finish();
+}
+
+function slideWizardStep(container, direction, render, {exitDuration = 160, entryDuration = 240} = {}) {
   const page = container.querySelector('.wizard-page');
   const start = page ? getComputedStyle(page).transform : 'none';
   cancelWizardSlide(container);
@@ -23,7 +27,7 @@ function slideWizardStep(container, direction, render) {
   const animation = page.animate([
     {transform: start},
     {transform: `translateX(${-direction * 101}%)`},
-  ], {duration: 160, easing: 'ease-in', fill: 'both'});
+  ], {duration: exitDuration, easing: 'ease-in', fill: 'both'});
   const outgoing = {animation, viewport};
   wizardSlides.set(container, outgoing);
   animation.finished.then(() => {
@@ -38,7 +42,7 @@ function slideWizardStep(container, direction, render) {
     const entrance = next.animate([
       {transform: `translateX(${direction * 101}%)`},
       {transform: 'none'},
-    ], {duration: 240, easing: 'ease-out', fill: 'both'});
+    ], {duration: entryDuration, easing: 'ease-out', fill: 'both'});
     const incoming = {animation: entrance, viewport: nextViewport};
     wizardSlides.set(container, incoming);
     entrance.finished.then(() => {

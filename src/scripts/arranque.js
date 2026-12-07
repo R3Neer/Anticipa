@@ -9,6 +9,7 @@ const scripts = [
   'acceso-mediador.js',
   'notificaciones.js',
   'pictogramas.js',
+  'persona/movimiento-evento.js',
   'persona/eventos.js',
   'temas-ayuda.js',
   'persona/diario.js',

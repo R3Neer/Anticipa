@@ -20,20 +20,11 @@ summary {
   border: 0;
   background: var(--field-surface);
 }
-.action:not(:disabled):not([aria-disabled='true']):hover,
-.entry:hover,
-summary:hover {
-  background: var(--selected);
-}
-
 .action.primary {
+  --button-hover: var(--accent-hover);
   background: var(--accent);
   color: var(--text-button);
   box-shadow: var(--primary-button-shadow);
-}
-.action.primary:not(:disabled):not([aria-disabled='true']):hover {
-  background: var(--accent-hover);
-  color: var(--text-button);
 }
 .action:disabled,
 .action[aria-disabled='true'] {
@@ -49,6 +40,10 @@ summary:hover {
   box-shadow: var(--tile-shadow);
 }
 @media (hover: hover) {
+  :is(.action, .entry, .brand, .event-card-btn, summary):hover:not(:disabled, [aria-disabled='true']),
+  .paper-choice:has(input:enabled):hover {
+    background: var(--button-hover, var(--selected));
+  }
   :is(button, .entry, summary):hover:not(
     .arc-station, [data-diary-step], :active, :disabled,
     [aria-disabled='true'], [aria-pressed='true']
@@ -120,7 +115,7 @@ select {
 }
 .field-hint {
   margin: 0.25rem 0 0;
-  color: var(--warning-ink);
+  color: var(--ink);
   font-size: 0.88rem;
 }
 .undo-btn {

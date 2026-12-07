@@ -101,8 +101,6 @@
   padding-block: 1.1rem 0.3rem;
 }
 #other-topic {
-  background: var(--warning-bg);
-  color: var(--warning-ink);
   min-width: 14rem;
 }
 .ask-panel {
@@ -213,8 +211,8 @@
 .answer-source {
   padding: 0.75rem 0.9rem;
   margin-top: 0.85rem;
-  border-left: 4px solid var(--warning-ink);
-  background: var(--warning-bg);
+  border-left: 4px solid var(--ink);
+  background: var(--surface-soft);
   border-radius: 0 0.6rem 0.6rem 0;
 }
 .answer-source h3 {
@@ -222,7 +220,7 @@
   margin-bottom: 0.2rem;
 }
 .answer-source mark {
-  background: var(--warning-pill);
+  background: var(--surface-soft);
   color: var(--ink);
   padding: 0.1em 0.25em;
   border-radius: 0.2rem;
@@ -240,8 +238,8 @@
 
 /* ---- Fiabilidad de la respuesta ---- */
 .answer-source[data-level='alta'] {
-  border-left-color: var(--success-ink);
-  background: var(--success-bg);
+  border-left-color: var(--ink);
+  background: var(--surface-soft);
 }
 .answer-source[data-level='ninguna'] {
   border-left-color: var(--border);
@@ -271,12 +269,12 @@
 .reliability-meter i:nth-child(2) { height: 14px; }
 .reliability-meter i:nth-child(3) { height: 19px; }
 [data-level='alta'] .reliability-meter i {
-  background: #2f7a4f;
-  border-color: #1f5636;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 [data-level='media'] .reliability-meter i:nth-child(-n + 2) {
-  background: #b87400;
-  border-color: #7a4d00;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .original-doc {
   margin-top: 0.45rem;

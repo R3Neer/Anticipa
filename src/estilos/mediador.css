@@ -42,14 +42,14 @@
 
 .notice {
   padding: 0.8rem 1rem;
-  background: var(--warning-pill);
-  color: var(--warning-ink);
+  background: var(--surface-soft);
+  color: var(--ink);
   border-radius: 0.75rem;
   margin-block: 0.65rem;
 }
 .notice[data-state='resuelto'],
 .notice[data-state='confirmado'] {
-  background: var(--success-pill);
+  background: var(--surface-soft);
   color: var(--ink);
 }
 
@@ -141,9 +141,6 @@
   box-shadow: var(--tile-shadow);
   cursor: pointer;
 }
-.event-card-btn:hover {
-  background: var(--selected);
-}
 .event-card-btn strong {
   font-size: 1.05rem;
 }
@@ -153,7 +150,7 @@
 }
 
 .answer-edit-box {
-  background: var(--success-pill);
+  background: var(--surface-soft);
   border-radius: 0.7rem;
   padding: 0.6rem;
   margin-top: 0.35rem;
@@ -230,7 +227,7 @@
 #module-status:not(:empty) {
   margin-top: 0.65rem;
   padding: 0.6rem;
-  background: var(--success-pill);
+  background: var(--surface-soft);
   border-radius: 0.6rem;
   font-weight: 650;
 }
@@ -378,7 +375,7 @@ dialog::backdrop {
   transition:
     background 0.15s ease,
     border-color 0.15s ease;
-  background: var(--paper-blue);
+  background: var(--field-surface);
 }
 .unified-dropzone.drag-over {
   background: var(--selected);
@@ -407,7 +404,7 @@ dialog::backdrop {
   white-space: nowrap;
 }
 .type-pill[data-kind='link'] {
-  background: var(--paper-blue);
+  background: var(--field-surface);
   color: var(--accent);
 }
 
@@ -436,13 +433,13 @@ dialog::backdrop {
 .step-ai-box {
   margin-top: 0.55rem;
   padding: 0.75rem 0.9rem;
-  background: var(--warning-pill);
+  background: var(--surface-soft);
   border-radius: 0.7rem;
   display: grid;
   gap: 0.45rem;
 }
 .step-ai-box[data-resolved='true'] {
-  background: var(--success-pill);
+  background: var(--surface-soft);
 }
 
 .adjust-event-head,
@@ -528,8 +525,8 @@ dialog::backdrop {
   color: #8f1f21;
 }
 .answer-flag[data-kind='unknown'] {
-  background: var(--warning-bg);
-  color: var(--warning-ink);
+  background: var(--surface-soft);
+  color: var(--ink);
 }
 
 /* ---- Revisión: lo que falta o se contradice ---- */
@@ -545,7 +542,7 @@ dialog::backdrop {
   padding-right: 0.25rem;
 }
 .check-card {
-  border-left: 5px solid #b87400;
+  border-left: 5px solid var(--border);
   border-radius: var(--small-radius);
   background: #fff;
   padding: 0.65rem 0.8rem;
@@ -553,11 +550,11 @@ dialog::backdrop {
   gap: 0.4rem;
 }
 .check-card[data-state='contradice'] {
-  border-left-color: #c0392b;
+  border-left-color: var(--danger-ink);
 }
 .check-card[data-state='resuelto'] {
-  border-left-color: #2f7a4f;
-  background: #f4faf6;
+  border-left-color: var(--border);
+  background: var(--surface-soft);
 }
 .check-card header {
   display: flex;
@@ -570,21 +567,21 @@ dialog::backdrop {
   font-weight: 750;
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
-  background: var(--warning-pill);
-  color: var(--warning-ink);
+  background: var(--surface-soft);
+  color: var(--ink);
 }
 [data-state='contradice'] .check-pill {
   background: #fde2e0;
   color: #8f1f21;
 }
 [data-state='resuelto'] .check-pill {
-  background: var(--success-pill);
-  color: #1f4d33;
+  background: var(--surface-soft);
+  color: var(--ink);
 }
 .check-learned {
   font-size: 0.88rem;
   font-weight: 650;
-  color: #6b4500;
+  color: var(--ink);
 }
 .check-options {
   display: flex;
@@ -678,8 +675,7 @@ dialog::backdrop {
   display: grid;
   gap: 0.75rem;
 }
-.event-card-btn.event-card-alert,
-.event-card-btn.event-card-alert:hover {
+.event-card-btn.event-card-alert {
   background: var(--event-alert-bg);
 }
 

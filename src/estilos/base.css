@@ -143,9 +143,6 @@ a {
   border-radius: 8px;
   flex-shrink: 0;
 }
-.brand:hover {
-  background: var(--selected);
-}
 .brand-mark {
   display: grid;
   place-items: center;

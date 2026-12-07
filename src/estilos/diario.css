@@ -256,7 +256,7 @@
 }
 
 .diary-summary {
-  background: var(--paper-note);
+  background: var(--surface-soft);
   padding: 0.9rem;
   border-radius: var(--radius);
 }

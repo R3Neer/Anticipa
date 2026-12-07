@@ -4,6 +4,7 @@ const eventPanel = byId('event-panel');
 const eventWorkspace = byId('event-workspace');
 
 function updateBubblePointer() {
+  if (pointerFolding) return;
   if (matchMedia('(max-width: 46rem)').matches) {
     eventPanel.style.removeProperty('--event-bubble-pointer-y');
     return;
@@ -111,11 +112,17 @@ function refreshEvents() {
 
 function selectEvent(event) {
   if (!event) return;
+  const previous = selectedEvent;
+  const direction = previous && previous !== event
+    ? Math.sign(activeDI.events.indexOf(event) - activeDI.events.indexOf(previous))
+    : 0;
+  const motion = createEventMotion(direction);
+  refoldEventPointer(motion);
   selectedEvent = event;
   rememberEvent(event);
   stepIndex = positionsByEvent.get(`${activeDI.id}:${event.id}`) || 0;
   updateListSelection();
-  renderStep();
+  renderStep({motion});
   updateBubblePointer();
 }
 
@@ -171,7 +178,6 @@ function setBtnLabel(button, text) {
 
 const arc = document.querySelector('.sky-arc');
 const arcWeather = byId('arc-weather');
-const arcReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let arcPointAt;
 let weatherAngle;
 let weatherScale = 1;
@@ -198,31 +204,49 @@ function cancelArcWeatherMotion() {
   arc.removeAttribute('data-weather-travelling');
 }
 
-function renderArcWeather(icon, destination, animate) {
+function prepareStepArtwork(art, term) {
+  if (!term || art.firstElementChild?.dataset.picto === term) return null;
+  const picto = document.createElement('span');
+  picto.className = 'picto-slot';
+  putPicto(picto, term);
+  return picto;
+}
+
+function renderArcWeather(icon, destination, {travel, motion, term}) {
   cancelArcWeatherMotion();
+  const art = byId('step-art-box');
+  const nextPicto = prepareStepArtwork(art, term);
   const currentIcon = arcWeather.firstElementChild?.dataset.weather;
   const start = weatherAngle;
-  const distance = Math.abs(destination - start);
   const iconChanges = currentIcon !== icon;
-  const travelTime = distance > 0.001 ? 230 + (distance / Math.PI) * 235 : 0;
-  const shrinkTime = iconChanges ? 120 : 0;
-  const expandTime = iconChanges ? 155 : 0;
+  const pictoChanges = Boolean(nextPicto && art.firstElementChild && !art.hidden);
+  const moves = travel && Math.abs(destination - start) > 0.001;
+  const morphs = iconChanges || pictoChanges;
   const startScale = weatherScale;
+  const setArtScale = (scale) => art.style.setProperty('--step-art-scale', Math.max(0.04, scale));
+  const swapArtwork = () => {
+    if (nextPicto && art.firstElementChild !== nextPicto) art.replaceChildren(nextPicto);
+  };
   const finish = () => {
     cancelArcWeatherMotion();
     showArcWeather(icon);
     positionArcWeather(destination);
+    swapArtwork();
+    art.style.removeProperty('--step-art-scale');
   };
-  if (!animate || arcReducedMotion.matches || !currentIcon || !travelTime) {
+  if (!motion || eventReducedMotion.matches || !currentIcon || !(moves || morphs)) {
     finish();
     return;
   }
 
-  const started = performance.now();
-  arc.setAttribute('data-weather-travelling', '');
+  const travelTime = moves ? motion.duration * (morphs ? 0.56 : 1) : 0;
+  const shrinkTime = (motion.duration - travelTime) * 0.44;
+  const expandTime = motion.duration - travelTime - shrinkTime;
+  if (travelTime) arc.setAttribute('data-weather-travelling', '');
+  else positionArcWeather(destination);
   function frame(now) {
-    const elapsed = now - started;
-    if (arcReducedMotion.matches || elapsed >= travelTime + shrinkTime + expandTime) {
+    const elapsed = Math.max(0, now - motion.start);
+    if (eventReducedMotion.matches || elapsed >= motion.duration) {
       finish();
       return;
     }
@@ -234,15 +258,21 @@ function renderArcWeather(icon, destination, animate) {
         start + (destination - start) * eased,
         startScale + (1 - startScale) * Math.min(elapsed / 90, 1),
       );
+      art.style.removeProperty('--step-art-scale');
     } else {
       // El icono solo cambia al estar sobre el punto de destino.
       arc.removeAttribute('data-weather-travelling');
       const morphTime = elapsed - travelTime;
       if (morphTime < shrinkTime) {
-        positionArcWeather(destination, 1 - morphTime / shrinkTime);
+        const scale = 1 - morphTime / shrinkTime;
+        positionArcWeather(destination, iconChanges ? scale : 1);
+        if (pictoChanges) setArtScale(scale);
       } else {
+        const scale = (morphTime - shrinkTime) / expandTime;
         showArcWeather(icon);
-        positionArcWeather(destination, (morphTime - shrinkTime) / expandTime);
+        positionArcWeather(destination, iconChanges ? scale : 1);
+        swapArtwork();
+        if (pictoChanges) setArtScale(scale);
       }
     }
     weatherFrame = requestAnimationFrame(frame);
@@ -250,7 +280,7 @@ function renderArcWeather(icon, destination, animate) {
   weatherFrame = requestAnimationFrame(frame);
 }
 
-function renderArc(step, count, {animate = false, keepMotion = false} = {}) {
+function renderArc(step, count, {travel = false, motion = null, keepMotion = false} = {}) {
   const w = arc.clientWidth || 544;
   const h = arc.clientHeight || 192;
   const insetX = 25;
@@ -326,7 +356,11 @@ function renderArc(step, count, {animate = false, keepMotion = false} = {}) {
   if (keepMotion && weatherFrame !== null) {
     positionArcWeather(weatherAngle, weatherScale);
   } else {
-    renderArcWeather(stepWeatherIcon(step), angleForStep(stepIndex), animate);
+    renderArcWeather(stepWeatherIcon(step), angleForStep(stepIndex), {
+      travel,
+      motion,
+      term: activityTerm(step),
+    });
   }
 }
 
@@ -336,9 +370,10 @@ new ResizeObserver(() => {
   }
 }).observe(arc);
 
-function renderStep({animateArc = false} = {}) {
+function renderStep({animateArc = false, motion = null} = {}) {
   stopSpeech();
   if (!selectedEvent) return;
+  const previousDetails = captureStepDetails(motion);
   byId('guided-body').scrollTop = 0;
   const past = selectedEvent.kind === 'pasados';
   byId('event-title').textContent = selectedEvent.name;
@@ -347,29 +382,22 @@ function renderStep({animateArc = false} = {}) {
   byId('overview').hidden = past;
   if (past) {
     cancelArcWeatherMotion();
+    byId('step-art-box').style.removeProperty('--step-art-scale');
     renderDiary();
     return;
   }
 
   const step = stepDetails();
   const count = selectedEvent.steps.length;
-  renderArc(step, count, {animate: animateArc});
+  byId('step-art-box').hidden = activeDI.profile.visual === 'no';
+  renderArc(step, count, {travel: animateArc, motion});
   byId('step-heading').textContent = step.title;
   byId('step-when').innerHTML = formatDateBold(step.when);
   byId('step-where').textContent = step.where;
   byId('step-who').textContent = step.who;
 
-  const art = byId('step-art-box');
-  art.hidden = activeDI.profile.visual === 'no';
-  let holder = art.querySelector('.picto-slot');
-  if (!holder) {
-    holder = document.createElement('span');
-    holder.className = 'picto-slot';
-    art.append(holder);
-  }
-  putPicto(holder, activityTerm(step));
-
   renderStepChanges(step);
+  slideStepDetails(previousDetails);
   byId('prev').setAttribute('aria-disabled', String(stepIndex === 0));
   byId('next').setAttribute('aria-disabled', String(stepIndex + 1 === count));
   setBtnLabel(byId('next'), 'Siguiente');
@@ -450,10 +478,11 @@ byId('ack-change').onclick = () => {
 };
 
 function goToStep(index) {
-  const animateArc = index !== stepIndex;
+  const direction = Math.sign(index - stepIndex);
+  const motion = createEventMotion(direction);
   stepIndex = index;
   positionsByEvent.set(eventKey(selectedEvent), index);
-  renderStep({animateArc});
+  renderStep({animateArc: true, motion});
 }
 
 function moveStep(offset) {

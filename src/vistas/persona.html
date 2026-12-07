@@ -58,6 +58,7 @@
             id="event-panel"
             aria-labelledby="event-title"
           >
+            <span class="event-pointer" id="event-pointer" aria-hidden="true"></span>
             <div class="event-top-bar">
               <h2 class="event-title" id="event-title"
                 >Excursión al Museo del Prado</h2
@@ -146,25 +147,29 @@
 
                 <!-- Título + Cuadro de información alargado y equilibrado -->
                 <div class="activity">
-                  <div class="step-heading">
-                    <h3 id="step-heading" tabindex="-1">Nos encontramos en el centro</h3>
-                    <span id="step-title-badge"></span>
-                    <p class="change-summary" id="step-title-change" hidden></p>
+                  <div class="step-motion-window" id="step-heading-window">
+                    <div class="step-heading">
+                      <h3 id="step-heading" tabindex="-1">Nos encontramos en el centro</h3>
+                      <span id="step-title-badge"></span>
+                      <p class="change-summary" id="step-title-change" hidden></p>
+                    </div>
                   </div>
-                  <dl class="facts">
-                    <div>
-                      <dt id="step-when-label">Cuándo</dt>
-                      <dd><span id="step-when"></span><small class="change-summary" id="step-time-change" hidden></small></dd>
-                    </div>
-                    <div>
-                      <dt id="step-where-label">Dónde</dt>
-                      <dd><span id="step-where"></span><small class="change-summary" id="step-where-change" hidden></small></dd>
-                    </div>
-                    <div>
-                      <dt>Con quién</dt>
-                      <dd id="step-who"></dd>
-                    </div>
-                  </dl>
+                  <div class="step-motion-window" id="step-facts-window">
+                    <dl class="facts">
+                      <div>
+                        <dt id="step-when-label">Cuándo</dt>
+                        <dd><span id="step-when"></span><small class="change-summary" id="step-time-change" hidden></small></dd>
+                      </div>
+                      <div>
+                        <dt id="step-where-label">Dónde</dt>
+                        <dd><span id="step-where"></span><small class="change-summary" id="step-where-change" hidden></small></dd>
+                      </div>
+                      <div>
+                        <dt>Con quién</dt>
+                        <dd id="step-who"></dd>
+                      </div>
+                    </dl>
+                  </div>
                   <div class="actions step-support">
                     <button class="action" id="listen" type="button"
                       ><svg

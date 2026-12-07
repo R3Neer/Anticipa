@@ -4,15 +4,14 @@
   position: relative;
   overflow: visible;
 }
-.event-panel::after {
-  content: '';
+.event-pointer {
   position: absolute;
   top: var(--event-bubble-pointer-y, 50%);
   width: 0;
   height: 0;
   transform: translateY(-50%);
-}
-.event-panel::after {
+  transform-origin: right center;
+  pointer-events: none;
   left: -0.65rem;
   border-top: 0.65rem solid transparent;
   border-bottom: 0.65rem solid transparent;
@@ -126,7 +125,7 @@
   width: 14px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--field-surface);
+  background: var(--border);
   box-shadow: var(--picto-shadow);
 }
 #arc-stations li[data-completed] .arc-station::before {
@@ -141,6 +140,7 @@
 }
 @media (hover: hover) {
   .arc-station:not([aria-current]):hover:not(:active)::before {
+    background: var(--accent);
     box-shadow: var(--choice-hover-shadow);
     translate: 0 0.5px;
   }
@@ -222,6 +222,7 @@ svg[data-weather='snow'] {
   justify-content: center;
   position: relative;
   z-index: 1;
+  scale: var(--step-art-scale, 1);
 }
 .arc-center-art .picto-slot {
   width: 100%;
@@ -243,10 +244,11 @@ svg[data-weather='snow'] {
 
 /* 2. ACTIVIDAD: TÍTULO + CAJA DE INFORMACIÓN ALARGADA Y BIEN PROPORCIONADA */
 .activity {
+  --activity-gap: 0.85rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.85rem;
+  gap: var(--activity-gap);
   width: min(100%, 50rem);
   margin: clamp(1.05rem, 3dvh, 1.65rem) auto 0.35rem;
 }
@@ -289,6 +291,22 @@ svg[data-weather='snow'] {
 .step-heading {
   text-align: center;
 }
+.step-motion-window {
+  position: relative;
+  width: 100%;
+}
+#step-heading-window {
+  padding-block-end: var(--activity-gap);
+  margin-block-end: calc(-1 * var(--activity-gap));
+}
+.step-motion-window[data-sliding] {
+  overflow: clip;
+}
+.step-motion-copy {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 .step-heading h3,
 .step-heading #step-title-badge {
   display: inline;
@@ -296,7 +314,7 @@ svg[data-weather='snow'] {
 .change-summary {
   display: block;
   margin-top: 0.25rem;
-  color: var(--warning-ink);
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 #step-forecast-change {
@@ -309,7 +327,7 @@ svg[data-weather='snow'] {
   gap: 0.65rem;
   font-size: 1.08rem;
   line-height: 1.45;
-  background: var(--paper-note);
+  background: var(--surface-soft);
   box-shadow: var(--paper-inset-shadow);
   padding: 1.15rem 1.5rem;
   border-radius: 0.9rem;
@@ -338,15 +356,6 @@ svg[data-weather='snow'] {
   min-width: 11rem;
   font-size: 1.02rem;
 }
-#listen {
-  color: var(--accent);
-  background: var(--paper-blue);
-}
-#help-open {
-  color: var(--keyline);
-  background: var(--paper-rail);
-}
-
 .main-actions {
   display: grid;
   grid-template-columns: max-content 1fr max-content;
@@ -373,10 +382,11 @@ svg[data-weather='snow'] {
 }
 
 @media (max-width: 46rem) {
-  .event-panel::after {
+  .event-pointer {
     top: -0.65rem;
     left: 2.12rem;
     transform: none;
+    transform-origin: center bottom;
     border-top: 0;
     border-right: 0.65rem solid transparent;
     border-bottom: 0.75rem solid var(--surface);
@@ -386,7 +396,7 @@ svg[data-weather='snow'] {
 
 @media (min-width: 46rem) and (max-height: 48rem) {
   .activity {
-    gap: 0.65rem;
+    --activity-gap: 0.65rem;
     margin-top: clamp(0.9rem, 2.4dvh, 1.2rem);
   }
   .activity .facts {

@@ -46,6 +46,7 @@ function renderModule(moduleId) {
     button.setAttribute('aria-pressed', String(isActive));
   });
   moduleStatus.textContent = '';
+  clearModuleNotices();
   modulePanel.scrollTop = 0;
 
   const modules = {

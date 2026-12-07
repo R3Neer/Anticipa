@@ -1,5 +1,6 @@
 /* ================= PESTAÑA AJUSTAR EVENTO (CON NOTIFICACIÓN DE INCIDENCIAS) ================= */
 function renderAdjustEvents() {
+  clearModuleNotices();
   const activeEvents = activeDI.events.filter((e) => e.kind === 'pendientes');
   moduleContent.innerHTML = `
     <p class="module-description">Elige el evento que quieres ajustar.</p>
@@ -295,6 +296,7 @@ function renderAdjustDetail(ev, selectedIndex) {
         byId('adj-step-time').getAttribute('aria-invalid') ? 'adj-step-time-error adj-time-range' : 'adj-time-range');
       return;
     }
+    refreshErrorSummary(form);
     if (sameValues(readValues(), savedValues(idx))) {
       moduleStatus.textContent = `No has cambiado nada en este paso. No se envía ningún aviso a ${activeDI.name}.`;
       return;

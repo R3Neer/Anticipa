@@ -58,10 +58,10 @@
 .progress-number-outgoing {
   position: absolute;
 }
-.event-list-roll {
-  transform-origin: center top;
+[data-rolling] {
+  overflow: clip;
+  min-block-size: 0;
 }
-
 /* Hojas que se abren encima del panel */
 .paper-dialog {
   border: 0;

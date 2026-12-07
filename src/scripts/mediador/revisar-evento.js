@@ -363,7 +363,7 @@ function renderCreateReview() {
       const [removed] = draft.materials.splice(i, 1);
       reviewSelectedMatIdx = 0;
       renderCreateReview();
-      offerUndo(moduleStatus, `«${removed.title}» quitado.`, () => {
+      offerUndo(`«${removed.title}» quitado.`, () => {
         draft.materials.splice(i, 0, removed);
         renderCreateReview();
       });

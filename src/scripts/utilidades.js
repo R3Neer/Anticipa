@@ -96,22 +96,26 @@ function setFieldError(input, message) {
   input.setAttribute('aria-describedby', errorId);
 }
 function clearFieldErrors(root) {
-  root.querySelectorAll('.field-error, .form-error-summary').forEach((el) => el.remove());
+  root.querySelectorAll('.field-error').forEach((el) => el.remove());
   root.querySelectorAll('[aria-invalid]').forEach((el) => {
     el.removeAttribute('aria-invalid');
     el.removeAttribute('aria-describedby');
   });
 }
-function showErrorSummary(form, count) {
-  const box = document.createElement('p');
-  box.className = 'form-error-summary';
-  box.setAttribute('role', 'alert');
-  box.textContent =
-    count === 1
-      ? 'Hay 1 dato que revisar. Está marcado en rojo.'
-      : `Hay ${count} datos que revisar. Están marcados en rojo.`;
-  form.prepend(box);
-  form.querySelector('[aria-invalid="true"]')?.focus();
+const errorSummaries = new WeakMap();
+const reviewCountText = (count) =>
+  count === 1 ? 'Hay 1 dato que revisar' : `Hay ${count} datos que revisar`;
+
+function showErrorSummary(form, count, {focus = true} = {}) {
+  const notice = errorSummaries.get(form);
+  if (hasErrorSummary(form)) notice.setMessage(reviewCountText(count));
+  else errorSummaries.set(form, showNotice(reviewCountText(count), {kind: 'error'}));
+  if (focus) form.querySelector('[aria-invalid="true"]')?.focus();
+}
+
+function hasErrorSummary(form) {
+  const element = errorSummaries.get(form)?.element;
+  return Boolean(element?.isConnected && !element.inert);
 }
 /** "09:30" -> 570. Devuelve NaN si no hay hora. */
 function toMinutes(time) {
@@ -135,18 +139,111 @@ function longSentenceHint(text, max = 15) {
     : '';
 }
 
-/* Deshacer tras quitar algo (perdonar errores en vez de pedir confirmación). */
-function offerUndo(statusEl, message, restore) {
-  statusEl.replaceChildren(document.createTextNode(message + ' '));
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'action undo-btn';
-  btn.textContent = 'Deshacer';
-  btn.onclick = () => {
-    restore();
-    statusEl.textContent = 'Recuperado.';
+const blockRolls = new WeakMap();
+
+function rollBlock(element, opening, {delay = 0} = {}) {
+  const style = getComputedStyle(element);
+  const open = {
+    blockSize: style.blockSize,
+    paddingBlockStart: style.paddingBlockStart,
+    paddingBlockEnd: style.paddingBlockEnd,
+    clipPath: style.clipPath === 'none' ? openPaper : style.clipPath,
   };
-  statusEl.append(btn);
+  const rolled = {
+    blockSize: '0px',
+    paddingBlockStart: '0px',
+    paddingBlockEnd: '0px',
+    clipPath: paperRolledUp,
+  };
+  blockRolls.get(element)?.cancel();
+  if (wizardReducedMotion.matches) {
+    blockRolls.delete(element);
+    element.removeAttribute('data-rolling');
+    return Promise.resolve();
+  }
+
+  element.setAttribute('data-rolling', '');
+  const animation = element.animate(opening ? [rolled, open] : [open, rolled], {
+    delay, duration: 230, easing: opening ? 'ease-out' : 'ease-in', fill: 'both',
+  });
+  blockRolls.set(element, animation);
+  return animation.finished.then(() => {
+    blockRolls.delete(element);
+    element.removeAttribute('data-rolling');
+    animation.cancel();
+  }, () => {});
+}
+
+function clearModuleNotices() {
+  byId('module-notices').replaceChildren();
+}
+
+function showNotice(message, {kind = 'info', duration, action} = {}) {
+  const stack = byId('module-notices');
+  const previousFocus = document.activeElement;
+  const notice = document.createElement('div');
+  notice.className = 'stacked-notice';
+  notice.dataset.kind = kind;
+  const text = document.createElement('span');
+  text.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+  notice.append(text);
+  const dismiss = document.createElement('button');
+  dismiss.type = 'button';
+  dismiss.className = 'action notice-dismiss';
+  dismiss.textContent = '×';
+  dismiss.setAttribute('aria-label', 'Cerrar aviso');
+  notice.append(dismiss);
+  stack.append(notice);
+  let timer;
+  const setMessage = (value) => {
+    text.textContent = value;
+    dismiss.setAttribute('aria-label', 'Cerrar aviso: ' + value);
+  };
+  setMessage(message);
+
+  async function close() {
+    if (notice.inert || !notice.isConnected) return;
+    clearTimeout(timer);
+    if (notice.contains(document.activeElement)) {
+      const target = previousFocus?.isConnected && previousFocus !== document.body
+        ? previousFocus
+        : byId('module-title');
+      target?.focus({preventScroll: true});
+    }
+    notice.inert = true;
+    await rollBlock(notice, false);
+    notice.remove();
+  }
+
+  if (action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'action notice-action';
+    button.textContent = action.label;
+    notice.insertBefore(button, dismiss);
+    button.onclick = () => action.run({close, setMessage});
+  }
+  dismiss.onclick = close;
+  rollBlock(notice, true);
+  if (duration) timer = setTimeout(close, duration);
+  return {element: notice, close, setMessage};
+}
+
+function offerUndo(message, restore) {
+  showNotice(message, {
+    action: {
+      label: 'Deshacer',
+      run: ({close, setMessage}) => {
+        const reason = restore();
+        if (reason) {
+          setMessage(reason);
+          return;
+        }
+        close();
+        showNotice('Recuperado.', {duration: 2000});
+      },
+    },
+  });
 }
 
 // Al corregir un campo marcado, su error desaparece en cuanto se escribe.
@@ -155,19 +252,16 @@ document.addEventListener('input', (event) => {
   if (field.getAttribute?.('aria-invalid') !== 'true') return;
   if (field.hasAttribute('data-live-check')) return; // se valida en vivo aparte
   clearFieldError(field);
+  refreshErrorSummary(field.form || field.closest('#ans-list'));
 });
 
 /* Actualiza el resumen de errores tras una validación en vivo. */
 function refreshErrorSummary(form) {
+  if (!form || !hasErrorSummary(form)) return;
   const count = form.querySelectorAll('[aria-invalid="true"]').length;
-  const box = form.querySelector('.form-error-summary');
-  if (!box) return;
-  if (!count) box.remove();
-  else
-    box.textContent =
-      count === 1
-        ? 'Hay 1 dato que revisar. Está marcado en rojo.'
-        : `Hay ${count} datos que revisar. Están marcados en rojo.`;
+  const notice = errorSummaries.get(form);
+  if (count) notice.setMessage(reviewCountText(count));
+  else notice.close();
 }
 function clearFieldError(input) {
   // Solo se borran los mensajes de error; las ayudas (p. ej. el rango) se quedan.

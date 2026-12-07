@@ -1,5 +1,6 @@
 /* RESPUESTAS */
 function renderAnswersEvents() {
+  clearModuleNotices();
   const activeEvents = activeDI.events.filter((e) => e.kind === 'pendientes');
   moduleContent.innerHTML = `
     <p>Elige un evento para revisar sus respuestas.</p>
@@ -109,6 +110,7 @@ function renderAnswersDetail(ev) {
       });
       savePrototypeState();
       updateNotifications();
+      refreshErrorSummary(list);
       moduleStatus.textContent = 'Cambios guardados y marcados como revisados.';
       renderAnswersDetail(ev);
     };

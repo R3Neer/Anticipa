@@ -12,6 +12,7 @@ function mountCreateWizardPage() {
 
 function moveCreateWizard(direction, render) {
   slideWizardStep(moduleContent, direction, () => {
+    clearModuleNotices();
     render();
     const phase = moduleContent.querySelector('.phase-list [aria-current="step"]');
     if (phase) {
@@ -19,6 +20,28 @@ function moveCreateWizard(direction, render) {
       phase.focus({preventScroll: true});
     }
   });
+}
+
+function revealNewStep(container, card) {
+  const header = card.querySelector('.step-builder-head');
+  if (!wizardReducedMotion.matches) {
+    const fields = card.querySelector('.step-builder-fields');
+    const travelDuration = 180;
+    fields.inert = true;
+    card.animate([{translate: '105% 0'}, {translate: '0px'}], {
+      duration: travelDuration, easing: 'ease-out',
+    });
+    rollBlock(fields, true, {delay: travelDuration}).then(() => {
+      fields.inert = false;
+    });
+  }
+  const bounds = container.getBoundingClientRect();
+  const heading = header.getBoundingClientRect();
+  if (heading.bottom > bounds.bottom) {
+    container.scrollTop += heading.bottom - bounds.bottom + 8;
+  } else if (heading.top < bounds.top) {
+    container.scrollTop += heading.top - bounds.top;
+  }
 }
 
 function renderCreateData() {
@@ -45,8 +68,11 @@ function renderCreateData() {
   `;
 
   mountCreateWizardPage();
-  const renderStepsList = () => {
-    const cont = byId('steps-container');
+  const form = byId('f-data');
+  const cont = byId('steps-container');
+  const addStep = byId('add-step-btn');
+  let removingStep;
+  const renderStepsList = (enteringIndex = -1) => {
     cont.innerHTML = draft.steps
       .map(
         (st, idx) => `
@@ -55,26 +81,28 @@ function renderCreateData() {
           <strong>Paso ${idx + 1}</strong>
           ${draft.steps.length > 1 ? `<button type="button" class="action remove-step-action" data-del-step="${idx}">Quitar</button>` : ''}
         </div>
-        <div class="form-grid">
-          <div>
-            <label for="st-${idx}-type">Tipo de paso</label>
-            <select id="st-${idx}-type" data-st-field="type" data-idx="${idx}">
-              <option value="actividad" ${st.type === 'actividad' ? 'selected' : ''}>Actividad</option>
-              <option value="transporte" ${st.type === 'transporte' ? 'selected' : ''}>Transporte</option>
-            </select>
+        <div class="step-builder-fields">
+          <div class="form-grid">
+            <div>
+              <label for="st-${idx}-type">Tipo de paso</label>
+              <select id="st-${idx}-type" data-st-field="type" data-idx="${idx}">
+                <option value="actividad" ${st.type === 'actividad' ? 'selected' : ''}>Actividad</option>
+                <option value="transporte" ${st.type === 'transporte' ? 'selected' : ''}>Transporte</option>
+              </select>
+            </div>
+            <div><label for="st-${idx}-title">Descripción / Título</label><input id="st-${idx}-title" data-st-field="title" data-idx="${idx}" required value="${escapeHtml(st.title)}" placeholder="Ej.: Cogemos el autobús"></div>
+            <div><label for="st-${idx}-start">Hora inicio</label><input id="st-${idx}-start" type="time" data-live-check data-st-field="start" data-idx="${idx}" required value="${escapeHtml(st.start)}"></div>
+            <div><label for="st-${idx}-end">Hora fin</label><input id="st-${idx}-end" type="time" data-live-check data-st-field="end" data-idx="${idx}" required value="${escapeHtml(st.end)}"></div>
           </div>
-          <div><label for="st-${idx}-title">Descripción / Título</label><input id="st-${idx}-title" data-st-field="title" data-idx="${idx}" required value="${escapeHtml(st.title)}" placeholder="Ej.: Cogemos el autobús"></div>
-          <div><label for="st-${idx}-start">Hora inicio</label><input id="st-${idx}-start" type="time" data-live-check data-st-field="start" data-idx="${idx}" required value="${escapeHtml(st.start)}"></div>
-          <div><label for="st-${idx}-end">Hora fin</label><input id="st-${idx}-end" type="time" data-live-check data-st-field="end" data-idx="${idx}" required value="${escapeHtml(st.end)}"></div>
+          ${
+            st.type === 'transporte'
+              ? `<div class="form-grid">
+                 <div><label for="st-${idx}-origin">Dónde se coge el transporte</label><input id="st-${idx}-origin" data-st-field="origin" data-idx="${idx}" required value="${escapeHtml(st.origin)}" placeholder="Parada del centro"></div>
+                 <div><label for="st-${idx}-dest">Destino</label><input id="st-${idx}-dest" data-st-field="dest" data-idx="${idx}" required value="${escapeHtml(st.dest)}" placeholder="Puerta del museo"></div>
+               </div>`
+              : `<div><label for="st-${idx}-place">Lugar de la actividad</label><input id="st-${idx}-place" data-st-field="place" data-idx="${idx}" required value="${escapeHtml(st.place)}" placeholder="Sala principal"></div>`
+          }
         </div>
-        ${
-          st.type === 'transporte'
-            ? `<div class="form-grid">
-               <div><label for="st-${idx}-origin">Dónde se coge el transporte</label><input id="st-${idx}-origin" data-st-field="origin" data-idx="${idx}" required value="${escapeHtml(st.origin)}" placeholder="Parada del centro"></div>
-               <div><label for="st-${idx}-dest">Destino</label><input id="st-${idx}-dest" data-st-field="dest" data-idx="${idx}" required value="${escapeHtml(st.dest)}" placeholder="Puerta del museo"></div>
-             </div>`
-            : `<div><label for="st-${idx}-place">Lugar de la actividad</label><input id="st-${idx}-place" data-st-field="place" data-idx="${idx}" required value="${escapeHtml(st.place)}" placeholder="Sala principal"></div>`
-        }
       </div>
     `,
       )
@@ -93,26 +121,45 @@ function renderCreateData() {
       };
     });
     cont.querySelectorAll('[data-del-step]').forEach((b) => {
-      b.onclick = () => {
+      b.onclick = async () => {
+        if (removingStep) return;
         const i = +b.dataset.delStep;
+        const before = draft.steps[i - 1];
+        const after = draft.steps[i + 1];
+        const hadFocus = document.activeElement === b;
         const [removed] = draft.steps.splice(i, 1);
+        cont.inert = true;
+        addStep.disabled = true;
+        removingStep = rollBlock(b.closest('.step-builder-card'), false);
+        await removingStep;
+        if (!form.isConnected) return;
+        removingStep = undefined;
+        cont.inert = false;
         renderStepsList();
-        offerUndo(moduleStatus, `Paso ${i + 1} quitado.`, () => {
-          draft.steps.splice(i, 0, removed);
-          renderStepsList();
+        if (hadFocus && document.activeElement === document.body) {
+          addStep.focus({preventScroll: true});
+        }
+        offerUndo(`Paso ${i + 1} quitado.`, () => {
+          if (removingStep) return 'El paso anterior se está quitando. Vuelve a pulsar Deshacer.';
+          if (draft.steps.length >= 4) return 'Quita un paso antes de recuperar este.';
+          const next = draft.steps.indexOf(after);
+          const previous = draft.steps.indexOf(before);
+          const index = next >= 0 ? next : previous >= 0 ? previous + 1 : Math.min(i, draft.steps.length);
+          draft.steps.splice(index, 0, removed);
+          renderStepsList(index);
         });
       };
     });
-    byId('add-step-btn').disabled = draft.steps.length >= 4;
-    if (byId('f-data').querySelector('.form-error-summary')) {
-      checkStepTimes();
-      refreshErrorSummary(byId('f-data'));
+    addStep.disabled = draft.steps.length >= 4;
+    if (hasErrorSummary(form)) {
+      validateEventData(form, {focus: false});
     }
+    if (enteringIndex >= 0) revealNewStep(cont, cont.children[enteringIndex]);
   };
 
   renderStepsList();
-  byId('add-step-btn').onclick = () => {
-    if (draft.steps.length < 4) {
+  addStep.onclick = () => {
+    if (!removingStep && draft.steps.length < 4) {
       // El nuevo paso empieza cuando termina el anterior (buen valor por defecto).
       const last = draft.steps[draft.steps.length - 1];
       const startMin = toMinutes(last?.end) || 600;
@@ -127,12 +174,13 @@ function renderCreateData() {
             'Revisar hora de inicio y apoyo visual recomendado para este paso.',
         }),
       );
-      renderStepsList();
+      renderStepsList(draft.steps.length - 1);
     }
   };
-  byId('f-data').onsubmit = (e) => {
+  form.onsubmit = async (e) => {
     e.preventDefault();
-    if (!validateEventData(byId('f-data'))) return;
+    if (removingStep) await removingStep;
+    if (!form.isConnected || !validateEventData(form)) return;
     moduleStatus.textContent = '';
     draft.name = byId('d-title').value.trim();
     draft.date = byId('d-date').value;
@@ -142,7 +190,7 @@ function renderCreateData() {
 }
 
 /* Comprobaciones de la fase Datos: obligatorios, fecha futura y horas en orden. */
-function validateEventData(form) {
+function validateEventData(form, {focus = true} = {}) {
   clearFieldErrors(form);
   let errors = 0;
   const fail = (input, msg) => {
@@ -176,7 +224,8 @@ function validateEventData(form) {
       fail(field('dest'), 'El destino es igual que el origen.');
   });
   errors += checkStepTimes();
-  if (errors) showErrorSummary(form, errors);
+  if (errors) showErrorSummary(form, errors, {focus});
+  else refreshErrorSummary(form);
   return errors === 0;
 }
 
@@ -438,7 +487,7 @@ function renderCreateMaterial() {
             const i = +b.dataset.rmMat;
             const [removed] = draft.materials.splice(i, 1);
             drawMats();
-            offerUndo(moduleStatus, `«${removed.title}» quitado.`, () => {
+            offerUndo(`«${removed.title}» quitado.`, () => {
               draft.materials.splice(i, 0, removed);
               drawMats();
             });

@@ -35,6 +35,9 @@
 #module-content > .phase-list {
   margin-block-start: 0;
 }
+#module-panel:has(> #module-content > .wizard-window) {
+  --notice-width: 100%;
+}
 
 /* La tarjeta se apoya sobre el panel; la selección encaja en su superficie. */
 #tutor :where(.record, .step-builder-card, .review-compact-card,
@@ -801,6 +804,7 @@
 /* Datos y materiales del evento */
 .create-steps-scroll {
   max-height: 17.5rem;
+  overflow-x: hidden;
 }
 .create-data-actions {
   margin-top: auto;

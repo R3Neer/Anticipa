@@ -3,6 +3,7 @@ function helpTextKey(text) {
 }
 
 function renderHelpEditor(event, initialIndex = 0) {
+  clearModuleNotices();
   const stepOptions = event.steps
     .map(
       (step, index) =>

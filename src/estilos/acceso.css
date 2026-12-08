@@ -37,6 +37,59 @@ body:has(#auth-screen:not([hidden])) header.top {
   font-weight: 700;
   margin-bottom: 0.25rem;
 }
+.auth-form input {
+  border: 1.5px solid var(--border);
+}
+.otp-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.otp-fieldset legend {
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 0.15rem;
+}
+.otp-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.auth-form .otp-digit {
+  text-align: center;
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  min-height: 3.25rem;
+  padding: 0.35rem 0;
+  border: 1.5px solid var(--border);
+}
+.auth-form .otp-digit:focus {
+  border-color: var(--focus);
+}
+.auth-form .otp-digit[aria-invalid='true'] {
+  border-color: var(--danger-ink);
+  background: var(--danger-bg);
+}
+#tutor-code-hint {
+  font-size: 0.92rem;
+  color: var(--sub);
+}
+.tutor-demo-hint {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--small-radius);
+  background: var(--selected);
+  border: 1.5px solid var(--border);
+  font-size: 0.94rem;
+}
+.tutor-demo-hint code {
+  font-family: inherit;
+  font-weight: 800;
+}
 .action.auth-link {
   background: transparent;
   box-shadow: none;

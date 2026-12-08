@@ -27,8 +27,12 @@ const scripts = [
   'inicio.js',
 ];
 
+const cacheBust = '?v=20261208b';
+
 async function loadView(name) {
-  const response = await fetch('vistas/' + name + '.html');
+  const response = await fetch('vistas/' + name + '.html' + cacheBust, {
+    cache: 'no-store',
+  });
   if (!response.ok) {
     throw new Error(
       'No se pudo cargar la vista ' + name + ': ' + response.status,
@@ -58,7 +62,7 @@ function mountView(name, content) {
 function loadScript(filename) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = 'scripts/' + filename;
+    script.src = 'scripts/' + filename + cacheBust;
     // Descarga en paralelo, ejecución en el orden de inserción.
     script.async = false;
     script.onload = resolve;

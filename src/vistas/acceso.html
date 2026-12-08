@@ -204,7 +204,16 @@
             <p class="login-error" id="tutor-auth-error" role="alert"></p>
             <p id="tutor-auth-status" role="status"></p>
 
-            <form class="auth-form" id="form-login-tutor">
+            <form class="auth-form" id="form-login-tutor" novalidate>
+              <div class="tutor-demo-hint" id="tutor-demo-hint">
+                <p>
+                  <strong>Cuenta de prueba recomendada:</strong><br />
+                  Correo: <code>laura@centro.org</code> · Contraseña: <code>123456</code>
+                </p>
+                <button type="button" class="action" id="fill-demo-tutor">
+                  Usar cuenta de prueba
+                </button>
+              </div>
               <div>
                 <label for="tutor-email-input">Correo electrónico</label>
                 <input
@@ -212,6 +221,8 @@
                   name="username"
                   type="email"
                   autocomplete="username"
+                  placeholder="laura@centro.org"
+                  aria-describedby="tutor-demo-hint"
                   required
                 />
               </div>
@@ -222,6 +233,7 @@
                   name="password"
                   type="password"
                   autocomplete="current-password"
+                  placeholder="123456"
                   required
                 />
               </div>
@@ -234,7 +246,7 @@
               </button>
             </form>
 
-            <form class="auth-form" id="form-register-tutor" hidden>
+            <form class="auth-form" id="form-register-tutor" novalidate hidden>
               <div>
                 <label for="reg-tutor-name">Tu nombre completo</label>
                 <input
@@ -262,7 +274,7 @@
               </button>
             </form>
 
-            <form class="auth-form" id="form-recover-tutor" hidden>
+            <form class="auth-form" id="form-recover-tutor" novalidate hidden>
               <div>
                 <label for="recovery-tutor-email">Correo electrónico</label>
                 <input
@@ -270,6 +282,7 @@
                   name="email"
                   type="email"
                   autocomplete="email"
+                  placeholder="laura@centro.org"
                   required
                 />
               </div>
@@ -279,20 +292,20 @@
               </button>
             </form>
 
-            <form class="auth-form" id="form-code-tutor" hidden>
-              <div>
-                <label for="recovery-tutor-code">Código de seis cifras</label>
-                <input
-                  id="recovery-tutor-code"
-                  name="code"
-                  inputmode="numeric"
-                  autocomplete="one-time-code"
-                  pattern="[0-9]{6}"
-                  aria-describedby="tutor-code-hint"
-                  required
-                />
+            <form class="auth-form" id="form-code-tutor" novalidate hidden>
+              <fieldset class="otp-fieldset" aria-describedby="tutor-code-hint">
+                <legend>Código de seis cifras</legend>
+                <div class="otp-grid" id="otp-grid">
+                  <input class="otp-digit" id="otp-digit-0" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" pattern="[0-9]" aria-label="Cifra 1 de 6" />
+                  <input class="otp-digit" id="otp-digit-1" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Cifra 2 de 6" />
+                  <input class="otp-digit" id="otp-digit-2" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Cifra 3 de 6" />
+                  <input class="otp-digit" id="otp-digit-3" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Cifra 4 de 6" />
+                  <input class="otp-digit" id="otp-digit-4" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Cifra 5 de 6" />
+                  <input class="otp-digit" id="otp-digit-5" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Cifra 6 de 6" />
+                </div>
+                <input type="hidden" id="recovery-tutor-code" name="code" />
                 <p id="tutor-code-hint">El código caduca en 10 minutos.</p>
-              </div>
+              </fieldset>
               <details id="tutor-demo-mail">
                 <summary>Ver correo simulado</summary>
                 <p>Tu código es <strong id="tutor-demo-code"></strong>.</p>
@@ -306,7 +319,7 @@
               </button>
             </form>
 
-            <form class="auth-form" id="form-password-tutor" hidden>
+            <form class="auth-form" id="form-password-tutor" novalidate hidden>
               <div>
                 <label for="new-tutor-password">Contraseña nueva</label>
                 <input
@@ -314,11 +327,11 @@
                   name="password"
                   type="password"
                   autocomplete="new-password"
-                  minlength="8"
+                  minlength="6"
                   aria-describedby="tutor-password-hint"
                   required
                 />
-                <p id="tutor-password-hint">Usa al menos 8 caracteres.</p>
+                <p id="tutor-password-hint">Usa al menos 6 caracteres.</p>
               </div>
               <div>
                 <label for="confirm-tutor-password">Repite la contraseña</label>
@@ -331,7 +344,10 @@
                 />
               </div>
               <button type="submit" class="action primary" id="save-tutor-password">
-                Crear mi cuenta
+                Actualizar contraseña y entrar
+              </button>
+              <button type="button" class="action" id="skip-tutor-password" hidden>
+                No quiero actualizarla, entrar ahora
               </button>
               <button type="button" class="action auth-link" id="cancel-tutor-password">
                 Volver

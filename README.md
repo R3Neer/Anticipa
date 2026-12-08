@@ -1,5 +1,7 @@
 # Anticipa
 
+[Abrir Anticipa en GitHub Pages](https://r3neer.github.io/Anticipa/)
+
 Para previsualizar [`src/index.html`](src/index.html), usa **Live Preview** de Microsoft en VS Code. También puedes iniciar este servidor desde la carpeta de Anticipa:
 
 ```powershell

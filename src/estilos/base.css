@@ -90,7 +90,7 @@ a {
 }
 
 .frame {
-  width: min(calc(100% - 2rem), 88rem);
+  width: calc(100% - 2 * clamp(16px, 1.5vw, 32px));
   margin-inline: auto;
 }
 
